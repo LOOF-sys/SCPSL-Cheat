@@ -17,9 +17,8 @@ void MainFunction()
     PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION InstrumentalCallback = {};
     INLINE_SYSCALL(NtSetInformationProcess)(NtCurrentProcess, (PROCESSINFOCLASS)0x28, &InstrumentalCallback, sizeof(InstrumentalCallback));
     MH_Initialize();
-
+    //
     // create a custom GetProcAddress that scans the PE header
-
     freopen("conin$", "r", stdin);
     freopen("conout$", "w", stdout);
     freopen("conout$", "w", stderr);
