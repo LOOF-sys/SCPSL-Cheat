@@ -1,8 +1,12 @@
-#include "Injector/Injector.hpp"
+#include "ntdll.h"
+#include "Injector/Injector.hpp" // not fully comptable with Source.hpp
 #include "Source.hpp"
+#include "Functions/Functions.hpp"
 
 #define DLL_NAME "Internal.dll"
 #define TARGET_PROCESS "SCPSL.exe"
+
+using namespace Functions;
 
 char* ConvertPathToFileName(char* array, uint64_t size)
 {
@@ -28,13 +32,38 @@ char* ConvertPathToFileName(char* array, uint64_t size)
 	return filename;
 }
 
+HMODULE GetModuleLoaded(HANDLE Process, LPCSTR ModuleName)
+{
+	DWORD BytesNeeded = 0;
+	HMODULE Modules[1024] = {};
+	if (!EnumProcessModules(Process, Modules, sizeof(Modules), &BytesNeeded)) return {};
+
+	char FullModuleName[MAX_PATH] = {};
+	for (uint16_t i = 0; i < (BytesNeeded / sizeof(HMODULE)); i++)
+	{
+		if (!GetModuleBaseNameA(Process, Modules[i], FullModuleName, MAX_PATH)) return {};
+		if (!strcmpi(FullModuleName, ModuleName)) return Modules[i];
+	}
+
+	return {};
+}
+
 int main()
 {
 	Process SCPSL = TARGET_PROCESS;
-	while (!SCPSL.IsInitalized())
+	if (SCPSL.IsInitalized()) // close the process to avoid detection on injection
 	{
-		SCPSL = TARGET_PROCESS;
+		TerminateProcess(SCPSL.GetProcessHandle(), 0);
+		std::cout << "Closing " << TARGET_PROCESS << "..." << std::endl;
 	}
+	// wait for process to be closed
+	while (SCPSL.IsInitalized()) SCPSL = TARGET_PROCESS;
+	system("cls");
+
+	// wait for process to be opened
+	std::cout << "Reopen " << TARGET_PROCESS << std::endl;
+	while (!SCPSL.IsInitalized()) SCPSL = TARGET_PROCESS;
+	NtSuspendProcess(SCPSL.GetProcessHandle());
 
 	char FilePath[MAX_PATH] = {};
 	if (!GetFullPathNameA(DLL_NAME, MAX_PATH, FilePath, NULL))
@@ -78,7 +107,9 @@ int main()
 		return 0;
 	}
 
-	if (!ManualMapDll(SCPSL.GetProcessHandle(), FileData, FileSize, true, true, true, true, DLL_PROCESS_ATTACH, nullptr))
+	HANDLE SCPSLHandle = SCPSL.GetProcessHandle();
+	NtResumeProcess(SCPSLHandle);
+	if (!ManualMapDll(SCPSLHandle, FileData, FileSize, true, true, true, true, DLL_PROCESS_ATTACH, nullptr))
 	{
 		std::cout << GetLastError() << std::endl;
 		system("pause");
