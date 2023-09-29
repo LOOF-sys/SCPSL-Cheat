@@ -14,7 +14,7 @@ namespace Functions
 		UNICODE_STRING InitalizedModuleName = {};
 		RtlInitUnicodeString(&InitalizedModuleName, (PWSTR)ModuleName); // detection risk might need to create a manual version of this in the future
 
-		// __readgsqword(0x30) == TEB because gs + 0x30
+		// __readgsqword(0x30) == TEB (because gs + 0x30)
 		auto ThreadEnvironmentBlock = (PTEB)__readgsqword(0x30);
 		PEB ProcessEnvironmentBlock = *ThreadEnvironmentBlock->ProcessEnvironmentBlock;
 		PPEB_LDR_DATA LoaderData = ProcessEnvironmentBlock.Ldr;
@@ -25,8 +25,6 @@ namespace Functions
 
 			if (!RtlCompareUnicodeString(&Module->BaseDllName, &InitalizedModuleName, true)) // detection risk might need to create a manual version of this in the future
 			{
-				std::cout << "made it here" << std::endl;
-				std::wcout << Module->BaseDllName.Buffer << std::endl;
 				return (HMODULE)Module->DllBase;
 			}
 		}
@@ -37,6 +35,6 @@ namespace Functions
 	// HMODULE is the same as PVOID cause its a pointer
 	PVOID GetProcAddress(HMODULE Module, LPCSTR RoutineName)
 	{
-		return nullptr;
+		// iterate through the PE header exports table and find the export manually (HMODULE is module BaseAddress if you cannot read lol)
 	}
 }
