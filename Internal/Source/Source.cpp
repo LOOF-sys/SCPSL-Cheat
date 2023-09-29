@@ -26,7 +26,9 @@ void MainFunction()
     freopen("conout$", "w", stderr);
     
     std::cout << "Cheat Injected" << std::endl;
-    std::cout << "Debug: " << Functions::GetModuleHandleA(L"kernel32.dll") << std::endl; // works (already tested)
+
+    HMODULE Kernel32 = Functions::GetModuleHandleA(L"kernel32.dll");
+    std::cout << "Debug 2: " << Functions::GetProcAddress(Kernel32, "LoadLibraryA") << std::endl;
 }
 
 int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)

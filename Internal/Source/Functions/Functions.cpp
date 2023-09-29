@@ -35,6 +35,21 @@ namespace Functions
 	// HMODULE is the same as PVOID cause its a pointer
 	PVOID GetProcAddress(HMODULE Module, LPCSTR RoutineName)
 	{
-		// iterate through the PE header exports table and find the export manually (HMODULE is module BaseAddress if you cannot read lol)
+		auto ModuleData = (PBYTE)Module;
+		auto DosHeader = (PIMAGE_DOS_HEADER)ModuleData;
+		auto NtHeaders = (PIMAGE_NT_HEADERS)(ModuleData + DosHeader->e_lfanew);
+		auto Exports = (PIMAGE_EXPORT_DIRECTORY)(ModuleData + (uintptr_t)NtHeaders->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress);
+		auto FunctionsTable = (uint32_t*)(ModuleData + Exports->AddressOfFunctions);
+		auto FunctionNamesTable = (uint32_t*)(ModuleData + Exports->AddressOfNames);
+		auto FunctionOrdinalsTable = (uint16_t*)(ModuleData + Exports->AddressOfNameOrdinals);
+
+		for (uint32_t i = 0; i < Exports->NumberOfFunctions; i++)
+		{
+			LPCSTR Name = (LPCSTR)(ModuleData + FunctionNamesTable[i]);
+			if (!Name) continue;
+			if (!strcmp(Name, RoutineName)) return (PVOID)(ModuleData + FunctionsTable[FunctionOrdinalsTable[i]]);
+		}
+
+		return nullptr;
 	}
 }
