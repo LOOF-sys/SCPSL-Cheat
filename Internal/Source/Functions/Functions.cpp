@@ -2,7 +2,8 @@
 #include "inline_syscall/in_memory_init.hpp"
 #include "..\Source.hpp"
 
-Assembly void DebugException();
+extern "C" void DebugException();
+
 namespace Functions
 {
 	NTSTATUS __stdcall NtCreateFile(PHANDLE FileHandle, ACCESS_MASK DesiredAccess, POBJECT_ATTRIBUTES ObjectAttributes, PIO_STATUS_BLOCK IoStatusBlock, PLARGE_INTEGER AllocationSize, ULONG FileAttributes, ULONG ShareAccess, ULONG CreateDisposition, ULONG CreateOptions, PVOID EaBuffer, ULONG EaLength)
@@ -15,9 +16,22 @@ namespace Functions
 		return INLINE_SYSCALL(NtSetInformationProcess)(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength);
 	}
 
-	void ThrowDebugException(LPCSTR Reason) // parameter passed to see the string to describe the reason of the exception
+	// proxy for if SCP:SL decides to hook functions for closing process (terminates the process instantly)
+	void ExitProcess()
+	{
+		RtlExitUserProcess(0);
+	}
+
+	// parameters passed to see the causer of the exception, reason for a string and indicator to indicate the value that triggered the exception
+	void ThrowDebugException(LPCSTR Reason, uintptr_t Indicator)
 	{
 		DebugException();
+	}
+
+	// for when debugging this can be called to push a string so you can see where you are
+	void DebugInformation(LPCSTR Message)
+	{
+		return;
 	}
 
 	HMODULE GetModuleHandleA(LPCWSTR ModuleName)

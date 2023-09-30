@@ -4,10 +4,12 @@
 #include "minhook/MinHook.h"
 #include "Functions/Functions.hpp"
 
-#if (DEBUG_MODE) // Source.hpp
-#define CrashAndExit(Text) Functions::ThrowDebugException(Text); return
+#if (DEBUG_MODE)
+#define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
+#define AlertDebuggerInDepth(Text, ExtraInfo) Functions::ThrowDebugException(Text, ExtraInfo)
 #else
-#define CrashAndExit(Text) RtlExitUserProcess(0); return
+#define AlertDebugger(Text) 
+#define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
 
 using NtSetInformationProcess_t = NTSTATUS(__stdcall*)(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength);
@@ -40,27 +42,57 @@ void MainFunction()
     HMODULE ntdll = Functions::GetModuleHandleA(L"ntdll.dll");
     HMODULE KernelBase = Functions::GetModuleHandleA(L"kernelbase.dll");
     HMODULE SLAC = Functions::GetModuleHandleA(L"SL-AC.dll");
-    if (!ntdll || !KernelBase) CrashAndExit("Missing module");
+    if (!ntdll || !KernelBase)
+    {
+        AlertDebugger("Missing Modules");
+        Functions::ExitProcess();
+        return;
+    }
 
     PVOID NtSetInformationProcessAddress = Functions::GetProcAddress(ntdll, "NtSetInformationProcess");
     PVOID GetConsoleWindowAddress = Functions::GetProcAddress(KernelBase, "GetConsoleWindow");
-    if (!NtSetInformationProcessAddress || !GetConsoleWindowAddress) CrashAndExit("Missing Export");
+    if (!NtSetInformationProcessAddress || !GetConsoleWindowAddress)
+    {
+        AlertDebugger("Missing exports");
+        Functions::ExitProcess();
+        return;
+    }
 
-    if (MH_CreateHook(NtSetInformationProcessAddress, NtSetInformationProcessHook, (void**)&OldNtSetInformationProcess) != MH_OK) CrashAndExit("NtSetinfoProcess couldn't be hooked");
-    if (MH_CreateHook(GetConsoleWindowAddress, GetConsoleWindowHook, (void**)&OldGetConsoleWindow) != MH_OK) CrashAndExit("GetConsoleWindow couldn't be hooked");
-    if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK) CrashAndExit("Hooks failed to initalize");
+    if (MH_CreateHook(NtSetInformationProcessAddress, (PVOID)NtSetInformationProcessHook, (void**)&OldNtSetInformationProcess) != MH_OK)
+    {
+        AlertDebugger("Couldnt hook NtSetInfoProc");
+        Functions::ExitProcess();
+        return;
+    }
+    if (MH_CreateHook(GetConsoleWindowAddress, (PVOID)GetConsoleWindowHook, (void**)&OldGetConsoleWindow) != MH_OK)
+    {
+        AlertDebugger("Couldnt hook GetConsoleWindow");
+        Functions::ExitProcess();
+        return;
+    }
+    if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
+    {
+        AlertDebugger("Couldn't enable hooks");
+        Functions::ExitProcess();
+        return;
+    }
     /* hooks setup end */
 
     /* console setup */
     if (!AttachConsole((DWORD)NtCurrentProcessId()) && GetLastError() != ERROR_ACCESS_DENIED)
     {
-        if (!AllocConsole()) CrashAndExit("Couldn't allocate a console");
+        if (!AllocConsole())
+        {
+            AlertDebugger("Couldn't enable hooks");
+            Functions::ExitProcess();
+            return;
+        }
     }
 
     freopen("conin$", "r", stdin);
     freopen("conout$", "w", stdout);
     freopen("conout$", "w", stderr);
-    /* console setup end*/
+    /* console setup end*/ // from this point onward console debugging is viable
 
     std::cout << "Cheat Injected" << std::endl;
 }
