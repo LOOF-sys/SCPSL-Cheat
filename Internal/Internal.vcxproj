@@ -168,6 +168,7 @@
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
     <ClInclude Include="Source\ntdll.h" />
+    <ClInclude Include="Source\Offsets.hpp" />
     <ClInclude Include="Source\Source.hpp" />
   </ItemGroup>
   <ItemGroup>

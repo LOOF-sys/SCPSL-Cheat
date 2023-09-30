@@ -13,9 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#if (defined __clang__)
-#pragma clang diagnostic ignored "-Wdeprecated-register"
-#endif
 
 #ifndef JM_INLINE_SYSCALL_INL
 #define JM_INLINE_SYSCALL_INL

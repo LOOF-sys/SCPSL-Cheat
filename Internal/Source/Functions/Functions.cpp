@@ -2,11 +2,22 @@
 #include "inline_syscall/in_memory_init.hpp"
 #include "..\Source.hpp"
 
+Assembly void DebugException();
 namespace Functions
 {
-	NTSTATUS NtSetInformationProcess(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength)
+	NTSTATUS __stdcall NtCreateFile(PHANDLE FileHandle, ACCESS_MASK DesiredAccess, POBJECT_ATTRIBUTES ObjectAttributes, PIO_STATUS_BLOCK IoStatusBlock, PLARGE_INTEGER AllocationSize, ULONG FileAttributes, ULONG ShareAccess, ULONG CreateDisposition, ULONG CreateOptions, PVOID EaBuffer, ULONG EaLength)
+	{
+		return INLINE_SYSCALL(NtCreateFile)(FileHandle, DesiredAccess, ObjectAttributes, IoStatusBlock, AllocationSize, FileAttributes, ShareAccess, CreateDisposition, CreateOptions, EaBuffer, EaLength);
+	}
+
+	NTSTATUS __stdcall NtSetInformationProcess(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength)
 	{
 		return INLINE_SYSCALL(NtSetInformationProcess)(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength);
+	}
+
+	void ThrowDebugException(LPCSTR Reason) // parameter passed to see the string to describe the reason of the exception
+	{
+		DebugException();
 	}
 
 	HMODULE GetModuleHandleA(LPCWSTR ModuleName)
