@@ -4,6 +4,7 @@
 
 extern "C" void DebugException();
 
+PVOID GBaseAddress = nullptr;
 namespace Functions
 {
 	NTSTATUS __stdcall NtCreateFile(PHANDLE FileHandle, ACCESS_MASK DesiredAccess, POBJECT_ATTRIBUTES ObjectAttributes, PIO_STATUS_BLOCK IoStatusBlock, PLARGE_INTEGER AllocationSize, ULONG FileAttributes, ULONG ShareAccess, ULONG CreateDisposition, ULONG CreateOptions, PVOID EaBuffer, ULONG EaLength)
@@ -34,8 +35,14 @@ namespace Functions
 		return;
 	}
 
-	HMODULE GetModuleHandleA(LPCWSTR ModuleName)
+	void InitalizeFunctions(PVOID BaseAddress)
 	{
+		GBaseAddress = BaseAddress;
+	}
+
+	HMODULE GetModuleHandleW(LPCWSTR ModuleName)
+	{
+		if (!ModuleName || !ModuleName[0]) return (HMODULE)GBaseAddress;
 		UNICODE_STRING InitalizedModuleName = {};
 		RtlInitUnicodeString(&InitalizedModuleName, (PWSTR)ModuleName); // detection risk might need to create a manual version of this in the future
 
@@ -54,6 +61,39 @@ namespace Functions
 			}
 		}
 		
+		return (HMODULE)nullptr;
+	}
+
+	HMODULE GetModuleHandleA(LPCSTR ModuleName)
+	{
+		if (!ModuleName || !ModuleName[0]) return (HMODULE)GBaseAddress;
+
+		ANSI_STRING NormalModuleName = {};
+		RtlInitAnsiString(&NormalModuleName, (PSTR)ModuleName);
+
+		UNICODE_STRING InitalizedModuleName = {};
+		NTSTATUS Status = RtlAnsiStringToUnicodeString(&InitalizedModuleName, &NormalModuleName, true);
+		if (!NT_SUCCESS(Status))
+		{
+			ThrowDebugException("Error in GetModuleHandleA", Status);
+			return (HMODULE)nullptr;
+		}
+
+		// __readgsqword(0x30) == TEB (because gs + 0x30)
+		auto ThreadEnvironmentBlock = (PTEB)__readgsqword(0x30);
+		PEB ProcessEnvironmentBlock = *ThreadEnvironmentBlock->ProcessEnvironmentBlock;
+		PPEB_LDR_DATA LoaderData = ProcessEnvironmentBlock.Ldr;
+
+		for (PLIST_ENTRY List = LoaderData->InLoadOrderModuleList.Flink; List != &LoaderData->InLoadOrderModuleList; List = List->Flink)
+		{
+			auto Module = (PLDR_DATA_TABLE_ENTRY)List;
+
+			if (!RtlCompareUnicodeString(&Module->BaseDllName, &InitalizedModuleName, true)) // detection risk might need to create a manual version of this in the future
+			{
+				return (HMODULE)Module->DllBase;
+			}
+		}
+
 		return (HMODULE)nullptr;
 	}
 

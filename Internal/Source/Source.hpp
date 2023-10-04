@@ -4,10 +4,12 @@
 #include <TlHelp32.h>
 #include <Psapi.h>
 #include <thread>
+#include <d3d11.h>
 
 #if (defined __clang__)
 #pragma clang diagnostic ignored "-Wdeprecated-register"
 #pragma clang diagnostic ignored "-Winvalid-token-paste"
+#pragma clang diagnostic ignored "-Wc++11-narrowing"
 #endif
 
 #undef ARRAYSIZE

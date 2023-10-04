@@ -3,10 +3,13 @@
 #include "inline_syscall/in_memory_init.hpp"
 #include "minhook/MinHook.h"
 #include "Functions/Functions.hpp"
+#include "Interface/Interface.hpp"
+#include "kiero/kiero.h"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
 #define AlertDebuggerInDepth(Text, ExtraInfo) Functions::ThrowDebugException(Text, ExtraInfo)
+#define DisplayDebugInfo(Text) Functions::DebugInformation(Text);
 #else
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
@@ -14,19 +17,27 @@
 
 using NtSetInformationProcess_t = NTSTATUS(__stdcall*)(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength);
 using GetConsoleWindow_t = HWND(__stdcall*)();
+using Present_t = HRESULT(__stdcall*)(PVOID This, UINT SyncInterval, UINT Flags); // IDXGISwapChain::Present (vtable function so first parameter is the vtable)
 
 NtSetInformationProcess_t OldNtSetInformationProcess;
 GetConsoleWindow_t OldGetConsoleWindow;
+Present_t Present;
 
 NTSTATUS __stdcall NtSetInformationProcessHook(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength)
 {
-    if (ProcessInformationClass == 0x28) return 1; // prevent instrumentation callbacks
+    if (ProcessInformationClass == 0x28) return 1;
     return OldNtSetInformationProcess(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength);
 }
 
 HWND __stdcall GetConsoleWindowHook()
 {
     return NULL; // hide console window
+}
+
+HRESULT PresentHook(IDXGISwapChain* This, UINT SyncInterval, UINT Flags)
+{
+    Interface::RenderInterface(This);
+    return Present(This, SyncInterval, Flags);
 }
 
 void MainFunction()
@@ -39,9 +50,8 @@ void MainFunction()
     MH_Initialize();
 
     /* hooks setup */
-    HMODULE ntdll = Functions::GetModuleHandleA(L"ntdll.dll");
-    HMODULE KernelBase = Functions::GetModuleHandleA(L"kernelbase.dll");
-    HMODULE SLAC = Functions::GetModuleHandleA(L"SL-AC.dll");
+    HMODULE ntdll = Functions::GetModuleHandleW(L"ntdll.dll");
+    HMODULE KernelBase = Functions::GetModuleHandleW(L"kernelbase.dll");
     if (!ntdll || !KernelBase)
     {
         AlertDebugger("Missing Modules");
@@ -92,9 +102,15 @@ void MainFunction()
     freopen("conin$", "r", stdin);
     freopen("conout$", "w", stdout);
     freopen("conout$", "w", stderr);
-    /* console setup end*/ // from this point onward console debugging is viable
+    /* console setup end*/ // from this point onward console debugging is viable (but not recommended)
 
     std::cout << "Cheat Injected" << std::endl;
+
+    /* overlay setup */
+    while (!Functions::GetModuleHandleW(L"d3d11.dll")) continue; // wait for d3d to be loaded
+    kiero::init(kiero::RenderType::D3D11); // initalizes minhook aswell
+    kiero::bind(8, (void**)&Present, (PVOID)PresentHook);
+    /* overlay setup end */
 }
 
 int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)
@@ -102,6 +118,7 @@ int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)
     if (CallReason == DLL_PROCESS_ATTACH)
     {
         if (hModule) LdrDisableThreadCalloutsForDll(hModule);
+        Functions::InitalizeFunctions(hModule);
         std::thread(MainFunction).detach();
     }
     return true;

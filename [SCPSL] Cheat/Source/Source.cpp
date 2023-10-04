@@ -4,7 +4,7 @@
 #include "Functions/Functions.hpp"
 
 #define DLL_NAME "Internal.dll"
-#define TARGET_PROCESS "Scylla_x64.exe"
+#define TARGET_PROCESS "SCPSL.exe"
 
 using namespace Functions;
 
