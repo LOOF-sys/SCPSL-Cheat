@@ -7,5 +7,6 @@
 
 namespace Offsets
 {
-	uint64_t BanFunction = 0; // ban function is virtualized
+	/* GameAssembly.dll + Offset */
+	uint64_t GetWalkSpeed = 0x4D9690; // float return value
 }

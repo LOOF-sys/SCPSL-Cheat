@@ -9,4 +9,5 @@
 namespace Interface
 {
 	void RenderInterface(IDXGISwapChain* This);
+	void InitalizeInterface(PVOID GameAssembly);
 }

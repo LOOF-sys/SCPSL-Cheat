@@ -4,7 +4,9 @@
 #include "imgui/imgui_impl_win32.h"
 #include "..\Source.hpp"
 #include "..\Functions\Functions.hpp"
-#include "..\Offsets.hpp"
+#include "..\Offsets\Offsets.hpp"
+#include "..\GameAssembly.hpp"
+#include "minhook/MinHook.h"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -14,9 +16,9 @@
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
+using namespace GameAssemblySymbols;
 
-// Forward declare message handler from imgui_impl_win32.cpp
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+GetWalkSpeed_t GetWalkSpeed;
 
 ID3D11Device* GDevice = nullptr;
 ID3D11DeviceContext* GDeviceContext = nullptr;
@@ -28,6 +30,7 @@ UINT GResizeHeight = 0;
 HWND Window = {};
 bool Initalized = false;
 
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
@@ -35,8 +38,35 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return CallWindowProcA(OldWindowProcedure, hWnd, msg, wParam, lParam);
 }
 
+/* Cheat Globals */
+bool MainWindowOpened = false;
+float SelectedWalkSpeed = 1;
+
+/* GameAssembly Hooks */
+float GetWalkSpeedHook(PLOCALPLAYER This)
+{
+    std::cout << "Called" << std::endl;
+    return SelectedWalkSpeed;
+}
+
 namespace Interface
 {
+    void InitalizeInterface(PVOID GameAssembly)
+    {
+        GetWalkSpeed = (GetWalkSpeed_t)((uint64_t)GameAssembly + Offsets::GetWalkSpeed);
+        if (MH_CreateHook(GetWalkSpeed, GetWalkSpeedHook, NULL) != MH_OK)
+        {
+            AlertDebugger("Interface initalization failure [1]");
+            return;
+        }
+
+        if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
+        {
+            AlertDebugger("Interface initalization failure [2]");
+            return;
+        }
+    }
+
     // function called inside the hook for IDXGISwapChain::Present
 	void RenderInterface(IDXGISwapChain* This)
 	{
@@ -71,7 +101,12 @@ namespace Interface
         ImGui_ImplWin32_NewFrame();
 
         ImGui::NewFrame();
-        ImGui::ShowDemoWindow();
+
+        ImGui::Begin("GameSkeetaz", &MainWindowOpened); // main menu section
+        {
+            ImGui::Text("Test");
+            ImGui::SliderFloat("WalkSpeed", &SelectedWalkSpeed, 0, 100);
+        }
         ImGui::EndFrame();
         ImGui::Render();
 

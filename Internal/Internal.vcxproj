@@ -170,9 +170,10 @@
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
+    <ClInclude Include="Source\GameAssembly.hpp" />
     <ClInclude Include="Source\Interface\Interface.hpp" />
     <ClInclude Include="Source\ntdll.h" />
-    <ClInclude Include="Source\Offsets.hpp" />
+    <ClInclude Include="Source\Offsets\Offsets.hpp" />
     <ClInclude Include="Source\Source.hpp" />
   </ItemGroup>
   <ItemGroup>

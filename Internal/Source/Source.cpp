@@ -111,6 +111,11 @@ void MainFunction()
     kiero::init(kiero::RenderType::D3D11); // initalizes minhook aswell
     kiero::bind(8, (void**)&Present, (PVOID)PresentHook);
     /* overlay setup end */
+
+    HMODULE GameAssembly = {};
+    while (!GameAssembly) GameAssembly = Functions::GetModuleHandleW(L"GameAssembly.dll");
+    std::cout << GameAssembly << std::endl;
+    Interface::InitalizeInterface(GameAssembly);
 }
 
 int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)

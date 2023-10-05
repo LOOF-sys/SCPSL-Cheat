@@ -84,13 +84,16 @@
     <ClInclude Include="Libraries\imgui\imgui_impl_dx11.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Offsets.hpp">
+    <ClInclude Include="Source\Offsets\Offsets.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\Interface\Interface.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Libraries\kiero\kiero.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameAssembly.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
