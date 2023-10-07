@@ -16,14 +16,17 @@
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
 
+// typedefs
 using NtSetInformationProcess_t = NTSTATUS(__stdcall*)(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength);
 using GetConsoleWindow_t = HWND(__stdcall*)();
 using Present_t = HRESULT(__stdcall*)(PVOID This, UINT SyncInterval, UINT Flags); // IDXGISwapChain::Present (vtable function so first parameter is the vtable)
 
+// function pointers
 NtSetInformationProcess_t OldNtSetInformationProcess;
 GetConsoleWindow_t OldGetConsoleWindow;
 Present_t Present;
 
+// detour functions
 NTSTATUS __stdcall NtSetInformationProcessHook(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength)
 {
     if (ProcessInformationClass == 0x28) return 1;
@@ -41,6 +44,7 @@ HRESULT PresentHook(IDXGISwapChain* This, UINT SyncInterval, UINT Flags)
     return Present(This, SyncInterval, Flags);
 }
 
+// main
 void MainFunction()
 {
     jm::init_syscalls_list();

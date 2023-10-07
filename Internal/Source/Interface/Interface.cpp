@@ -18,10 +18,12 @@
 #endif
 using namespace GameAssembly;
 
+// function pointers (from GameAssembly.hpp)
 GetWalkSpeed_t GetWalkSpeed;
 SetMouseLock_t SetMouseLock;
 FPCConstructor_t FPCConstructor;
 
+// directx globals
 ID3D11Device* GDevice = nullptr;
 ID3D11DeviceContext* GDeviceContext = nullptr;
 IDXGISwapChain* GSwapChain = nullptr;
@@ -32,6 +34,7 @@ UINT GResizeHeight = 0;
 HWND Window = {};
 bool Initalized = false;
 
+// function imports
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -60,7 +63,7 @@ void SetMouseLockHook(PLOCALPLAYER This, PFPCMOUSELOOK MouseLook)
 void FPCConstructorHook(PLOCALPLAYER This)
 {
     FPCConstructor(This);
-    std::cout << This << std::endl;
+    std::cout << "Constructor " << This << std::endl;
 }
 
 namespace Interface
@@ -71,12 +74,6 @@ namespace Interface
         PVOID GetWalkSpeedAddress = (PVOID)((uint64_t)GameAssembly + Offsets::GetWalkSpeed);
         PVOID SetMouseLockAddress = (PVOID)((uint64_t)GameAssembly + Offsets::SetMouseLock);
         PVOID FPCConstructorAddress = (PVOID)((uint64_t)GameAssembly + Offsets::FPCConstructor);
-        PVOID il2cpp_allocAddress = Functions::GetProcAddress(GameAssembly, "il2cpp_alloc");
-        if (!il2cpp_allocAddress)
-        {
-            AlertDebugger("Interface initalization failure [0]");
-            return;
-        }
 
         if (MH_CreateHook(GetWalkSpeedAddress, GetWalkSpeedHook, (void**)&GetWalkSpeed) != MH_OK)
         {
@@ -90,6 +87,7 @@ namespace Interface
             return;
         }
 
+        // first argument is not a class for some reason, also spam called by tons of other shit so idk
         if (MH_CreateHook(FPCConstructorAddress, FPCConstructorHook, (void**)&FPCConstructor) != MH_OK)
         {
             AlertDebugger("Interface initalization failure [3]");

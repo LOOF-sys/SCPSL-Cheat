@@ -5,7 +5,7 @@
 extern "C" void DebugException();
 
 PVOID GBaseAddress = nullptr;
-namespace Functions
+namespace Functions // functions contains all essential functions that can be crossed over to other projects (general purpose and faster use functions)
 {
 	NTSTATUS __stdcall NtCreateFile(PHANDLE FileHandle, ACCESS_MASK DesiredAccess, POBJECT_ATTRIBUTES ObjectAttributes, PIO_STATUS_BLOCK IoStatusBlock, PLARGE_INTEGER AllocationSize, ULONG FileAttributes, ULONG ShareAccess, ULONG CreateDisposition, ULONG CreateOptions, PVOID EaBuffer, ULONG EaLength)
 	{
