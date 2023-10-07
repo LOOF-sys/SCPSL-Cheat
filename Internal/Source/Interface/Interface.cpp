@@ -38,6 +38,7 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
 /* Cheat Globals */
 bool MainWindowOpened = false;
+bool AutoSprint = false;
 float SelectedWalkSpeed = 1;
 
 namespace Interface
@@ -84,7 +85,9 @@ namespace Interface
             {
                 GameAssembly::SetWalkSpeed(SelectedWalkSpeed);
             }
+            ImGui::Checkbox("Auto Sprint", &AutoSprint);
         }
+        if (AutoSprint) GameAssembly::SetSprinting(true);
         ImGui::EndFrame();
         ImGui::Render();
 

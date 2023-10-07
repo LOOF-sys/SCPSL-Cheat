@@ -19,6 +19,7 @@ using namespace Il2CppWrap;
 Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
 Il2CppWrapClass* FirstPersonMovementModule = {};
+Il2CppWrapClass* PlayerMovementState = {};
 Il2CppWrapClass* ReferenceHub = {};
 
 namespace GameAssembly // Rt = Run Time
@@ -39,15 +40,31 @@ namespace GameAssembly // Rt = Run Time
 
         GameAssemblyModule = context->GetImage(hashStr("Assembly-CSharp.dll"));
         FirstPersonMovementModule = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("FirstPersonMovementModule"));
+        PlayerMovementState = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("PlayerMovementState"));
         ReferenceHub = GameAssemblyModule->GetClass(hashStr(""), hashStr("ReferenceHub"));
-        if (!GameAssemblyModule || !FirstPersonMovementModule || !ReferenceHub)
+        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !ReferenceHub)
         {
-            std::cout << "Some values were nullptr " << GameAssemblyModule << " " << FirstPersonMovementModule << " " << ReferenceHub << std::endl;
+            std::cout << "Some values were nullptr " << std::endl;
             AlertDebugger("Some values were nullptr");
             return;
         }
         std::cout << "Loaded (somehow this fixes retarded crashing)" << std::endl;
 	}
+
+    void SetSprinting(bool State)
+    {
+        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
+        if (!LocalHub) return;
+
+        Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
+        if (!Class) return;
+
+        Il2CppWrapField* Sprinting = PlayerMovementState->GetField(hashStr("Sprinting"));
+        if (!Sprinting) return;
+
+        // causes crash
+        Sprinting->SetValueImm<bool>(Class, State);
+    }
 
     void SetWalkSpeed(float WalkSpeed)
     {
@@ -60,6 +77,7 @@ namespace GameAssembly // Rt = Run Time
         Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(hashStr("WalkSpeed"));
         if (!WalkSpeedValue) return;
 
-        WalkSpeedValue->SetValueImm<float>(Class, WalkSpeed); // for some reason doesnt set (probably because of scp:sl repeat setting it)
+        // correctly sets walkspeed but scp only reads it once
+        WalkSpeedValue->SetValueImm<float>(Class, WalkSpeed);
     }
 }

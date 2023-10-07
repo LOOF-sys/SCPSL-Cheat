@@ -8,5 +8,6 @@
 namespace GameAssembly
 {
 	void SetWalkSpeed(float WalkSpeed);
+	void SetSprinting(bool State);
 	void InitalizeGameAssembly(HMODULE GameAssembly);
 }
