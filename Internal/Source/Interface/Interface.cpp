@@ -5,7 +5,7 @@
 #include "..\Source.hpp"
 #include "..\Functions\Functions.hpp"
 #include "..\Offsets\Offsets.hpp"
-#include "..\GameAssembly.hpp"
+#include "..\GameAssembly\GameAssembly.hpp"
 #include "minhook/MinHook.h"
 
 #if (DEBUG_MODE)
@@ -16,9 +16,11 @@
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
-using namespace GameAssemblySymbols;
+using namespace GameAssembly;
 
 GetWalkSpeed_t GetWalkSpeed;
+SetMouseLock_t SetMouseLock;
+FPCConstructor_t FPCConstructor;
 
 ID3D11Device* GDevice = nullptr;
 ID3D11DeviceContext* GDeviceContext = nullptr;
@@ -41,28 +43,62 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 /* Cheat Globals */
 bool MainWindowOpened = false;
 float SelectedWalkSpeed = 1;
-
+ 
 /* GameAssembly Hooks */
 float GetWalkSpeedHook(PLOCALPLAYER This)
 {
-    std::cout << "Called" << std::endl;
-    return SelectedWalkSpeed;
+    std::cout << "Got WalkSpeed " << This << std::endl;
+    return GetWalkSpeed(This);
+}
+
+void SetMouseLockHook(PLOCALPLAYER This, PFPCMOUSELOOK MouseLook)
+{
+    std::cout << "Mouse set " << This << " " << MouseLook << std::endl;
+    return SetMouseLock(This, MouseLook);
+}
+
+void FPCConstructorHook(PLOCALPLAYER This)
+{
+    FPCConstructor(This);
+    std::cout << This << std::endl;
 }
 
 namespace Interface
 {
-    void InitalizeInterface(PVOID GameAssembly)
+    // not crash causer
+    void InitalizeInterface(HMODULE GameAssembly)
     {
-        GetWalkSpeed = (GetWalkSpeed_t)((uint64_t)GameAssembly + Offsets::GetWalkSpeed);
-        if (MH_CreateHook(GetWalkSpeed, GetWalkSpeedHook, NULL) != MH_OK)
+        PVOID GetWalkSpeedAddress = (PVOID)((uint64_t)GameAssembly + Offsets::GetWalkSpeed);
+        PVOID SetMouseLockAddress = (PVOID)((uint64_t)GameAssembly + Offsets::SetMouseLock);
+        PVOID FPCConstructorAddress = (PVOID)((uint64_t)GameAssembly + Offsets::FPCConstructor);
+        PVOID il2cpp_allocAddress = Functions::GetProcAddress(GameAssembly, "il2cpp_alloc");
+        if (!il2cpp_allocAddress)
+        {
+            AlertDebugger("Interface initalization failure [0]");
+            return;
+        }
+
+        if (MH_CreateHook(GetWalkSpeedAddress, GetWalkSpeedHook, (void**)&GetWalkSpeed) != MH_OK)
         {
             AlertDebugger("Interface initalization failure [1]");
             return;
         }
 
-        if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
+        if (MH_CreateHook(SetMouseLockAddress, SetMouseLockHook, (void**)&SetMouseLock) != MH_OK)
         {
             AlertDebugger("Interface initalization failure [2]");
+            return;
+        }
+
+        if (MH_CreateHook(FPCConstructorAddress, FPCConstructorHook, (void**)&FPCConstructor) != MH_OK)
+        {
+            AlertDebugger("Interface initalization failure [3]");
+            return;
+        }
+
+        if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
+        {
+            AlertDebugger("Interface initalization failure [5]");
             return;
         }
     }

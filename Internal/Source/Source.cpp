@@ -4,6 +4,7 @@
 #include "minhook/MinHook.h"
 #include "Functions/Functions.hpp"
 #include "Interface/Interface.hpp"
+#include "GameAssembly/GameAssembly.hpp"
 #include "kiero/kiero.h"
 
 #if (DEBUG_MODE)
@@ -114,7 +115,7 @@ void MainFunction()
 
     HMODULE GameAssembly = {};
     while (!GameAssembly) GameAssembly = Functions::GetModuleHandleW(L"GameAssembly.dll");
-    std::cout << GameAssembly << std::endl;
+    GameAssembly::InitalizeGameAssembly(GameAssembly);
     Interface::InitalizeInterface(GameAssembly);
 }
 
