@@ -1,6 +1,9 @@
 #include "..\Source.hpp"
 #include "..\Functions\Functions.hpp"
-#include "il2cpp.hpp"
+#include "minhook/MinHook.h"
+#include "il2cppwrap/Source/Includes.hpp"
+#include "il2cppwrap/Includes/IL2CppExports.h"
+#include "il2cppwrap/Includes/IL2CppWrap.h"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -10,46 +13,53 @@
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
+using namespace Il2CppWrap;
 
-// structures
-typedef struct
-{
-	char Unk1[0x1E8];
-	PVOID Function1;
-} LOCALPLAYER, * PLOCALPLAYER;
-
-typedef struct
-{
-	char Unk1[8];
-} FPCMOUSELOOK, * PFPCMOUSELOOK;
-
-// function pointers (fpc = First Person Character)
-using GetClassFields_t = PVOID(*)(PVOID This, uint64_t* Unk1); // parameter one is an Il2CppClass
-using GetClassFieldFromName_t = PVOID(*)(PVOID This, LPCSTR Name);
-
-GetClassFields_t GetClassFields;
-GetClassFieldFromName_t GetClassFieldFromName;
+/* globals */
+Il2CppContext* context;
+Il2CppWrapImage* GameAssemblyModule = {};
+Il2CppWrapClass* FirstPersonMovementModule = {};
+Il2CppWrapClass* ReferenceHub = {};
 
 namespace GameAssembly // Rt = Run Time
 {
-	PVOID RtGetClassFields(PVOID This, uint64_t* FieldNumber)
-	{
-		return GetClassFields(This, FieldNumber);
-	}
-
-	PVOID RtGetClassFieldFromName(PVOID This, LPCSTR Name)
-	{
-		return GetClassFieldFromName(This, Name);
-	}
-
 	void InitalizeGameAssembly(HMODULE GameAssembly)
 	{
-		GetClassFields = (GetClassFields_t)Functions::GetProcAddress(GameAssembly, "il2cpp_class_get_fields");
-		GetClassFieldFromName = (GetClassFieldFromName_t)Functions::GetProcAddress(GameAssembly, "il2cpp_class_get_field_from_name");
-		if (!GetClassFields || !GetClassFieldFromName)
-		{
-			std::cout << "GameAssembly Initalization Failed" << std::endl;
-			AlertDebugger("GameAssembly Initalization Failed");
-		}
+        il2cpp_init Il2CppInit = (il2cpp_init)Functions::GetProcAddress(GameAssembly, "il2cpp_init");
+        if (!Il2CppInit)
+        {
+            std::cout << "No init found" << std::endl;
+            AlertDebugger("No init found");
+            return;
+        }   
+        Il2CppInit("IL2CPP Root Domain"); // this should be changed to a hook and we wait for the game to initalize as it seems thats more stable
+
+        context = CreateIl2CppContext();
+        while (!context->Attach()) continue;
+
+        GameAssemblyModule = context->GetImage(hashStr("Assembly-CSharp.dll"));
+        FirstPersonMovementModule = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("FirstPersonMovementModule"));
+        ReferenceHub = GameAssemblyModule->GetClass(hashStr(""), hashStr("ReferenceHub"));
+        if (!GameAssemblyModule || !FirstPersonMovementModule || !ReferenceHub)
+        {
+            std::cout << "Some values were nullptr " << GameAssemblyModule << " " << FirstPersonMovementModule << " " << ReferenceHub << std::endl;
+            AlertDebugger("Some values were nullptr");
+            return;
+        }
+        std::cout << "Loaded (somehow this fixes retarded crashing)" << std::endl;
 	}
+
+    void SetWalkSpeed(float WalkSpeed)
+    {
+        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
+        if (!LocalHub) return;
+
+        Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
+        if (!Class) return;
+
+        Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(hashStr("WalkSpeed"));
+        if (!WalkSpeedValue) return;
+
+        WalkSpeedValue->SetValueImm<float>(Class, WalkSpeed); // for some reason doesnt set (probably because of scp:sl repeat setting it)
+    }
 }

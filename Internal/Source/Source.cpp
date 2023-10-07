@@ -1,4 +1,3 @@
-#include "ntdll.h"
 #include "Source.hpp"
 #include "inline_syscall/in_memory_init.hpp"
 #include "minhook/MinHook.h"
@@ -120,7 +119,6 @@ void MainFunction()
     HMODULE GameAssembly = {};
     while (!GameAssembly) GameAssembly = Functions::GetModuleHandleW(L"GameAssembly.dll");
     GameAssembly::InitalizeGameAssembly(GameAssembly);
-    Interface::InitalizeInterface(GameAssembly);
 }
 
 int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)

@@ -5,9 +5,9 @@
 #include <cstdint>
 
 #if _MSC_VER
-#define Il2CppChar wchar_t
+	#define Il2CppChar wchar_t
 #else
-#define Il2CppChar uint16_t
+	#define Il2CppChar uint16_t
 #endif
 
 typedef struct Il2CppType;
@@ -55,7 +55,7 @@ typedef struct MethodInfo {
 	uint16_t slots;
 
 	uint8_t parameter_count;
-
+	
 	bool is_generic : 1;
 	bool is_inflated : 1;
 	bool wrapper_type : 1;
@@ -231,7 +231,7 @@ typedef struct Il2CppImage {
 #ifdef __cplusplus
 	mutable
 #endif // __cplusplus
-		void* nameToClassHashTable; // Il2CppNameToTypeDefinitionIndexHashTable
+	void* nameToClassHashTable; // Il2CppNameToTypeDefinitionIndexHashTable
 
 	const void* codeGenModule; // Il2CppCodeGenModule
 
@@ -304,7 +304,7 @@ typedef struct Il2CppClass {
 	uint8_t minimumAlignment;
 	uint8_t naturalAlignment;
 	uint8_t packingSize;
-
+	
 	// Idk why unity didn't use bool instead of uint8_t
 	bool initialized_and_no_error : 1;
 	bool valuetype : 1;

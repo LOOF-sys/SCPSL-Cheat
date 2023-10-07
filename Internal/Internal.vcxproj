@@ -148,6 +148,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppExports.h" />
+    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppStructs19_3.h" />
+    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppWrap.h" />
+    <ClInclude Include="Libraries\il2cppwrap\Source\Includes.hpp" />
+    <ClInclude Include="Libraries\il2cppwrap\Source\Utils\Memory.h" />
     <ClInclude Include="Libraries\imgui\imconfig.h" />
     <ClInclude Include="Libraries\imgui\imgui.h" />
     <ClInclude Include="Libraries\imgui\imgui_impl_dx11.h" />
@@ -171,13 +176,15 @@
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
     <ClInclude Include="Source\GameAssembly\GameAssembly.hpp" />
-    <ClInclude Include="Source\GameAssembly\il2cpp.hpp" />
     <ClInclude Include="Source\Interface\Interface.hpp" />
     <ClInclude Include="Source\ntdll.h" />
     <ClInclude Include="Source\Offsets\Offsets.hpp" />
     <ClInclude Include="Source\Source.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppContext.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Utils\Memory.cpp" />
     <ClCompile Include="Libraries\imgui\imgui.cpp" />
     <ClCompile Include="Libraries\imgui\imgui_demo.cpp" />
     <ClCompile Include="Libraries\imgui\imgui_draw.cpp" />

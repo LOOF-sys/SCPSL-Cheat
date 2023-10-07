@@ -96,7 +96,19 @@
     <ClInclude Include="Source\GameAssembly\GameAssembly.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Source\GameAssembly\il2cpp.hpp">
+    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppExports.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppStructs19_3.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppWrap.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Libraries\il2cppwrap\Source\Utils\Memory.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Libraries\il2cppwrap\Source\Includes.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -159,6 +171,15 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\GameAssembly\GameAssembly.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Utils\Memory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppContext.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

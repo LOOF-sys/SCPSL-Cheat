@@ -1,4 +1,3 @@
-#include "..\ntdll.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_dx11.h"
 #include "imgui/imgui_impl_win32.h"
@@ -16,12 +15,6 @@
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
-using namespace GameAssembly;
-
-// function pointers (from GameAssembly.hpp)
-GetWalkSpeed_t GetWalkSpeed;
-SetMouseLock_t SetMouseLock;
-FPCConstructor_t FPCConstructor;
 
 // directx globals
 ID3D11Device* GDevice = nullptr;
@@ -46,61 +39,9 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 /* Cheat Globals */
 bool MainWindowOpened = false;
 float SelectedWalkSpeed = 1;
- 
-/* GameAssembly Hooks */
-float GetWalkSpeedHook(PLOCALPLAYER This)
-{
-    std::cout << "Got WalkSpeed " << This << std::endl;
-    return GetWalkSpeed(This);
-}
-
-void SetMouseLockHook(PLOCALPLAYER This, PFPCMOUSELOOK MouseLook)
-{
-    std::cout << "Mouse set " << This << " " << MouseLook << std::endl;
-    return SetMouseLock(This, MouseLook);
-}
-
-void FPCConstructorHook(PLOCALPLAYER This)
-{
-    FPCConstructor(This);
-    std::cout << "Constructor " << This << std::endl;
-}
 
 namespace Interface
 {
-    // not crash causer
-    void InitalizeInterface(HMODULE GameAssembly)
-    {
-        PVOID GetWalkSpeedAddress = (PVOID)((uint64_t)GameAssembly + Offsets::GetWalkSpeed);
-        PVOID SetMouseLockAddress = (PVOID)((uint64_t)GameAssembly + Offsets::SetMouseLock);
-        PVOID FPCConstructorAddress = (PVOID)((uint64_t)GameAssembly + Offsets::FPCConstructor);
-
-        if (MH_CreateHook(GetWalkSpeedAddress, GetWalkSpeedHook, (void**)&GetWalkSpeed) != MH_OK)
-        {
-            AlertDebugger("Interface initalization failure [1]");
-            return;
-        }
-
-        if (MH_CreateHook(SetMouseLockAddress, SetMouseLockHook, (void**)&SetMouseLock) != MH_OK)
-        {
-            AlertDebugger("Interface initalization failure [2]");
-            return;
-        }
-
-        // first argument is not a class for some reason, also spam called by tons of other shit so idk
-        if (MH_CreateHook(FPCConstructorAddress, FPCConstructorHook, (void**)&FPCConstructor) != MH_OK)
-        {
-            AlertDebugger("Interface initalization failure [3]");
-            return;
-        }
-
-        if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
-        {
-            AlertDebugger("Interface initalization failure [5]");
-            return;
-        }
-    }
-
     // function called inside the hook for IDXGISwapChain::Present
 	void RenderInterface(IDXGISwapChain* This)
 	{
@@ -139,7 +80,10 @@ namespace Interface
         ImGui::Begin("GameSkeetaz", &MainWindowOpened); // main menu section
         {
             ImGui::Text("Test");
-            ImGui::SliderFloat("WalkSpeed", &SelectedWalkSpeed, 0, 100);
+            if (ImGui::SliderFloat("WalkSpeed", &SelectedWalkSpeed, 0, 100))
+            {
+                GameAssembly::SetWalkSpeed(SelectedWalkSpeed);
+            }
         }
         ImGui::EndFrame();
         ImGui::Render();
