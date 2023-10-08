@@ -135,7 +135,7 @@
       <WholeProgramOptimization>false</WholeProgramOptimization>
       <DisableSpecificWarnings>4996</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>C:\Users\mydad\source\repos\[SCPSL] Cheat\Internal\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <LanguageStandard_C>Default</LanguageStandard_C>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
       <FavorSizeOrSpeed>Neither</FavorSizeOrSpeed>
     </ClCompile>
     <Link>
@@ -204,6 +204,7 @@
     <ClCompile Include="Source\Functions\Functions.cpp" />
     <ClCompile Include="Source\GameAssembly\GameAssembly.cpp" />
     <ClCompile Include="Source\Interface\Interface.cpp" />
+    <ClCompile Include="Source\Offsets\Offsets.cpp" />
     <ClCompile Include="Source\Source.cpp" />
   </ItemGroup>
   <ItemGroup>

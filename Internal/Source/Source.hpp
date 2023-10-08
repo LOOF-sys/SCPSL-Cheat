@@ -4,6 +4,7 @@
 #include <TlHelp32.h>
 #include <Psapi.h>
 #include <thread>
+#include <vector>
 #include <d3d11.h>
 
 #if (defined __clang__)

@@ -8,5 +8,6 @@
 
 namespace Interface
 {
+	void Log(std::string Output);
 	void RenderInterface(IDXGISwapChain* This);
 }

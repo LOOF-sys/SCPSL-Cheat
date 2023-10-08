@@ -61,6 +61,11 @@ namespace Functions // functions contains all essential functions that can be cr
 		GBaseAddress = BaseAddress;
 	}
 
+	LPCSTR BoolToString(bool Value)
+	{
+		return (Value ? "true" : "false");
+	}
+
 	HMODULE GetModuleHandleW(LPCWSTR ModuleName)
 	{
 		if (!ModuleName || !ModuleName[0]) return (HMODULE)GBaseAddress;

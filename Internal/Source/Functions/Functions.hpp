@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <TlHelp32.h>
 #include <Psapi.h>
+#include <vector>
 #include <thread>
 
 namespace Functions
@@ -18,4 +19,18 @@ namespace Functions
 	HMODULE GetModuleHandleA(LPCSTR ModuleName);
 	HMODULE GetModuleHandleW(LPCWSTR ModuleName);
 	PVOID GetProcAddress(HMODULE Module, LPCSTR RoutineName);
+	LPCSTR BoolToString(bool Value);
+
+	template <typename AutoType>
+	__forceinline void ReformatVector(std::vector<AutoType>& Vector, uint64_t MaxSize)
+	{
+		if (Vector.size() <= MaxSize) return;
+		std::vector<AutoType> OldVector = Vector;
+		Vector.clear();
+		for (uint64_t i = 1; i < OldVector.size(); i++)
+		{
+			Vector.push_back(OldVector[i]);
+		}
+		OldVector.clear();
+	}
 }

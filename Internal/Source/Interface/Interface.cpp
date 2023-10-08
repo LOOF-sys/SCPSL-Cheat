@@ -1,4 +1,5 @@
 #include "imgui/imgui.h"
+#include "imgui/imgui_internal.h"
 #include "imgui/imgui_impl_dx11.h"
 #include "imgui/imgui_impl_win32.h"
 #include "..\Source.hpp"
@@ -37,12 +38,17 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 }
 
 /* Cheat Globals */
-bool MainWindowOpened = false;
+std::vector<std::string> Logs = {};
+bool DebugConsoleOpened = false;
 bool AutoSprint = false;
-float SelectedWalkSpeed = 1;
 
 namespace Interface
 {
+    void Log(std::string Output)
+    {
+        return Logs.push_back(Output);
+    }
+
     // function called inside the hook for IDXGISwapChain::Present
 	void RenderInterface(IDXGISwapChain* This)
 	{
@@ -50,6 +56,7 @@ namespace Interface
         {
             if (!SUCCEEDED(This->GetDevice(__uuidof(ID3D11Device), (void**)&GDevice)))
             {
+                std::cout << "No device is initalized" << std::endl;
                 AlertDebugger("No device is initalized");
                 return;
             }
@@ -75,19 +82,47 @@ namespace Interface
         }
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
-
         ImGui::NewFrame();
 
-        ImGui::Begin("GameSkeetaz", &MainWindowOpened); // main menu section
+        // main window section
+        ImGui::Begin("GameSkeetaz", false, ImGuiWindowFlags_MenuBar);
         {
-            ImGui::Text("Test");
-            if (ImGui::SliderFloat("WalkSpeed", &SelectedWalkSpeed, 0, 100))
+            if (ImGui::BeginMenuBar())
             {
-                GameAssembly::SetWalkSpeed(SelectedWalkSpeed);
+                if (ImGui::BeginMenu("Debug Console"))
+                {
+                    DebugConsoleOpened = true;
+                }
+                ImGui::EndMenuBar();
             }
+
+            ImGui::Text("https://discord.gg/Mh4NaasVM3");
+            if (ImGui::Button("Test")) GameAssembly::TestFeature();
             ImGui::Checkbox("Auto Sprint", &AutoSprint);
+            // goal is to get ESP working which requires the entity lists
         }
+
+        // checkboxes
         if (AutoSprint) GameAssembly::SetSprinting(true);
+
+        // ingame console window
+        if (DebugConsoleOpened)
+        {
+            ImGui::Begin("Debug Console", &DebugConsoleOpened);
+            {
+                if (ImGui::SmallButton("Clear")) Logs.clear();
+                ImGui::BeginChild("##log", ImVec2(0.0f, 0.0f), true, 0);
+                {
+                    Functions::ReformatVector(Logs, 200);
+                    for (uint64_t i = 0; i < Logs.size(); i++)
+                    {
+                        ImGui::TextUnformatted(Logs[i].c_str());
+                    }
+                    ImGui::EndChild();
+                }
+            }
+        }
+
         ImGui::EndFrame();
         ImGui::Render();
 

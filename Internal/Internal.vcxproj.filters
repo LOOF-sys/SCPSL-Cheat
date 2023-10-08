@@ -182,6 +182,9 @@
     <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Offsets\Offsets.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Libraries\inline_syscall\inline_syscall.inl">
