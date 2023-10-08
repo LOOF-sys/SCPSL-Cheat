@@ -18,9 +18,14 @@
 #endif
 using namespace Il2CppWrap;
 
+// typedefs
 using Il2CppFunction_t = PVOID(*)(PVOID This);
+using GetMaxMovementSpeed_t = float(*)(PVOID This);
 
+// function pointers
 Il2CppFunction_t GetPosition;
+
+/* hooks & hook globals */
 
 /* globals */
 Il2CppContext* context;
@@ -46,7 +51,7 @@ namespace GameAssembly // Rt = Run Time
         context = CreateIl2CppContext();
         while (!context->Attach()) continue;
 
-        GetPosition = (Il2CppFunction_t)((uint64_t)GameAssembly + Offsets::GetGetPositionOffset());
+        GetPosition = (Il2CppFunction_t)((uint64_t)GameAssembly + Offsets::GetPositionOffset());
         GameAssemblyModule = context->GetImage(hashStr("Assembly-CSharp.dll"));
         FirstPersonMovementModule = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("FirstPersonMovementModule"));
         PlayerMovementState = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("PlayerMovementState"));
@@ -58,34 +63,16 @@ namespace GameAssembly // Rt = Run Time
             AlertDebugger("Some values were nullptr");
             return;
         }
+        std::cout << "Loaded (fixes crashing sometimes)" << std::endl;
 	}
 
     /* test results
     * methods under an "Interface" have no pointer
+    * trying to get position crashes
     */
     void TestFeature()
     {
-        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
-        if (!LocalHub) return;
 
-        Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
-        if (!Class) return;
-
-        auto Vector3 = (Il2CppWrapClass*)GetPosition(Class);
-        Il2CppWrapField* XField = Vector3->GetField("x");
-        Il2CppWrapField* YField = Vector3->GetField("y");
-        Il2CppWrapField* ZField = Vector3->GetField("z");
-
-        double X = 0;
-        double Y = 0;
-        double Z = 0;
-
-        XField->GetValue(Class, &X);
-        YField->GetValue(Class, &Y);
-        ZField->GetValue(Class, &Z);
-
-        std::string Output = "X: " + std::to_string(X) + ", Y: " + std::to_string(Y) + ", Z: " + std::to_string(Z);
-        Interface::Log(Output);
     }
 
     void SetSprinting(bool State)
@@ -108,17 +95,6 @@ namespace GameAssembly // Rt = Run Time
 
     void SetWalkSpeed(float WalkSpeed)
     {
-        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
-        if (!LocalHub) return;
 
-        Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
-        if (!Class) return;
-
-        Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(hashStr("WalkSpeed"));
-        if (!WalkSpeedValue) return;
-
-        // correctly sets walkspeed but scp only reads it once
-        Interface::Log("WalkSpeed value set");
-        WalkSpeedValue->SetValueImm<float>(Class, WalkSpeed);
     }
 }

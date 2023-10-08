@@ -41,6 +41,7 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 std::vector<std::string> Logs = {};
 bool DebugConsoleOpened = false;
 bool AutoSprint = false;
+float WalkSpeed = 0;
 
 namespace Interface
 {
@@ -97,13 +98,10 @@ namespace Interface
             }
 
             ImGui::Text("https://discord.gg/Mh4NaasVM3");
+            if (ImGui::SliderFloat("WalkSpeed", &WalkSpeed, 0, 100)) GameAssembly::SetWalkSpeed(WalkSpeed);
             if (ImGui::Button("Test")) GameAssembly::TestFeature();
-            ImGui::Checkbox("Auto Sprint", &AutoSprint);
             // goal is to get ESP working which requires the entity lists
         }
-
-        // checkboxes
-        if (AutoSprint) GameAssembly::SetSprinting(true);
 
         // ingame console window
         if (DebugConsoleOpened)
