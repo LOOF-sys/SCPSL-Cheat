@@ -18,14 +18,15 @@
 #endif
 using namespace Il2CppWrap;
 
+// structs
+enum AIMING_AT;
+
 // typedefs
 using Il2CppFunction_t = PVOID(*)(PVOID This);
 using GetMaxMovementSpeed_t = float(*)(PVOID This);
 
 // function pointers
 Il2CppFunction_t GetPosition;
-
-/* hooks & hook globals */
 
 /* globals */
 Il2CppContext* context;
@@ -70,9 +71,10 @@ namespace GameAssembly // Rt = Run Time
     * methods under an "Interface" have no pointer
     * trying to get position crashes
     */
+
     void TestFeature()
     {
-
+        Interface::Log("Nigger");
     }
 
     void SetSprinting(bool State)
@@ -94,6 +96,56 @@ namespace GameAssembly // Rt = Run Time
     }
 
     void SetWalkSpeed(float WalkSpeed)
+    {
+        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
+        if (!LocalHub) return;
+
+        Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
+        if (!Class) return;
+
+        Il2CppWrapField* SneakSpeed = FirstPersonMovementModule->GetField(hashStr("SneakSpeed"));
+        if (!SneakSpeed) return;
+
+        SneakSpeed->SetValueImm(Class, WalkSpeed);
+        Interface::Log("Set SneakSpeed");
+    }
+
+    void DrawESP()
+    {
+
+    }
+
+    void SetSprintSpeed(float SprintSpeed)
+    {
+
+    }
+
+    void SetSneakSpeed(float SneakSpeed)
+    {
+
+    }
+
+    void SetCrouchSpeed(float CrouchSpeed)
+    {
+
+    }
+
+    void SetJumpSpeed(float JumpSpeed)
+    {
+
+    }
+
+    void AimbotScan(AIMING_AT Aiming, bool TeamKill)
+    {
+
+    }
+
+    void TriggerBot(bool TeamKill)
+    {
+
+    }
+
+    void SilentAimScan(AIMING_AT Aiming, bool TeamKill)
     {
 
     }

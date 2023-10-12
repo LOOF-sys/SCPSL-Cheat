@@ -38,10 +38,41 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 }
 
 /* Cheat Globals */
-std::vector<std::string> Logs = {};
-bool DebugConsoleOpened = false;
+
+// ImGui Sections
+bool ClientSection = false;
+bool CombatSection = false;
+bool ESPSection = false;
+bool AudioSection = false;
+bool DebugSection = false;
+
+// client globals
 bool AutoSprint = false;
 float WalkSpeed = 0;
+float SprintSpeed = 0;
+float SneakSpeed = 0;
+float CrouchSpeed = 0;
+float JumpSpeed = 0;
+
+// combat globals
+bool Aimbot = false;
+bool TeamKill = false;
+bool Triggerbot = false;
+bool SilentAim = false;
+AIMING_AT AimFor = AIMING_AT_RANDOM;
+
+// esp globals
+bool ESPEnabled = false;
+bool CurrentTeamESP = false;
+bool WeaponsESP = false;
+bool AmmoESP = false;
+bool MedkitESP = false;
+
+// debug globals
+std::vector<std::string> Logs = {};
+
+// defaults
+char DiscordInvite[] = "https://discord.gg/FwRSDhh985";
 
 namespace Interface
 {
@@ -85,33 +116,64 @@ namespace Interface
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
 
+        // inital setup
+        Functions::ReformatVector(Logs, 200);
+
         // main window section
         ImGui::Begin("GameSkeetaz", false, ImGuiWindowFlags_MenuBar);
         {
-            if (ImGui::BeginMenuBar())
+            if (ImGui::BeginMenuBar()) // selection menu
             {
-                if (ImGui::BeginMenu("Debug Console"))
-                {
-                    DebugConsoleOpened = true;
-                }
+                ClientSection = ImGui::BeginMenu("Client"); if (ClientSection) ImGui::EndMenu();
+                CombatSection = ImGui::BeginMenu("Combat"); if (CombatSection) ImGui::EndMenu();
+                ESPSection = ImGui::BeginMenu("ESP"); if (ESPSection) ImGui::EndMenu();
+                AudioSection = ImGui::BeginMenu("Audio"); if (AudioSection) ImGui::EndMenu();
+                DebugSection = ImGui::BeginMenu("Debug"); if (DebugSection) ImGui::EndMenu();
                 ImGui::EndMenuBar();
             }
+            if (ClientSection) // client section
+            {
+                if (ImGui::SliderFloat("WalkSpeed", &WalkSpeed, 0, 10)) GameAssembly::SetWalkSpeed(WalkSpeed);
+                if (ImGui::SliderFloat("SprintSpeed", &SprintSpeed, 0, 15)) GameAssembly::SetSprintSpeed(SprintSpeed);
+                if (ImGui::SliderFloat("SneakSpeed", &SneakSpeed, 0, 10)) GameAssembly::SetSneakSpeed(SneakSpeed);
+                if (ImGui::SliderFloat("CrouchSpeed", &CrouchSpeed, 0, 10)) GameAssembly::SetCrouchSpeed(CrouchSpeed);
+                if (ImGui::SliderFloat("JumpSpeed", &JumpSpeed, 0, 15)) GameAssembly::SetJumpSpeed(JumpSpeed);
+            }
+            else if (CombatSection) // combat section
+            {
+                if (ImGui::CollapsingHeader("Humans"))
+                {
+                    ImGui::Checkbox("Aimbot", &Aimbot);
+                    ImGui::Checkbox("Team Kill", &TeamKill);
+                    ImGui::Checkbox("Triggerbot", &Triggerbot);
+                    ImGui::Checkbox("Silent Aim", &SilentAim);
+                    if (ImGui::Button("Head")) AimFor = AIMING_AT_HEAD;
+                    if (ImGui::Button("Torso")) AimFor = AIMING_AT_TORSO;
+                    if (ImGui::Button("Random")) AimFor = AIMING_AT_RANDOM;
+                }
 
-            ImGui::Text("https://discord.gg/Mh4NaasVM3");
-            if (ImGui::SliderFloat("WalkSpeed", &WalkSpeed, 0, 100)) GameAssembly::SetWalkSpeed(WalkSpeed);
-            if (ImGui::Button("Test")) GameAssembly::TestFeature();
-            // goal is to get ESP working which requires the entity lists
-        }
-
-        // ingame console window
-        if (DebugConsoleOpened)
-        {
-            ImGui::Begin("Debug Console", &DebugConsoleOpened);
+                if (ImGui::CollapsingHeader("SCP"))
+                {
+                    // nothing cause idk for scps
+                }
+            }
+            else if (ESPSection) // goal right now is to get ESP working because thats the bare minimum for a cheat
+            {
+                ImGui::Checkbox("ESP Enabled", &ESPEnabled);
+                ImGui::Checkbox("Team ESP", &CurrentTeamESP);
+                ImGui::Checkbox("Weapons ESP", &WeaponsESP);
+                ImGui::Checkbox("Ammo ESP", &AmmoESP);
+                ImGui::Checkbox("Medkits ESP", &MedkitESP);
+            }
+            else if (AudioSection)
+            {
+                // will get added soon
+            }
+            else if (DebugSection) // debug section
             {
                 if (ImGui::SmallButton("Clear")) Logs.clear();
                 ImGui::BeginChild("##log", ImVec2(0.0f, 0.0f), true, 0);
                 {
-                    Functions::ReformatVector(Logs, 200);
                     for (uint64_t i = 0; i < Logs.size(); i++)
                     {
                         ImGui::TextUnformatted(Logs[i].c_str());
@@ -119,7 +181,16 @@ namespace Interface
                     ImGui::EndChild();
                 }
             }
+            else // default
+            {
+                ImGui::Text("Created by Cypher (wcypher on discord) and NoobSlayer5000 (noobslayer5000 on discord)");
+                if (ImGui::Button("Copy Discord Invite")) ImGui::SetClipboardText(DiscordInvite);
+            }
         }
+
+        // checkboxes
+        if (Aimbot) GameAssembly::AimbotScan(AimFor, TeamKill);
+        if (SilentAim) GameAssembly::SilentAimScan(AimFor, TeamKill);
 
         ImGui::EndFrame();
         ImGui::Render();
