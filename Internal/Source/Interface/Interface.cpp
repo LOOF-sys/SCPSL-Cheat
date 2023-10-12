@@ -45,6 +45,7 @@ bool CombatSection = false;
 bool ESPSection = false;
 bool AudioSection = false;
 bool DebugSection = false;
+bool Test = false;
 
 // client globals
 bool AutoSprint = false;
@@ -120,16 +121,47 @@ namespace Interface
         Functions::ReformatVector(Logs, 200);
 
         // main window section
-        ImGui::Begin("GameSkeetaz", false, ImGuiWindowFlags_MenuBar);
+        ImGui::Begin("GameSkeetaz", false);
         {
-            if (ImGui::BeginMenuBar()) // selection menu
+            if (ImGui::Button("Client"))
             {
-                ClientSection = ImGui::BeginMenu("Client"); if (ClientSection) ImGui::EndMenu();
-                CombatSection = ImGui::BeginMenu("Combat"); if (CombatSection) ImGui::EndMenu();
-                ESPSection = ImGui::BeginMenu("ESP"); if (ESPSection) ImGui::EndMenu();
-                AudioSection = ImGui::BeginMenu("Audio"); if (AudioSection) ImGui::EndMenu();
-                DebugSection = ImGui::BeginMenu("Debug"); if (DebugSection) ImGui::EndMenu();
-                ImGui::EndMenuBar();
+                ClientSection = true;
+                CombatSection = false;
+                ESPSection = false;
+                AudioSection = false;
+                DebugSection = false;
+            } ImGui::SameLine();
+            if (ImGui::Button("Combat"))
+            {
+                ClientSection = false;
+                CombatSection = true;
+                ESPSection = false;
+                AudioSection = false;
+                DebugSection = false;
+            } ImGui::SameLine();
+            if (ImGui::Button("ESP"))
+            {
+                ClientSection = false;
+                CombatSection = false;
+                ESPSection = true;
+                AudioSection = false;
+                DebugSection = false;
+            } ImGui::SameLine();
+            if (ImGui::Button("Audio"))
+            {
+                ClientSection = false;
+                CombatSection = false;
+                ESPSection = false;
+                AudioSection = true;
+                DebugSection = false;
+            } ImGui::SameLine();
+            if (ImGui::Button("Debug"))
+            {
+                ClientSection = false;
+                CombatSection = false;
+                ESPSection = false;
+                AudioSection = false;
+                DebugSection = true;
             }
             if (ClientSection) // client section
             {
