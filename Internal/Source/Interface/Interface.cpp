@@ -49,6 +49,8 @@ bool Test = false;
 
 // client globals
 bool AutoSprint = false;
+bool FullBright = false;
+bool FreeCam = false;
 float WalkSpeed = 0;
 float SprintSpeed = 0;
 float SneakSpeed = 0;
@@ -64,10 +66,7 @@ AIMING_AT AimFor = AIMING_AT_RANDOM;
 
 // esp globals
 bool ESPEnabled = false;
-bool CurrentTeamESP = false;
-bool WeaponsESP = false;
-bool AmmoESP = false;
-bool MedkitESP = false;
+ESP_SETTINGS EspSettings = {};
 
 // debug globals
 std::vector<std::string> Logs = {};
@@ -165,6 +164,8 @@ namespace Interface
             }
             if (ClientSection) // client section
             {
+                if (ImGui::Checkbox("Full Bright", &FullBright)) GameAssembly::SetFullBright(FullBright);
+                if (ImGui::Checkbox("Freecam", &FreeCam)) GameAssembly::SetFreeCamState(FreeCam);
                 if (ImGui::SliderFloat("WalkSpeed", &WalkSpeed, 0, 10)) GameAssembly::SetWalkSpeed(WalkSpeed);
                 if (ImGui::SliderFloat("SprintSpeed", &SprintSpeed, 0, 15)) GameAssembly::SetSprintSpeed(SprintSpeed);
                 if (ImGui::SliderFloat("SneakSpeed", &SneakSpeed, 0, 10)) GameAssembly::SetSneakSpeed(SneakSpeed);
@@ -192,14 +193,16 @@ namespace Interface
             else if (ESPSection) // goal right now is to get ESP working because thats the bare minimum for a cheat
             {
                 ImGui::Checkbox("ESP Enabled", &ESPEnabled);
-                ImGui::Checkbox("Team ESP", &CurrentTeamESP);
-                ImGui::Checkbox("Weapons ESP", &WeaponsESP);
-                ImGui::Checkbox("Ammo ESP", &AmmoESP);
-                ImGui::Checkbox("Medkits ESP", &MedkitESP);
+                ImGui::Checkbox("Team ESP", &EspSettings.TeamEsp);
+                ImGui::Checkbox("Weapons ESP", &EspSettings.WeaponsEsp);
+                ImGui::Checkbox("Ammo ESP", &EspSettings.AmmoEsp);
+                ImGui::Checkbox("Medkits ESP", &EspSettings.MedkitEsp);
+                ImGui::Checkbox("Tracers", &EspSettings.Tracers);
+                ImGui::Checkbox("Skeletons", &EspSettings.Skeletons);
             }
             else if (AudioSection)
             {
-                // will get added soon
+                // will get added soon after all of the game mechanic shit is added
             }
             else if (DebugSection) // debug section
             {
@@ -217,12 +220,14 @@ namespace Interface
             {
                 ImGui::Text("Created by Cypher (wcypher on discord) and NoobSlayer5000 (noobslayer5000 on discord)");
                 if (ImGui::Button("Copy Discord Invite")) ImGui::SetClipboardText(DiscordInvite);
+                if (ImGui::Button("Test")) GameAssembly::TestFeature();
             }
         }
 
         // checkboxes
         if (Aimbot) GameAssembly::AimbotScan(AimFor, TeamKill);
         if (SilentAim) GameAssembly::SilentAimScan(AimFor, TeamKill);
+        if (ESPEnabled) GameAssembly::RenderEsp(EspSettings);
 
         ImGui::EndFrame();
         ImGui::Render();

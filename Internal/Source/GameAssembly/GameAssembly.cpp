@@ -20,6 +20,15 @@ using namespace Il2CppWrap;
 
 // structs
 enum AIMING_AT;
+struct ESP_SETTINGS // by default esp has boxes with team color, team name and usernames displayed
+{
+    bool TeamEsp;
+    bool WeaponsEsp;
+    bool AmmoEsp;
+    bool MedkitEsp;
+    bool Tracers;
+    bool Skeletons;
+};
 
 // typedefs
 using Il2CppFunction_t = PVOID(*)(PVOID This);
@@ -72,7 +81,7 @@ namespace GameAssembly // Rt = Run Time
     * trying to get position crashes
     */
 
-    void TestFeature()
+    void TestFeature() // use this function for testing shit cause its already setup
     {
         Interface::Log("Nigger");
     }
@@ -110,43 +119,53 @@ namespace GameAssembly // Rt = Run Time
         Interface::Log("Set SneakSpeed");
     }
 
-    void DrawESP()
+    void RenderEsp(ESP_SETTINGS EspSettings)
     {
+        Interface::Log("Esp Render call");
+    }
 
+    void SetFreeCamState(bool Indicator)
+    {
+        Interface::Log("Free Cam request");
+    }
+
+    void SetFullBright(bool Indicator)
+    {
+        Interface::Log("Full bright request");
     }
 
     void SetSprintSpeed(float SprintSpeed)
     {
-
+        Interface::Log("Set Sprint Speed");
     }
 
     void SetSneakSpeed(float SneakSpeed)
     {
-
+        Interface::Log("Set Sneak Speed");
     }
 
     void SetCrouchSpeed(float CrouchSpeed)
     {
-
+        Interface::Log("Set Crouch Speed");
     }
 
     void SetJumpSpeed(float JumpSpeed)
     {
-
+        Interface::Log("Set Jump Speed (this might actually be JumpPower but misspelled idk)");
     }
 
     void AimbotScan(AIMING_AT Aiming, bool TeamKill)
     {
-
+        Interface::Log("Aimbot scanning");
     }
 
     void TriggerBot(bool TeamKill)
     {
-
+        Interface::Log("Triggerbot");
     }
 
     void SilentAimScan(AIMING_AT Aiming, bool TeamKill)
     {
-
+        Interface::Log("Silent Aim Triggered");
     }
 }

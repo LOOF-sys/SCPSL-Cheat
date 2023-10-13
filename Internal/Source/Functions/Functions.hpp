@@ -26,8 +26,8 @@ namespace Functions
 	{
 		if (Vector.size() <= MaxSize) return;
 		std::vector<AutoType> OldVector = Vector;
-		Vector.clear();
-		for (uint64_t i = 1; i < OldVector.size(); i++)
+		uint64_t Size = Vector.size(); Vector.clear();
+		for (uint64_t i = (Size - MaxSize) + 1; i < OldVector.size(); i++)
 		{
 			Vector.push_back(OldVector[i]);
 		}

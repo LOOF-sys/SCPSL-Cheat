@@ -12,9 +12,22 @@ enum AIMING_AT
 	AIMING_AT_RANDOM
 };
 
+struct ESP_SETTINGS // by default esp has boxes with team color, team name and usernames displayed
+{
+	bool TeamEsp;
+	bool WeaponsEsp;
+	bool AmmoEsp;
+	bool MedkitEsp;
+	bool Tracers;
+	bool Skeletons;
+};
+
 namespace GameAssembly
 {
 	void TestFeature();
+	void RenderEsp(ESP_SETTINGS EspSettings);
+	void SetFreeCamState(bool Indicator);
+	void SetFullBright(bool Indicator);
 	void SetWalkSpeed(float WalkSpeed);
 	void SetSprinting(bool State);
 	void SetSprintSpeed(float SprintSpeed);
