@@ -32,10 +32,22 @@ struct ESP_SETTINGS // by default esp has boxes with team color, team name and u
 
 // typedefs
 using Il2CppFunction_t = PVOID(*)(PVOID This);
-using GetMaxMovementSpeed_t = float(*)(PVOID This);
+using GetMaxMovementSpeed_t = float(*)(PVOID This); // not called
+using GetInaccuracy_t = float(*)(PVOID This); // not called
+using VelocityForState_t = float(*)(PVOID This, PVOID State, PVOID Crouch);
 
 // function pointers
 Il2CppFunction_t GetPosition;
+VelocityForState_t VelocityForState;
+
+// hooks (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name)
+bool VelocityForStateHookEnabled = false;
+uint64_t VelocityForStateHookMovementSpeed = 0;
+float VelocityForStateHook(PVOID This, PVOID State, PVOID Crouch)
+{
+    if (!VelocityForStateHookEnabled) return VelocityForState(This, State, Crouch);
+    return VelocityForStateHookMovementSpeed;
+}
 
 /* globals */
 Il2CppContext* context;
@@ -47,8 +59,23 @@ Il2CppWrapClass* IMovementSpeedModifier = {};
 
 namespace GameAssembly // Rt = Run Time
 {
-	void InitalizeGameAssembly(HMODULE GameAssembly)
-	{
+    void InitalizeGameAssembly(HMODULE GameAssembly)
+    {
+        PVOID VelocityForStateAddress = (PVOID)((uint64_t)GameAssembly + Offsets::VelocityForStateOffset());
+        if (MH_CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState) != MH_OK)
+        {
+            std::cout << "Hook init failed [1]" << std::endl;
+            AlertDebugger("Hook init failed [1]");
+            return;
+        }
+
+        if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
+        {
+            std::cout << "GameAssembly hooks failed" << std::endl;
+            AlertDebugger("GameAssembly hooks failed");
+            return;
+        }
+
         il2cpp_init Il2CppInit = (il2cpp_init)Functions::GetProcAddress(GameAssembly, "il2cpp_init");
         if (!Il2CppInit)
         {
@@ -80,32 +107,14 @@ namespace GameAssembly // Rt = Run Time
     * methods under an "Interface" have no pointer
     * trying to get position crashes
     */
-
     void TestFeature() // use this function for testing shit cause its already setup
     {
         Interface::Log("Nigger");
     }
 
-    void SetSprinting(bool State)
-    {
-        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
-        if (!LocalHub) return;
-
-        Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
-        if (!Class) return;
-
-        Il2CppWrapField* Sprinting = PlayerMovementState->GetField(hashStr("Sprinting"));
-        if (!Sprinting) return;
-
-        bool SavedState = false;
-        Sprinting->GetValue(Class, &SavedState);
-        std::cout << SavedState << std::endl;
-        Interface::Log(Functions::BoolToString(SavedState));
-        //Sprinting->SetValueImm<bool>(Class, State);
-    }
-
     void SetWalkSpeed(float WalkSpeed)
     {
+        return; // code below is just for reference on how to get shit
         Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
         if (!LocalHub) return;
 
@@ -117,6 +126,12 @@ namespace GameAssembly // Rt = Run Time
 
         SneakSpeed->SetValueImm(Class, WalkSpeed);
         Interface::Log("Set SneakSpeed");
+    }
+
+    void SetMovementSpeed(bool Enabled, float MovementSpeed)
+    {
+        VelocityForStateHookEnabled = Enabled;
+        VelocityForStateHookMovementSpeed = MovementSpeed;
     }
 
     void RenderEsp(ESP_SETTINGS EspSettings)

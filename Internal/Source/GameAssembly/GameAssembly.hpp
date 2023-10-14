@@ -26,10 +26,10 @@ namespace GameAssembly
 {
 	void TestFeature();
 	void RenderEsp(ESP_SETTINGS EspSettings);
+	void SetMovementSpeed(bool Enabled, float MovementSpeed);
 	void SetFreeCamState(bool Indicator);
 	void SetFullBright(bool Indicator);
 	void SetWalkSpeed(float WalkSpeed);
-	void SetSprinting(bool State);
 	void SetSprintSpeed(float SprintSpeed);
 	void SetSneakSpeed(float SneakSpeed);
 	void SetCrouchSpeed(float CrouchSpeed);

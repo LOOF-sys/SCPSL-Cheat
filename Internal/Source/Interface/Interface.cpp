@@ -51,6 +51,8 @@ bool Test = false;
 bool AutoSprint = false;
 bool FullBright = false;
 bool FreeCam = false;
+bool MovementSpeedHookEnabled = false;
+float MovementSpeed = 0;
 float WalkSpeed = 0;
 float SprintSpeed = 0;
 float SneakSpeed = 0;
@@ -120,7 +122,7 @@ namespace Interface
         Functions::ReformatVector(Logs, 200);
 
         // main window section
-        ImGui::Begin("GameSkeetaz", false);
+        if (ImGui::Begin("GameSkeetaz", false))
         {
             if (ImGui::Button("Client"))
             {
@@ -166,6 +168,8 @@ namespace Interface
             {
                 if (ImGui::Checkbox("Full Bright", &FullBright)) GameAssembly::SetFullBright(FullBright);
                 if (ImGui::Checkbox("Freecam", &FreeCam)) GameAssembly::SetFreeCamState(FreeCam);
+                if (ImGui::Checkbox("Movement Speed Enabled", &MovementSpeedHookEnabled)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
+                if (ImGui::SliderFloat("Movement Speed", &MovementSpeed, 0, 15)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
                 if (ImGui::SliderFloat("WalkSpeed", &WalkSpeed, 0, 10)) GameAssembly::SetWalkSpeed(WalkSpeed);
                 if (ImGui::SliderFloat("SprintSpeed", &SprintSpeed, 0, 15)) GameAssembly::SetSprintSpeed(SprintSpeed);
                 if (ImGui::SliderFloat("SneakSpeed", &SneakSpeed, 0, 10)) GameAssembly::SetSneakSpeed(SneakSpeed);
@@ -223,6 +227,7 @@ namespace Interface
                 if (ImGui::Button("Test")) GameAssembly::TestFeature();
             }
         }
+        ImGui::End();
 
         // checkboxes
         if (Aimbot) GameAssembly::AimbotScan(AimFor, TeamKill);

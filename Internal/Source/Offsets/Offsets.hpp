@@ -13,4 +13,6 @@ namespace Offsets
 	uint64_t FPCConstructorOffset();
 	uint64_t GetPositionOffset();
 	uint64_t GetMaxMovementSpeedOffset();
+	uint64_t GetInaccuracyOffset();
+	uint64_t VelocityForStateOffset();
 }
