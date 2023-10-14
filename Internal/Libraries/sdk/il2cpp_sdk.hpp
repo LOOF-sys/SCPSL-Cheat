@@ -111,12 +111,9 @@ public:
 		static auto getObj = il2cpp_ctx->GetExport<il2cpp_type_get_object>("il2cpp_type_get_object");
 
 		static Il2CppWrapClass* goc = unityengine_core->GetClass(hashStr("UnityEngine"), hashStr("GameObject"));
-		static Il2CppWrapMethod* gc = goc->GetMethod("GetComponent", 1); // method exists
+		static Il2CppWrapMethod* gc = goc->GetMethod("GetComponent", 1);
 
-		// not fully sure about our GameObject being Compatable with il2cpp
 		typedef Il2CppObject* (__fastcall* GCFunc)(GameObject* __this, Il2CppObject* type);
-		// func returned is real
-		std::cout << (PVOID)gc->GetPointerAs<GCFunc>() << std::endl;
 		return gc->GetPointerAs<GCFunc>()(this, getObj(klass->GetType())); // getobj is real
 	}
 
