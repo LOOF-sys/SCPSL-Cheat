@@ -135,6 +135,7 @@ namespace GameAssembly // Rt = Run Time
             return;
         }
 
+        // returns nullptr always for some reason
         Il2CppObject* MovementModuleInstance = PlayerObject->GetComponent(FirstPersonMovementModule);
         if (!MovementModuleInstance)
         {
