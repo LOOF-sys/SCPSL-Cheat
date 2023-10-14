@@ -1,5 +1,6 @@
 #include "..\ntdll.h"
 #include "inline_syscall/in_memory_init.hpp"
+#include "minhook/MinHook.h"
 #include "..\Source.hpp"
 
 extern "C" void DebugException();
@@ -59,6 +60,28 @@ namespace Functions // functions contains all essential functions that can be cr
 	void InitalizeFunctions(PVOID BaseAddress)
 	{
 		GBaseAddress = BaseAddress;
+	}
+
+	bool CreateHook(PVOID Target, PVOID Detour, void** OriginalFunction)
+	{
+		if (MH_CreateHook(Target, Detour, OriginalFunction) != MH_OK)
+		{
+			std::cout << "Hook init failed " << Target << std::endl;
+			ThrowDebugException("Hook init failed", (uintptr_t)Target);
+			return false;
+		}
+		return true;
+	}
+
+	bool EnableHooks()
+	{
+		if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
+		{
+			std::cout << "Failed to enable hooks" << std::endl;
+			ThrowDebugException("Failed to enable hooks", 0x1224);
+			return false;
+		}
+		return true;
 	}
 
 	LPCSTR BoolToString(bool Value)

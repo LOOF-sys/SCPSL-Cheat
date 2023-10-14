@@ -36,6 +36,8 @@ using Il2CppFunction_t = PVOID(*)(PVOID This);
 using GetMaxMovementSpeed_t = float(*)(PVOID This); // not called
 using GetInaccuracy_t = float(*)(PVOID This); // not called
 using VelocityForState_t = float(*)(PVOID This, PVOID State, PVOID Crouch);
+using GetLightIntensity_t = float(*)(PVOID This);
+using SetLightIntensity_t = void(*)(PVOID This, float Light); // doesnt change the light brightness
 
 // function pointers
 Il2CppFunction_t GetPosition;
@@ -63,19 +65,9 @@ namespace GameAssembly // Rt = Run Time
     void InitalizeGameAssembly(HMODULE GameAssembly)
     {
         PVOID VelocityForStateAddress = (PVOID)((uint64_t)GameAssembly + Offsets::VelocityForStateOffset());
-        if (MH_CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState) != MH_OK)
-        {
-            std::cout << "Hook init failed [1]" << std::endl;
-            AlertDebugger("Hook init failed [1]");
-            return;
-        }
-
-        if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)
-        {
-            std::cout << "GameAssembly hooks failed" << std::endl;
-            AlertDebugger("GameAssembly hooks failed");
-            return;
-        }
+        PVOID GetLightIntensityAddress = (PVOID)((uint64_t)GameAssembly + Offsets::GetLightIntensityOffset());
+        if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
+        if (!Functions::EnableHooks()) return;
 
         il2cpp_init Il2CppInit = (il2cpp_init)Functions::GetProcAddress(GameAssembly, "il2cpp_init");
         if (!Il2CppInit)
@@ -165,7 +157,7 @@ namespace GameAssembly // Rt = Run Time
 
     void SetFullBright(bool Indicator)
     {
-        Interface::Log("Full bright request");
+
     }
 
     void SetSprintSpeed(float SprintSpeed)

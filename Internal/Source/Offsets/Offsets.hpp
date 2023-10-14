@@ -15,4 +15,6 @@ namespace Offsets
 	uint64_t GetMaxMovementSpeedOffset();
 	uint64_t GetInaccuracyOffset();
 	uint64_t VelocityForStateOffset();
+	uint64_t GetLightIntensityOffset();
+	uint64_t SetLightIntensityOffset();
 }
