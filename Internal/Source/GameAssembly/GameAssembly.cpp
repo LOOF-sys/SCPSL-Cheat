@@ -7,6 +7,7 @@
 #include "il2cppwrap/Includes/IL2CppExports.h"
 #include "il2cppwrap/Includes/IL2CppWrap.h"
 #include "..\Interface\Interface.hpp"
+#include "sdk/il2cpp_sdk.hpp"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -88,6 +89,10 @@ namespace GameAssembly // Rt = Run Time
         context = CreateIl2CppContext();
         while (!context->Attach()) continue;
 
+        // initalization for il2cpp_sdk
+        il2cpp_ctx = context;
+        unityengine_core = context->GetImage(Il2CppWrap::hashStr("UnityEngine.CoreModule.dll"));
+
         GetPosition = (Il2CppFunction_t)((uint64_t)GameAssembly + Offsets::GetPositionOffset());
         GameAssemblyModule = context->GetImage(hashStr("Assembly-CSharp.dll"));
         FirstPersonMovementModule = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("FirstPersonMovementModule"));
@@ -114,18 +119,31 @@ namespace GameAssembly // Rt = Run Time
 
     void SetWalkSpeed(float WalkSpeed)
     {
-        return; // code below is just for reference on how to get shit
         Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
         if (!LocalHub) return;
 
         Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
         if (!Class) return;
 
-        Il2CppWrapField* SneakSpeed = FirstPersonMovementModule->GetField(hashStr("SneakSpeed"));
-        if (!SneakSpeed) return;
+        Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(hashStr("WalkSpeed"));
+        if (!WalkSpeedValue) return;
 
-        SneakSpeed->SetValueImm(Class, WalkSpeed);
-        Interface::Log("Set SneakSpeed");
+        GameObject* PlayerObject = GameObject::GetFromComponent(Class);
+        if (!PlayerObject)
+        {
+            Interface::Log("PlayerObject was nullptr");
+            return;
+        }
+
+        Il2CppObject* MovementModuleInstance = PlayerObject->GetComponent(FirstPersonMovementModule);
+        if (!MovementModuleInstance)
+        {
+            Interface::Log("MovementModule was nullptr");
+            return;
+        }
+
+        WalkSpeedValue->SetValueImm(MovementModuleInstance, WalkSpeed);
+        Interface::Log("Set WalkSpeed");
     }
 
     void SetMovementSpeed(bool Enabled, float MovementSpeed)

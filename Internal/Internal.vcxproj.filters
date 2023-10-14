@@ -111,6 +111,9 @@
     <ClInclude Include="Libraries\il2cppwrap\Source\Includes.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Libraries\sdk\il2cpp_sdk.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Source.cpp">

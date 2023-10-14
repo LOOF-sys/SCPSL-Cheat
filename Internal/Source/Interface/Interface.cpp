@@ -169,7 +169,7 @@ namespace Interface
                 if (ImGui::Checkbox("Full Bright", &FullBright)) GameAssembly::SetFullBright(FullBright);
                 if (ImGui::Checkbox("Freecam", &FreeCam)) GameAssembly::SetFreeCamState(FreeCam);
                 if (ImGui::Checkbox("Movement Speed Enabled", &MovementSpeedHookEnabled)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
-                if (ImGui::SliderFloat("Movement Speed", &MovementSpeed, 0, 15)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
+                if (ImGui::SliderFloat("Movement Speed", &MovementSpeed, 0, 20)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
                 if (ImGui::SliderFloat("WalkSpeed", &WalkSpeed, 0, 10)) GameAssembly::SetWalkSpeed(WalkSpeed);
                 if (ImGui::SliderFloat("SprintSpeed", &SprintSpeed, 0, 15)) GameAssembly::SetSprintSpeed(SprintSpeed);
                 if (ImGui::SliderFloat("SneakSpeed", &SneakSpeed, 0, 10)) GameAssembly::SetSneakSpeed(SneakSpeed);

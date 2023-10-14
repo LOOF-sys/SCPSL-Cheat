@@ -20,3 +20,4 @@
 #define Invalid(Value) ((uint64_t)Value == 0xffffffffffffffff || !Value)
 #define FILE_SHARE_NONE 0
 #define DEBUG_MODE 1
+#define INCLUDED_INTO_MAIN 1

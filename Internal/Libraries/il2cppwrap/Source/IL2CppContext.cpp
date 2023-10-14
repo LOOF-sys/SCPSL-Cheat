@@ -590,7 +590,7 @@ Il2CppWrapMethod* Il2CppWrapClass::GetMethod(const char* name, int argCount = -1
 		delete wrapped_method;
 		return nullptr;
 	}
-
+	
 	m_methods[hash] = wrapped_method;
 	return wrapped_method;
 }
