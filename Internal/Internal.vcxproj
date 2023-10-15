@@ -176,6 +176,7 @@
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Libraries\sdk\il2cpp_sdk.hpp" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
+    <ClInclude Include="Source\Interface\Explorer.hpp" />
     <ClInclude Include="Source\GameAssembly\GameAssembly.hpp" />
     <ClInclude Include="Source\Interface\Interface.hpp" />
     <ClInclude Include="Source\ntdll.h" />
@@ -203,6 +204,7 @@
     <ClCompile Include="Libraries\minhook\hook.c" />
     <ClCompile Include="Libraries\minhook\trampoline.c" />
     <ClCompile Include="Source\Functions\Functions.cpp" />
+    <ClCompile Include="Source\Interface\Explorer.cpp" />
     <ClCompile Include="Source\GameAssembly\GameAssembly.cpp" />
     <ClCompile Include="Source\Interface\Interface.cpp" />
     <ClCompile Include="Source\Offsets\Offsets.cpp" />

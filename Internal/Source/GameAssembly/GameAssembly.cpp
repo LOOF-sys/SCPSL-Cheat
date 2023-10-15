@@ -33,23 +33,39 @@ struct ESP_SETTINGS // by default esp has boxes with team color, team name and u
 
 // typedefs
 using Il2CppFunction_t = PVOID(*)(PVOID This);
-using GetMaxMovementSpeed_t = float(*)(PVOID This); // not called
-using GetInaccuracy_t = float(*)(PVOID This); // not called
 using VelocityForState_t = float(*)(PVOID This, PVOID State, PVOID Crouch);
-using GetLightIntensity_t = float(*)(PVOID This);
-using SetLightIntensity_t = void(*)(PVOID This, float Light); // doesnt change the light brightness
+using DealDamage_t = bool(*)(PVOID This, PVOID Unk1);
+using NoclipIsPermitted_t = bool(*)(PVOID This, PVOID ReferenceHub);
+using SetNoclipActive_t = void(*)(PVOID This, bool Active);
 
 // function pointers
 Il2CppFunction_t GetPosition;
 VelocityForState_t VelocityForState;
+DealDamage_t DealDamage;
+NoclipIsPermitted_t NoclipIsPermitted;
+SetNoclipActive_t SetNoclipActive;
 
-// hooks (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name)
+/* (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name) */
 bool VelocityForStateHookEnabled = false;
 uint64_t VelocityForStateHookMovementSpeed = 0;
 float VelocityForStateHook(PVOID This, PVOID State, PVOID Crouch)
 {
     if (!VelocityForStateHookEnabled) return VelocityForState(This, State, Crouch);
     return VelocityForStateHookMovementSpeed;
+}
+
+bool DealDamageHookEnabled = false;
+bool DealDamageHook(PVOID This, PVOID Unk1)
+{
+    if (!DealDamageHookEnabled) return DealDamage(This, Unk1);
+    return true;
+}
+
+bool NoclipIsPermittedHookEnabled = false;
+bool NoclipIsPermittedHook(PVOID This, PVOID ReferenceHub)
+{
+    if (!NoclipIsPermittedHookEnabled) return NoclipIsPermitted(This, ReferenceHub);
+    return true;
 }
 
 /* globals */
@@ -64,9 +80,13 @@ namespace GameAssembly // Rt = Run Time
 {
     void InitalizeGameAssembly(HMODULE GameAssembly)
     {
+        SetNoclipActive = (SetNoclipActive_t)((uint64_t)GameAssembly + Offsets::SetNoclipActiveOffset());
         PVOID VelocityForStateAddress = (PVOID)((uint64_t)GameAssembly + Offsets::VelocityForStateOffset());
-        PVOID GetLightIntensityAddress = (PVOID)((uint64_t)GameAssembly + Offsets::GetLightIntensityOffset());
+        PVOID DealDamageAddress = (PVOID)((uint64_t)GameAssembly + Offsets::DealDamageOffset());
+        PVOID NoclipIsPermittedAddress = (PVOID)((uint64_t)GameAssembly + Offsets::NoclipIsPermittedOffset());
         if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
+        if (!Functions::CreateHook(DealDamageAddress, DealDamageHook, (void**)&DealDamage)) return;
+        if (!Functions::CreateHook(NoclipIsPermittedAddress, NoclipIsPermittedHook, (void**)&NoclipIsPermitted)) return;
         if (!Functions::EnableHooks()) return;
 
         il2cpp_init Il2CppInit = (il2cpp_init)Functions::GetProcAddress(GameAssembly, "il2cpp_init");
@@ -106,11 +126,6 @@ namespace GameAssembly // Rt = Run Time
     */
     void TestFeature() // use this function for testing shit cause its already setup
     {
-        Interface::Log("Nigger");
-    }
-
-    void SetWalkSpeed(float WalkSpeed)
-    {
         Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
         if (!LocalHub) return;
 
@@ -135,14 +150,26 @@ namespace GameAssembly // Rt = Run Time
             return;
         }
 
-        WalkSpeedValue->SetValueImm(MovementModuleInstance, WalkSpeed);
+        WalkSpeedValue->SetValueImm(PlayerObject, 20);
         Interface::Log("Set WalkSpeed");
+    }
+
+    void SetNoclipState(bool State)
+    {
+        NoclipIsPermittedHookEnabled = State;
+        return; // disabled actual noclip because no class
+        return SetNoclipActive(nullptr, State);
     }
 
     void SetMovementSpeed(bool Enabled, float MovementSpeed)
     {
         VelocityForStateHookEnabled = Enabled;
         VelocityForStateHookMovementSpeed = MovementSpeed;
+    }
+    
+    void SetClientGodmode(bool State)
+    {
+        DealDamageHookEnabled = State;
     }
 
     void RenderEsp(ESP_SETTINGS EspSettings)
@@ -157,27 +184,7 @@ namespace GameAssembly // Rt = Run Time
 
     void SetFullBright(bool Indicator)
     {
-
-    }
-
-    void SetSprintSpeed(float SprintSpeed)
-    {
-        Interface::Log("Set Sprint Speed");
-    }
-
-    void SetSneakSpeed(float SneakSpeed)
-    {
-        Interface::Log("Set Sneak Speed");
-    }
-
-    void SetCrouchSpeed(float CrouchSpeed)
-    {
-        Interface::Log("Set Crouch Speed");
-    }
-
-    void SetJumpSpeed(float JumpSpeed)
-    {
-        Interface::Log("Set Jump Speed (this might actually be JumpPower but misspelled idk)");
+        Interface::Log("Full bright request");
     }
 
     void AimbotScan(AIMING_AT Aiming, bool TeamKill)

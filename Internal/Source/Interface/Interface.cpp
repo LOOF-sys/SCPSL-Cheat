@@ -7,6 +7,7 @@
 #include "..\Offsets\Offsets.hpp"
 #include "..\GameAssembly\GameAssembly.hpp"
 #include "minhook/MinHook.h"
+#include "Explorer.hpp"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -16,6 +17,7 @@
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
+using namespace Explorer;
 
 // directx globals
 ID3D11Device* GDevice = nullptr;
@@ -51,13 +53,10 @@ bool Test = false;
 bool AutoSprint = false;
 bool FullBright = false;
 bool FreeCam = false;
+bool ClientGodmode = false;
+bool Noclip = false;
 bool MovementSpeedHookEnabled = false;
 float MovementSpeed = 0;
-float WalkSpeed = 0;
-float SprintSpeed = 0;
-float SneakSpeed = 0;
-float CrouchSpeed = 0;
-float JumpSpeed = 0;
 
 // combat globals
 bool Aimbot = false;
@@ -71,10 +70,15 @@ bool ESPEnabled = false;
 ESP_SETTINGS EspSettings = {};
 
 // debug globals
+bool ExplorerEnabled = false;
 std::vector<std::string> Logs = {};
 
 // defaults
 char DiscordInvite[] = "https://discord.gg/FwRSDhh985";
+std::vector<TEXT_LABEL> TextLabels = {};
+std::vector<TEXT_LABEL> Properties = {};
+PTREE_NODE CurrentHost = {};
+PTREE_NODE SubTree = {};
 
 namespace Interface
 {
@@ -124,6 +128,14 @@ namespace Interface
         // main window section
         if (ImGui::Begin("GameSkeetaz", false))
         {
+            if (ImGui::Button("About"))
+            {
+                ClientSection = false;
+                CombatSection = false;
+                ESPSection = false;
+                AudioSection = false;
+                DebugSection = false;
+            } ImGui::SameLine();
             if (ImGui::Button("Client"))
             {
                 ClientSection = true;
@@ -168,13 +180,10 @@ namespace Interface
             {
                 if (ImGui::Checkbox("Full Bright", &FullBright)) GameAssembly::SetFullBright(FullBright);
                 if (ImGui::Checkbox("Freecam", &FreeCam)) GameAssembly::SetFreeCamState(FreeCam);
+                if (ImGui::Checkbox("Client Godmode", &ClientGodmode)) GameAssembly::SetClientGodmode(ClientGodmode);
+                if (ImGui::Checkbox("Noclip", &Noclip)) GameAssembly::SetNoclipState(Noclip);
                 if (ImGui::Checkbox("Movement Speed Enabled", &MovementSpeedHookEnabled)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
                 if (ImGui::SliderFloat("Movement Speed", &MovementSpeed, 0, 20)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
-                if (ImGui::SliderFloat("WalkSpeed", &WalkSpeed, 0, 10)) GameAssembly::SetWalkSpeed(WalkSpeed);
-                if (ImGui::SliderFloat("SprintSpeed", &SprintSpeed, 0, 15)) GameAssembly::SetSprintSpeed(SprintSpeed);
-                if (ImGui::SliderFloat("SneakSpeed", &SneakSpeed, 0, 10)) GameAssembly::SetSneakSpeed(SneakSpeed);
-                if (ImGui::SliderFloat("CrouchSpeed", &CrouchSpeed, 0, 10)) GameAssembly::SetCrouchSpeed(CrouchSpeed);
-                if (ImGui::SliderFloat("JumpSpeed", &JumpSpeed, 0, 15)) GameAssembly::SetJumpSpeed(JumpSpeed);
             }
             else if (CombatSection) // combat section
             {
@@ -191,6 +200,7 @@ namespace Interface
 
                 if (ImGui::CollapsingHeader("SCP"))
                 {
+                    ImGui::Text("Bruh moment");
                     // nothing cause idk for scps
                 }
             }
@@ -225,6 +235,19 @@ namespace Interface
                 ImGui::Text("Created by Cypher (wcypher on discord) and NoobSlayer5000 (noobslayer5000 on discord)");
                 if (ImGui::Button("Copy Discord Invite")) ImGui::SetClipboardText(DiscordInvite);
                 if (ImGui::Button("Test")) GameAssembly::TestFeature();
+                ImGui::Checkbox("Explorer", &ExplorerEnabled);
+                if (ExplorerEnabled)
+                {
+                    if (ImGui::Button("Add host tree")) CurrentHost = Explorer::CreateHostTreeNode("Host Tree", &TextLabels);
+                    if (ImGui::Button("Add host tree 2")) CurrentHost = Explorer::CreateHostTreeNode("Host Tree 2", &TextLabels);
+                    if (ImGui::Button("Add Tree")) SubTree = Explorer::CreateTreeNode(CurrentHost, "Sub-Tree", &TextLabels);
+                    if (ImGui::Button("Add Label"))
+                    {
+                        Properties.push_back(Explorer::CreateTextLabel("Vector: X=2.128 Y=39.11 Z=88"));
+                        TEXT_LABEL Label = Explorer::CreateTextLabel("Example Element", &Properties);
+                        TextLabels.push_back(Label);
+                    }
+                }
             }
         }
         ImGui::End();
@@ -233,6 +256,7 @@ namespace Interface
         if (Aimbot) GameAssembly::AimbotScan(AimFor, TeamKill);
         if (SilentAim) GameAssembly::SilentAimScan(AimFor, TeamKill);
         if (ESPEnabled) GameAssembly::RenderEsp(EspSettings);
+        if (ExplorerEnabled) RenderTreeView();
 
         ImGui::EndFrame();
         ImGui::Render();

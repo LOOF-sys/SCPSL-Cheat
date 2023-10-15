@@ -76,6 +76,32 @@ public:
 	}
 };
 
+class Component : public Il2CppObject {
+public:
+	GameObject* GetGameObject() {
+		static auto comp = unityengine_core->GetClass(hashStr("UnityEngine"), hashStr("Component"));
+		static auto ggo = comp->GetMethod(hashStr("get_gameObject"));
+
+		typedef GameObject* (__fastcall* GGOFunc)(Component* __this);
+		return ggo->GetPointerAs<GGOFunc>()(this);
+	}
+	Transform* GetTransform() {
+		static auto comp = unityengine_core->GetClass(hashStr("UnityEngine"), hashStr("Component"));
+		static auto gt = comp->GetMethod(hashStr("get_transform"));
+
+		typedef Transform* (__fastcall* GTFunc)(Component* __this);
+		return gt->GetPointerAs<GTFunc>()(this);
+	}
+
+	Il2CppString* ToString() {
+		static Il2CppWrapClass* goc = unityengine_core->GetClass(Il2CppWrap::hashStr("UnityEngine"), Il2CppWrap::hashStr("Component"));
+		static Il2CppWrapMethod* ts = goc->GetMethod("ToString", 0);
+
+		typedef Il2CppString* (__fastcall* TSFunc)(Component* __this);
+		return ts->GetPointerAs<TSFunc>()(this);
+	}
+};
+
 class GameObject : public Il2CppObject {
 public:
 	void DontDestroyOnLoad() {
@@ -84,6 +110,27 @@ public:
 
 		typedef void(__fastcall* DDOLFunc)(GameObject*);
 		ddol->GetPointerAs<DDOLFunc>()(this);
+	}
+
+	Component* GetComponent(Il2CppWrapClass* klass) {
+		static auto getObj = il2cpp_ctx->GetExport<il2cpp_type_get_object>("il2cpp_type_get_object");
+
+		static Il2CppWrapClass* goc = unityengine_core->GetClass(hashStr("UnityEngine"), hashStr("GameObject"));
+		static Il2CppWrapMethod* gc = goc->GetMethod("GetComponent", 1);
+
+		typedef Component* (__fastcall* GCFunc)(GameObject* __this, Il2CppObject* type);
+		return gc->GetPointerAs<GCFunc>()(this, getObj(klass->GetType()));
+	}
+	Component* GetComponent(Il2CppClass* klass) {
+		Il2CppWrapClass* wrapped = new Il2CppWrapClass(klass);
+		if (!wrapped->Inited())
+			wrapped->Init();
+
+		Component* res = GetComponent(wrapped);
+		wrapped->Clear();
+		delete wrapped;
+
+		return res;
 	}
 
 	Il2CppArray* GetComponents(Il2CppWrapClass* klass, bool inactive = false) {
@@ -107,26 +154,9 @@ public:
 		return res;
 	}
 
-	Il2CppObject* GetComponent(Il2CppWrapClass* klass) {
-		static auto getObj = il2cpp_ctx->GetExport<il2cpp_type_get_object>("il2cpp_type_get_object");
-
-		static Il2CppWrapClass* goc = unityengine_core->GetClass(hashStr("UnityEngine"), hashStr("GameObject"));
-		static Il2CppWrapMethod* gc = goc->GetMethod("GetComponent", 1);
-
-		typedef Il2CppObject* (__fastcall* GCFunc)(GameObject* __this, Il2CppObject* type);
-		return gc->GetPointerAs<GCFunc>()(this, getObj(klass->GetType())); // getobj is real
-	}
-
-	Il2CppObject* GetComponent(Il2CppClass* klass) {
-		Il2CppWrapClass* wrapped = new Il2CppWrapClass(klass);
-		if (!wrapped->Inited())
-			wrapped->Init();
-
-		Il2CppObject* res = GetComponent(wrapped);
-		wrapped->Clear();
-		delete wrapped;
-
-		return res;
+	Il2CppArray* GetAllComponents(bool inactive = false) {
+		static auto comp = unityengine_core->GetClass(hashStr("UnityEngine"), hashStr("Component"));
+		return GetComponents(comp, inactive);
 	}
 
 	Transform* GetTransform() {

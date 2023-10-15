@@ -17,4 +17,7 @@ namespace Offsets
 	uint64_t VelocityForStateOffset();
 	uint64_t GetLightIntensityOffset();
 	uint64_t SetLightIntensityOffset();
+	uint64_t DealDamageOffset();
+	uint64_t NoclipIsPermittedOffset();
+	uint64_t SetNoclipActiveOffset();
 }
