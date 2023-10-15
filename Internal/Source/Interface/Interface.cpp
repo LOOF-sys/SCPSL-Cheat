@@ -193,9 +193,9 @@ namespace Interface
                     ImGui::Checkbox("Team Kill", &TeamKill);
                     ImGui::Checkbox("Triggerbot", &Triggerbot);
                     ImGui::Checkbox("Silent Aim", &SilentAim);
-                    if (ImGui::Button("Head")) AimFor = AIMING_AT_HEAD;
-                    if (ImGui::Button("Torso")) AimFor = AIMING_AT_TORSO;
-                    if (ImGui::Button("Random")) AimFor = AIMING_AT_RANDOM;
+                    if (ImGui::Button("Head")) AimFor = AIMING_AT_HEAD; ImGui::SameLine();
+                    if (ImGui::Button("Torso")) AimFor = AIMING_AT_TORSO; ImGui::SameLine();
+                    if (ImGui::Button("Random")) AimFor = AIMING_AT_RANDOM; ImGui::SameLine();
                 }
 
                 if (ImGui::CollapsingHeader("SCP"))
@@ -232,8 +232,12 @@ namespace Interface
             }
             else // default
             {
-                ImGui::Text("Created by Cypher (wcypher on discord) and NoobSlayer5000 (noobslayer5000 on discord)");
-                if (ImGui::Button("Copy Discord Invite")) ImGui::SetClipboardText(DiscordInvite);
+                if (ImGui::CollapsingHeader("Developers"))
+                {
+                    ImGui::Text("Cypher | AntiCheat & UI side | discord: wcypher");
+                    ImGui::Text("NoobSlayer5000 | SCP:SL & Features side | discord: noobslayer5000");
+                    if (ImGui::Button("Copy Discord Invite")) ImGui::SetClipboardText(DiscordInvite);
+                }
                 if (ImGui::Button("Test")) GameAssembly::TestFeature();
                 ImGui::Checkbox("Explorer", &ExplorerEnabled);
                 if (ExplorerEnabled)
