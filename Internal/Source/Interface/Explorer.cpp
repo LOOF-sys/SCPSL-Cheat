@@ -62,6 +62,17 @@ namespace Explorer
 		return Tree;
 	}
 
+	bool DiscardTree(PTREE_NODE HostTree)
+	{
+		PTREE_NODE Tree = HostTree->Blink;
+		while (Tree != HostTree)
+		{
+			Tree = HostTree->Blink;
+			VirtualFree(Tree->Flink, 0, MEM_RELEASE);
+		}
+		return VirtualFree(Tree, 0, MEM_RELEASE);
+	}
+
 	bool RemoveTreeNode(PTREE_NODE Tree)
 	{
 		Tree->Blink->Flink = Tree->Flink;
@@ -76,6 +87,7 @@ namespace Explorer
 			for (uint64_t i = 0; i < HostTreeNodes.size(); i++)
 			{
 				PTREE_NODE Host = HostTreeNodes[i];
+				if (!Host) continue;
 				if (ImGui::TreeNode(Host->Name))
 				{
 					if (Host->TextLabels)
@@ -90,9 +102,9 @@ namespace Explorer
 					}
 
 					uint64_t Trees = 0;
-					for (PTREE_NODE Tree = Host->Flink; Tree != Host && Tree->Blink->TreeExpanded; Tree = Tree->Flink, Trees++)
+					for (PTREE_NODE Tree = Host->Flink; Tree != Host && Tree->Blink->TreeExpanded; Tree = Tree->Flink)
 					{
-						if (Tree->TreeExpanded = ImGui::TreeNode(Tree->Name))
+						if (Tree->TreeExpanded = ImGui::TreeNode(Tree->Name)) ++Trees;
 						{
 							if (!Tree->TextLabels) continue;
 							for (uint64_t LabelIdx = 0; LabelIdx < Tree->TextLabels->size(); LabelIdx++)
@@ -104,7 +116,6 @@ namespace Explorer
 							}
 						}
 					}
-					if (Trees) --Trees;
 					while (Trees) { ImGui::TreePop(); --Trees; }
 					ImGui::TreePop();
 				}
