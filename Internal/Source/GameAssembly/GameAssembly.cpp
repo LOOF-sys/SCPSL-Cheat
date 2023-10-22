@@ -37,6 +37,8 @@ using VelocityForState_t = float(*)(PVOID This, PVOID State, PVOID Crouch);
 using DealDamage_t = bool(*)(PVOID This, PVOID Unk1);
 using NoclipIsPermitted_t = bool(*)(PVOID This, PVOID ReferenceHub);
 using SetNoclipActive_t = void(*)(PVOID This, bool Active);
+using TeslaGatePlayerInDamageRadius_t = bool(*)(PVOID This, PVOID GameObject);
+using KillLocalPlayer_t = void(*)(PVOID This, PVOID Handler);
 
 // function pointers
 Il2CppFunction_t GetPosition;
@@ -44,6 +46,8 @@ VelocityForState_t VelocityForState;
 DealDamage_t DealDamage;
 NoclipIsPermitted_t NoclipIsPermitted;
 SetNoclipActive_t SetNoclipActive;
+TeslaGatePlayerInDamageRadius_t TeslaGatePlayerInDamageRadius;
+KillLocalPlayer_t KillLocalPlayer;
 
 /* (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name) */
 bool VelocityForStateHookEnabled = false;
@@ -68,6 +72,20 @@ bool NoclipIsPermittedHook(PVOID This, PVOID ReferenceHub)
     return true;
 }
 
+bool TeslaGatePlayerInDamageRadiusHookEnabled = false;
+bool TeslaGatePlayerInDamageRadiusHook(PVOID This, PVOID GameObject)
+{
+    if (!TeslaGatePlayerInDamageRadiusHookEnabled) return TeslaGatePlayerInDamageRadius(This, GameObject);
+    return false;
+}
+
+bool KillLocalPlayerHookEnabled = false;
+void KillLocalPlayerHook(PVOID This, PVOID Handler)
+{
+    if (!KillLocalPlayerHookEnabled) return KillLocalPlayer(This, Handler);
+    return;
+}
+
 /* globals */
 Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
@@ -84,9 +102,13 @@ namespace GameAssembly // Rt = Run Time
         PVOID VelocityForStateAddress = (PVOID)((uint64_t)GameAssembly + Offsets::VelocityForStateOffset());
         PVOID DealDamageAddress = (PVOID)((uint64_t)GameAssembly + Offsets::DealDamageOffset());
         PVOID NoclipIsPermittedAddress = (PVOID)((uint64_t)GameAssembly + Offsets::NoclipIsPermittedOffset());
+        PVOID TeslaGatePlayerInDamageRadiusAddress = (PVOID)((uint64_t)GameAssembly + Offsets::TeslaGatePlayerInDamageRadiusOffset());
+        PVOID KillLocalPlayerAddress = (PVOID)((uint64_t)GameAssembly + Offsets::KillLocalPlayerOffset());
         if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
         if (!Functions::CreateHook(DealDamageAddress, DealDamageHook, (void**)&DealDamage)) return;
         if (!Functions::CreateHook(NoclipIsPermittedAddress, NoclipIsPermittedHook, (void**)&NoclipIsPermitted)) return;
+        if (!Functions::CreateHook(TeslaGatePlayerInDamageRadiusAddress, TeslaGatePlayerInDamageRadiusHook, (void**)&TeslaGatePlayerInDamageRadius)) return;
+        if (!Functions::CreateHook(KillLocalPlayerAddress, KillLocalPlayerHook, (void**)&KillLocalPlayer)) return;
         if (!Functions::EnableHooks()) return;
 
         il2cpp_init Il2CppInit = (il2cpp_init)Functions::GetProcAddress(GameAssembly, "il2cpp_init");
@@ -154,6 +176,11 @@ namespace GameAssembly // Rt = Run Time
         Interface::Log("Set WalkSpeed");
     }
 
+    void SetInfiniteStamina(bool Enabled)
+    {
+        return;
+    }
+
     void SetNoclipState(bool State)
     {
         NoclipIsPermittedHookEnabled = State;
@@ -169,6 +196,8 @@ namespace GameAssembly // Rt = Run Time
     
     void SetClientGodmode(bool State)
     {
+        TeslaGatePlayerInDamageRadiusHookEnabled = State;
+        KillLocalPlayerHookEnabled = State;
         DealDamageHookEnabled = State;
     }
 

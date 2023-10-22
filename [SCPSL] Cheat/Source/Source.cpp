@@ -8,30 +8,6 @@
 
 using namespace Functions;
 
-char* ConvertPathToFileName(char* array, uint64_t size)
-{
-	uint64_t BackslashPosition = 0;
-
-	for (uint64_t i = 0; i < size; i++)
-	{
-		if (array[i] == '\\')
-		{
-			BackslashPosition = i;
-		}
-	}
-
-	uint64_t newlength = size - BackslashPosition;
-	char* filename = new char[newlength + 1];
-	filename[newlength] = '\0';
-
-	for (uint64_t i = 0; i < newlength; i++)
-	{
-		filename[i] = array[++BackslashPosition];
-	}
-
-	return filename;
-}
-
 HMODULE GetModuleLoaded(HANDLE Process, LPCSTR ModuleName)
 {
 	DWORD BytesNeeded = 0;

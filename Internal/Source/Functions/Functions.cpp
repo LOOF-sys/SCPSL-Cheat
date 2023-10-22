@@ -39,6 +39,19 @@ namespace Functions // functions contains all essential functions that can be cr
 		return INLINE_SYSCALL(NtSetInformationProcess)(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength);
 	}
 
+	uintptr_t mbstowcs(wchar_t* Destination, const char* Source, uintptr_t length)
+	{
+		for (uint64_t i = 0; i < length; i++) Destination[i] = Source[i];
+		return length;
+	}
+
+	uintptr_t wcstombs(char* Destination, wchar_t* Source, uintptr_t length)
+	{
+		for (uint64_t i = 0; i < length; i++) Source[i] = (Destination[i] << 8);
+		return length;
+	}
+
+
 	// proxy for if SCP:SL decides to hook functions for closing process (terminates the process instantly)
 	void ExitProcess()
 	{

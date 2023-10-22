@@ -20,4 +20,8 @@ namespace Offsets
 	uint64_t DealDamageOffset();
 	uint64_t NoclipIsPermittedOffset();
 	uint64_t SetNoclipActiveOffset();
+	uint64_t TeslaGatePlayerInDamageRadiusOffset();
+	uint64_t KillLocalPlayerOffset();
+	uint64_t ReadStaminaValueOffset();
+	uint64_t ModifyStaminaValueOffset();
 }

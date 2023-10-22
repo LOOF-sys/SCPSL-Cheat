@@ -1,10 +1,7 @@
-#include "..\Source\Functions\Functions.hpp"
 #include "Includes.hpp"
 
 #include "../Includes/IL2CppWrap.h"
 #include "../Includes/IL2CppExports.h"
-
-#define DUMP_IL2CPP 0
 
 using namespace Il2CppWrap;
 
@@ -56,7 +53,7 @@ Il2CppWrapImage::Il2CppWrapImage(Il2CppImage* img, bool init) {
 		Init();
 }
 Il2CppWrapImage::Il2CppWrapImage(Il2CppAssembly* assem, bool init) {
-	if (!assem) 
+	if (!assem)
 		return;
 
 	Il2CppContext* ctx = Il2CppContext::GetInstance();
@@ -66,7 +63,7 @@ Il2CppWrapImage::Il2CppWrapImage(Il2CppAssembly* assem, bool init) {
 	auto getImage = ctx->GetExport<il2cpp_assembly_get_image>("il2cpp_assembly_get_image");
 	if (!getImage)
 		return;
-	
+
 	m_bSuccCreation = true;
 	Il2CppImage* img = (Il2CppImage*)getImage(assem);
 	if (!img)
@@ -109,20 +106,12 @@ void Il2CppWrapImage::InitClasses() {
 	if (!getClassCount)
 		return;
 
-#if (DUMP_IL2CPP)
-	HANDLE File = CreateFileA("output.txt", GENERIC_READ | GENERIC_WRITE, NULL, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	std::string Info = {};
-#endif
 	size_t classCount = getClassCount(m_iImage);
 	for (size_t i = 0; i < classCount; i++) {
 		Il2CppClass* cppKlass = (Il2CppClass*)getClass(m_iImage, i);
 		// We can skip getting the class name in this loop as the class does it for us
 		Il2CppWrapClass* wrapped_class = new Il2CppWrapClass(cppKlass);
 
-#if (DUMP_IL2CPP)
-		Info = Info + "name: " + wrapped_class->GetName() + '\n';
-		Info = Info + "namespace: " + wrapped_class->GetNamespace() + '\n';
-#endif
 		uint64_t cHash = hashStr(wrapped_class->GetName());
 		uint64_t nsHash = hashStr(wrapped_class->GetNamespace());
 
@@ -142,15 +131,6 @@ void Il2CppWrapImage::InitClasses() {
 		m_classes[nsHash] = hashToClass;
 		m_iClassCount++;
 	}
-
-#if (DUMP_IL2CPP)
-	DWORD Written = 0;
-	if (!WriteFile(File, Info.c_str(), Info.size() - 1, &Written, NULL))
-	{
-		std::cout << Info.size() << std::endl;
-		std::cout << "failed to write" << std::endl;
-	}
-#endif
 }
 
 Il2CppWrapClass* Il2CppWrapImage::GetClass(uint64_t ns, uint64_t klass) {
@@ -178,7 +158,7 @@ Il2CppWrapClass** Il2CppWrapImage::GetClasses(size_t* cnt) {
 	if (cnt)
 		*cnt = len;
 
-	Il2CppWrapClass** classes = new Il2CppWrapClass*[len];
+	Il2CppWrapClass** classes = new Il2CppWrapClass * [len];
 	size_t counter = 0;
 	for (Il2CppWrapClass* klass : Vclasses) {
 		// Garbonzo warning lol
@@ -213,10 +193,11 @@ void Il2CppWrapImage::Clear() {
 }
 
 #pragma endregion
+
 #pragma region Class
 
 Il2CppWrapClass::Il2CppWrapClass(Il2CppClass* klass, bool init) {
-	if (!klass) 
+	if (!klass)
 		return;
 
 	m_cKlass = klass;
@@ -226,7 +207,7 @@ Il2CppWrapClass::Il2CppWrapClass(Il2CppClass* klass, bool init) {
 		Init();
 }
 Il2CppWrapClass::Il2CppWrapClass(Il2CppObject* obj, bool init) {
-	if (!obj) 
+	if (!obj)
 		return;
 
 	Il2CppContext* ctx = Il2CppContext::GetInstance();
@@ -234,7 +215,7 @@ Il2CppWrapClass::Il2CppWrapClass(Il2CppObject* obj, bool init) {
 		return;
 
 	auto getKlass = ctx->GetExport<il2cpp_object_get_class>("il2cpp_object_get_class");
-	if (!getKlass) 
+	if (!getKlass)
 		return;
 
 	m_cKlass = getKlass(obj);
@@ -477,7 +458,7 @@ Il2CppWrapField** Il2CppWrapClass::GetFields(size_t* cnt) {
 	InitFields(); // Initializes all of the fields from this class
 
 	*cnt = m_fields.size();
-	Il2CppWrapField** fields = new Il2CppWrapField*[*cnt];
+	Il2CppWrapField** fields = new Il2CppWrapField * [*cnt];
 
 	size_t i = 0;
 	for (std::map<uint64_t, Il2CppWrapField*>::iterator it = m_fields.begin(); it != m_fields.end(); ++it) {
@@ -525,7 +506,7 @@ Il2CppWrapProperty** Il2CppWrapClass::GetProperties(size_t* cnt) {
 	InitProperties();
 
 	*cnt = m_properties.size();
-	Il2CppWrapProperty** properties = new Il2CppWrapProperty*[*cnt];
+	Il2CppWrapProperty** properties = new Il2CppWrapProperty * [*cnt];
 
 	size_t i = 0;
 	for (std::map<uint64_t, Il2CppWrapProperty*>::iterator it = m_properties.begin(); it != m_properties.end(); ++it) {
@@ -550,7 +531,7 @@ Il2CppWrapEvent** Il2CppWrapClass::GetEvents(size_t* cnt) {
 	InitEvents();
 
 	*cnt = m_events.size();
-	Il2CppWrapEvent** events = new Il2CppWrapEvent*[*cnt];
+	Il2CppWrapEvent** events = new Il2CppWrapEvent * [*cnt];
 
 	size_t i = 0;
 	for (std::map<uint64_t, Il2CppWrapEvent*>::iterator it = m_events.begin(); it != m_events.end(); ++it) {
@@ -590,7 +571,7 @@ Il2CppWrapMethod* Il2CppWrapClass::GetMethod(const char* name, int argCount = -1
 		delete wrapped_method;
 		return nullptr;
 	}
-	
+
 	m_methods[hash] = wrapped_method;
 	return wrapped_method;
 }
@@ -598,7 +579,7 @@ Il2CppWrapMethod** Il2CppWrapClass::GetMethods(size_t* cnt) {
 	InitMethods();
 
 	*cnt = m_methods.size();
-	Il2CppWrapMethod** methods = new Il2CppWrapMethod*[*cnt];
+	Il2CppWrapMethod** methods = new Il2CppWrapMethod * [*cnt];
 
 	size_t i = 0;
 	for (std::map<uint64_t, Il2CppWrapMethod*>::iterator it = m_methods.begin(); it != m_methods.end(); ++it) {
@@ -684,7 +665,7 @@ bool Il2CppWrapField::Init() {
 	// Gets the name of the field
 	FieldInfo** base = (FieldInfo**)m_fField;
 	char* name = (char*)*base;
-	if (name) 
+	if (name)
 		m_cName = name;
 	else {
 		auto getName = ctx->GetExport<il2cpp_field_get_name>("il2cpp_field_get_name");
@@ -711,7 +692,7 @@ bool Il2CppWrapField::Init() {
 		auto getOffset = ctx->GetExport<il2cpp_field_get_offset>("il2cpp_field_get_offset");
 		if (!getOffset)
 			return false;
-		
+
 		m_iOffset = getOffset(m_fField);
 	}
 	else m_iOffset = offset;
@@ -720,7 +701,7 @@ bool Il2CppWrapField::Init() {
 	return m_bInited = true;
 }
 
-void Il2CppWrapField::GetValue(Il2CppObject* inst, void* value) {
+__forceinline void Il2CppWrapField::GetValue(Il2CppObject* inst, void* value) {
 	Il2CppContext* ctx = Il2CppContext::GetInstance();
 	if (!ctx)
 		return;
@@ -806,7 +787,7 @@ Il2CppWrapProperty::Il2CppWrapProperty(Il2CppWrapClass* parent, PropertyInfo* pr
 	m_bSuccCreation = true;
 	if (!prop)
 		m_bSuccCreation = false;
-	
+
 	m_pProperty = prop;
 	m_cParent = parent;
 
@@ -858,12 +839,12 @@ bool Il2CppWrapProperty::Init() {
 }
 
 void* Il2CppWrapProperty::GetValue(Il2CppObject* inst) {
-	if (!m_mGetter) 
+	if (!m_mGetter)
 		return nullptr;
 
 	typedef void* (*GetterStatic)();
 	typedef void* (*GetterInst)(void* self);
-	
+
 	if (!inst)
 		return m_mGetter->GetPointerAs<GetterStatic>()();
 	else return m_mGetter->GetPointerAs<GetterInst>()(inst);
@@ -880,7 +861,7 @@ Il2CppChar* Il2CppWrapProperty::GetString(Il2CppObject* inst, int32_t* len) {
 	return ctx->GetStringFromAddress(str, len);
 }
 
-__forceinline void Il2CppWrapProperty::SetValue(Il2CppObject* inst, void* value) {
+void Il2CppWrapProperty::SetValue(Il2CppObject* inst, void* value) {
 	if (!m_mSetter)
 		return;
 
@@ -997,6 +978,37 @@ bool Il2CppWrapMethod::Init() {
 		m_tReturn = (Il2CppType*)getReturn(m_mMethod);
 	}
 
+	// Get slot
+	auto getToken = ctx->GetExport<il2cpp_method_get_token>("il2cpp_method_get_token");
+	auto getFlags = ctx->GetExport<il2cpp_method_get_flags>("il2cpp_method_get_flags");
+
+	if (!getToken)
+		return false;
+	if (!getFlags)
+		return false;
+
+	char* slotAddr = (char*)m_mMethod + (sizeof(size_t) * 8); // 64, 32
+	m_iToken = getToken(m_mMethod);
+
+	if (*(uint32_t*)slotAddr != m_iToken)
+		slotAddr += sizeof(size_t);
+	if (*(uint32_t*)slotAddr != m_iToken)
+		return false;
+
+	uint32_t iflags = 0;
+	uint32_t flags = getFlags(m_mMethod, &iflags);
+
+	slotAddr += sizeof(uint32_t);
+
+	if (*(uint16_t*)slotAddr != flags)
+		return false;
+	slotAddr += sizeof(uint16_t);
+	if (*(uint16_t*)slotAddr != iflags)
+		return false;
+	slotAddr += sizeof(uint16_t);
+
+	m_iSlot = *(uint16_t*)slotAddr;
+
 	// Gets the params
 	auto getParamCount = ctx->GetExport<il2cpp_method_get_param_count>("il2cpp_method_get_param_count");
 	if (!getParamCount)
@@ -1023,7 +1035,7 @@ bool Il2CppWrapMethod::Init() {
 	if (!getParam)
 		return false;
 
-	m_arrParams = new MethodParam*[count];
+	m_arrParams = new MethodParam * [count];
 	for (uint32_t i = 0; i < count; i++) {
 		MethodParam* param = new MethodParam();
 		param->Type = (Il2CppType*)getParam(m_mMethod, i);
@@ -1077,7 +1089,7 @@ HMODULE Il2CppContext::GetGameAssembly() {
 }
 uint64_t Il2CppContext::GetGameAssemblyBase() {
 	// Gets the base address of the gameassembly cause thats how windows works
-	return (uint64_t)m_hmGameAssembly;  
+	return (uint64_t)m_hmGameAssembly;
 }
 
 void Il2CppContext::SetLoadIl2CppBounds(uint64_t start, uint64_t end) {
@@ -1086,7 +1098,6 @@ void Il2CppContext::SetLoadIl2CppBounds(uint64_t start, uint64_t end) {
 	if (!m_iBoundEnd)
 		m_iBoundEnd = end;
 }
-/*
 std::map<uint64_t, uint64_t> Il2CppContext::GetIl2CppExports() {
 	if (m_mExports.size() > 0)
 		return m_mExports;
@@ -1104,7 +1115,7 @@ std::map<uint64_t, uint64_t> Il2CppContext::GetIl2CppExports() {
 
 		hdes hde_data;
 		hde_disasm((void*)addr, &hde_data); // Disassemble the first instruction
-		
+
 		// Gets the export name from the lea rdx, <exportName>
 		uint64_t* exportName = (uint64_t*)(addr + hde_data.len + hde_data.disp.disp32); // Gets the name of the export
 		uint64_t exportHash = hashStr(reinterpret_cast<char*>(exportName)); // Protect the name
@@ -1137,7 +1148,7 @@ std::map<uint64_t, uint64_t> Il2CppContext::GetIl2CppExports() {
 
 	delete[] arr;
 	return result;
-}*/
+}
 
 Il2CppMetadata* Il2CppContext::GetMetadata() {
 	if (m_mMetadata != nullptr)
@@ -1158,9 +1169,9 @@ Il2CppMetadata* Il2CppContext::GetMetadata() {
 		if (hashStr(str) != hashStr("global-metadata.dat"))
 			continue;
 
-		while (data.opcode != 0x89) 
+		while (data.opcode != 0x89)
 			hde_disasm((void*)(addr += data.len), &data);
-		
+
 		MetadataTemplate* metadata = *(MetadataTemplate**)(addr + data.disp.disp32 + data.len);
 		if (metadata->sanity != 0xFAB11BAF) {
 #if _DEBUG
@@ -1171,7 +1182,7 @@ Il2CppMetadata* Il2CppContext::GetMetadata() {
 			delete[] addrs;
 			return nullptr;
 		}
-		
+
 		m_mMetadata = (Il2CppMetadata*)metadata;
 		il2cpp_version = metadata->version;
 
@@ -1192,13 +1203,20 @@ Il2CppDomain* Il2CppContext::GetDomain() {
 	return domain;
 }
 Il2CppThread* Il2CppContext::Attach() {
+	DWORD currId = GetCurrentThreadId();
+	if (attached_threads.contains(currId))
+		return attached_threads[currId];
+
 	auto attach = GetExport<il2cpp_thread_attach>("il2cpp_thread_attach");
-	if (!attach) return nullptr;
+	if (!attach)
+		return nullptr;
 
 	Il2CppDomain* domain = GetDomain();
-	if (!domain) return nullptr;
+	if (!domain)
+		return nullptr;
 
 	Il2CppThread* th = attach(domain);
+	attached_threads[currId] = th;
 	return th;
 }
 Il2CppClasses* Il2CppContext::GetDefaults() {
@@ -1216,25 +1234,25 @@ Il2CppClasses* Il2CppContext::GetDefaults() {
 	classes->void_class = corlib->GetClass(hashStr("System"), hashStr("Void"))->GetClass();
 	classes->boolean_class = corlib->GetClass(hashStr("System"), hashStr("Boolean"))->GetClass();
 	classes->char_class = corlib->GetClass(hashStr("System"), hashStr("Char"))->GetClass();
-	
+
 	classes->byte_class = corlib->GetClass(hashStr("System"), hashStr("Byte"))->GetClass();
 	classes->sbyte_class = corlib->GetClass(hashStr("System"), hashStr("SByte"))->GetClass();
-	
+
 	classes->int16_class = corlib->GetClass(hashStr("System"), hashStr("Int16"))->GetClass();
 	classes->uint16_class = corlib->GetClass(hashStr("System"), hashStr("UInt16"))->GetClass();
-	
+
 	classes->int32_class = corlib->GetClass(hashStr("System"), hashStr("Int32"))->GetClass();
 	classes->uint32_class = corlib->GetClass(hashStr("System"), hashStr("UInt32"))->GetClass();
-	
+
 	classes->int64_class = corlib->GetClass(hashStr("System"), hashStr("Int64"))->GetClass();
 	classes->uint64_class = corlib->GetClass(hashStr("System"), hashStr("UInt64"))->GetClass();
-	
+
 	classes->int_class = corlib->GetClass(hashStr("System"), hashStr("IntPtr"))->GetClass();
 	classes->uint_class = corlib->GetClass(hashStr("System"), hashStr("UIntPtr"))->GetClass();
-	
+
 	classes->single_class = corlib->GetClass(hashStr("System"), hashStr("Single"))->GetClass();
 	classes->double_class = corlib->GetClass(hashStr("System"), hashStr("Double"))->GetClass();
-	
+
 	classes->string_class = corlib->GetClass(hashStr("System"), hashStr("String"))->GetClass();
 	classes->enum_class = corlib->GetClass(hashStr("System"), hashStr("Enum"))->GetClass();
 	classes->array_class = corlib->GetClass(hashStr("System"), hashStr("Array"))->GetClass();
@@ -1281,7 +1299,7 @@ Il2CppWrapImage** Il2CppContext::GetImages(size_t* cnt) {
 
 	size_t asmCnt = 0;
 	Il2CppAssembly** assemblies = (Il2CppAssembly**)getAssemblies(GetDomain(), &asmCnt);
-	Il2CppWrapImage** images = new Il2CppWrapImage*[asmCnt];
+	Il2CppWrapImage** images = new Il2CppWrapImage * [asmCnt];
 	if (asmCnt != m_mImageCache.size()) {
 		auto getImage = GetExport<il2cpp_assembly_get_image>("il2cpp_assembly_get_image");
 		if (!getImage)
@@ -1431,7 +1449,7 @@ void Il2CppContext::Clear() {
 
 	m_mImageCache.clear();
 	attached_threads.clear();
-	//m_mExports.clear();
+	m_mExports.clear();
 
 	m_mMetadata = nullptr;
 	m_dDomainCache = nullptr;

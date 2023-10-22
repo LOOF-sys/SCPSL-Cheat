@@ -26,6 +26,7 @@ namespace GameAssembly
 {
 	void TestFeature();
 	void RenderEsp(ESP_SETTINGS EspSettings);
+	void SetInfiniteStamina(bool Enabled);
 	void SetNoclipState(bool State);
 	void SetClientGodmode(bool State);
 	void SetMovementSpeed(bool Enabled, float MovementSpeed);

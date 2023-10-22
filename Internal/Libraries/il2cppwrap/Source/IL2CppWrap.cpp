@@ -17,7 +17,7 @@ Il2CppContext* CreateIl2CppContext(Il2CppWrapOptions* options) {
 	uint64_t addr = Memory::ScanForPattern(unityPlayer, "48 83 EC ? 33 D2 E8 ? ? ? ? 48 89 05 ? ? ? ?");
 	if (addr == 0)
 		addr = Memory::ScanForPattern(unityPlayer, "E8 ? ? ? ? 48 89 05 ? ? ? ? 48 85 C0 75 05");
-	
+
 	uint64_t loadIl2CppStart = addr;
 
 	// It does not matter in our use case that we are missing a few bytes

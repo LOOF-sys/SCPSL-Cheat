@@ -12,6 +12,10 @@ constexpr uint64_t SetLightIntensity = 0x2103560; // not useful but changes Ligh
 constexpr uint64_t DealDamage = 0x40C930; // used for all client damage (client godmode use)
 constexpr uint64_t NoclipIsPermitted = 0x4DF4D0;
 constexpr uint64_t SetNoclipActive = 0x4E07F0; // sets the state of noclip (remote active noclip)
+constexpr uint64_t TeslaGatePlayerInDamageRadius = 0x774EB0;
+constexpr uint64_t KillLocalPlayer = 0x40CCD0;
+constexpr uint64_t ReadStaminaValue = 0x4393F0; // never called
+constexpr uint64_t ModifyStaminaValue = 0x439380; // never called
 
 namespace Offsets // using constexpr/inlining here will cause linker errors
 {
@@ -74,5 +78,25 @@ namespace Offsets // using constexpr/inlining here will cause linker errors
 	uint64_t SetNoclipActiveOffset()
 	{
 		return SetNoclipActive;
+	}
+
+	uint64_t TeslaGatePlayerInDamageRadiusOffset()
+	{
+		return TeslaGatePlayerInDamageRadius;
+	}
+
+	uint64_t KillLocalPlayerOffset()
+	{
+		return KillLocalPlayer;
+	}
+
+	uint64_t ReadStaminaValueOffset()
+	{
+		return ReadStaminaValue;
+	}
+
+	uint64_t ModifyStaminaValueOffset()
+	{
+		return ModifyStaminaValue;
 	}
 }

@@ -8,9 +8,9 @@
 #ifndef Il2CppChar
 
 #if _MSC_VER
-	#define Il2CppChar wchar_t
+#define Il2CppChar wchar_t
 #else
-	#define Il2CppChar uint64_t
+#define Il2CppChar uint16_t
 #endif
 
 #endif // !Il2CppChar
@@ -320,7 +320,7 @@ public:
 		return (T)GetValue(inst);
 	}
 
-	__forceinline void SetValue(Il2CppObject* inst, void* value);
+	void SetValue(Il2CppObject* inst, void* value);
 	void SetString(Il2CppObject* inst, const char* str);
 	void SetString(Il2CppObject* inst, const Il2CppChar* str);
 	template<typename T>
@@ -405,6 +405,12 @@ public:
 	__forceinline Il2CppType* GetReturnType() {
 		return m_tReturn;
 	}
+	__forceinline uint32_t GetToken() {
+		return m_iToken;
+	}
+	__forceinline uint16_t GetSlot() {
+		return m_iSlot;
+	}
 	__forceinline uint32_t GetParamCount() {
 		return m_iParamCount;
 	}
@@ -430,6 +436,8 @@ private:
 	void* m_mPointer = nullptr;
 	const char* m_cName = nullptr;
 	Il2CppType* m_tReturn = nullptr;
+	uint32_t m_iToken = 0;
+	uint16_t m_iSlot = 0; // idx in VTable
 	uint32_t m_iParamCount = 0;
 	uint32_t m_iCreatedParams = 0;
 	MethodParam** m_arrParams = nullptr;
@@ -480,17 +488,17 @@ public:
 		return m_cInstance;
 	}
 	Il2CppContext(HMODULE gameAssembly, Il2CppWrapOptions* options = nullptr);
-	
+
 	HMODULE GetGameAssembly();
 	uint64_t GetGameAssemblyBase();
-	
+
 	// This is meant to be used internally so dont call this
 	// unless you are not trying to fix something
 	void SetLoadIl2CppBounds(uint64_t start, uint64_t end);
 
 	// YOU MUST CALL THIS FUNCTIONS TO MAKE USE OF HELPER FUNCTIONS INSIDE THIS CLASS LIKE (GetDomain)
 	// To get the export use Il2CppWrap::hashStr as the first param on the map
-	//std::map<uint64_t, uint64_t> GetIl2CppExports();
+	std::map<uint64_t, uint64_t> GetIl2CppExports();
 
 	// <id> is the FNV hashed string of the target export
 	template<typename T>
@@ -502,7 +510,7 @@ public:
 	Il2CppMetadata* GetMetadata();
 
 	// Il2Cpp domain stuff
-	Il2CppDomain* GetDomain(); 
+	Il2CppDomain* GetDomain();
 	Il2CppThread* Attach();
 
 	// Gets the il2cpp default classes that are the most important
@@ -576,7 +584,7 @@ public:
 		T* values = (T*)GetArrayValues(arr, &max_size);
 
 		if (idx >= max_size)
-			return nullptr;
+			return (T)0;
 
 		return values[idx];
 	}
@@ -594,9 +602,10 @@ private:
 	uint64_t m_iBoundStart = 0;
 	uint64_t m_iBoundEnd = 0;
 
+	std::map<uint64_t, uint64_t> m_mExports;
 	std::map<uint64_t, Il2CppWrapImage*> m_mImageCache;
 	std::map<DWORD, Il2CppThread*> attached_threads;
-	
+
 	Il2CppMetadata* m_mMetadata = nullptr;
 	Il2CppDomain* m_dDomainCache = nullptr;
 

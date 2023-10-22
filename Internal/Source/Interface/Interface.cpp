@@ -55,6 +55,7 @@ bool FullBright = false;
 bool FreeCam = false;
 bool ClientGodmode = false;
 bool Noclip = false;
+bool InfiniteStamina = false;
 bool MovementSpeedHookEnabled = false;
 float MovementSpeed = 0;
 
@@ -182,6 +183,7 @@ namespace Interface
                 if (ImGui::Checkbox("Freecam", &FreeCam)) GameAssembly::SetFreeCamState(FreeCam);
                 if (ImGui::Checkbox("Client Godmode", &ClientGodmode)) GameAssembly::SetClientGodmode(ClientGodmode);
                 if (ImGui::Checkbox("Noclip", &Noclip)) GameAssembly::SetNoclipState(Noclip);
+                if (ImGui::Checkbox("Infinite Stamina", &InfiniteStamina)) GameAssembly::SetInfiniteStamina(InfiniteStamina);
                 if (ImGui::Checkbox("Movement Speed Enabled", &MovementSpeedHookEnabled)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
                 if (ImGui::SliderFloat("Movement Speed", &MovementSpeed, 0, 20)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
             }
