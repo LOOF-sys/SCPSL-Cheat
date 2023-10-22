@@ -149,10 +149,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppExports.h" />
-    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppStructs19_3.h" />
-    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppWrap.h" />
-    <ClInclude Include="Libraries\il2cppwrap\Source\Includes.hpp" />
-    <ClInclude Include="Libraries\il2cppwrap\Source\Utils\Memory.h" />
+    <ClInclude Include="Libraries\il2cppwrap\Includes\Il2CppWrapV2.h" />
+    <ClInclude Include="Libraries\il2cppwrap\Source\Source.hpp" />
+    <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ClassStr.hpp" />
+    <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ImageStr.hpp" />
+    <ClInclude Include="Libraries\il2cppwrap\Source\Utils\Memory.hpp" />
     <ClInclude Include="Libraries\imgui\imconfig.h" />
     <ClInclude Include="Libraries\imgui\imgui.h" />
     <ClInclude Include="Libraries\imgui\imgui_impl_dx11.h" />
@@ -174,7 +175,6 @@
     <ClInclude Include="Libraries\minhook\hde\table64.h" />
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
-    <ClInclude Include="Libraries\sdk\il2cpp_sdk.hpp" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
     <ClInclude Include="Source\Interface\Explorer.hpp" />
     <ClInclude Include="Source\GameAssembly\GameAssembly.hpp" />
@@ -184,9 +184,19 @@
     <ClInclude Include="Source\Source.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppContext.cpp" />
-    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Il2CppWrap.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ClassStr.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ImageStr.cpp" />
     <ClCompile Include="Libraries\il2cppwrap\Source\Utils\Memory.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Array.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Class.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Field.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Image.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Method.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Object.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Property.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\String.cpp" />
+    <ClCompile Include="Libraries\sdk\il2cpp_sdk.hpp" />
     <ClCompile Include="Libraries\imgui\imgui.cpp" />
     <ClCompile Include="Libraries\imgui\imgui_demo.cpp" />
     <ClCompile Include="Libraries\imgui\imgui_draw.cpp" />
