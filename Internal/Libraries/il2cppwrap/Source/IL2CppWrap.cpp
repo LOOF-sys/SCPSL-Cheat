@@ -74,7 +74,8 @@ Il2CppContext* Il2CppContext::CreateContext(int* sCode, fGetModuleHandle getMdl)
 	// Using unityplayer to get il2cpp exports and GameAssembly
 	// To mitigate GetProcAddress detections
 	m_mdlUnityPlayer = getMdl("UnityPlayer.dll");
-	if (!m_mdlUnityPlayer) {
+	m_mdlGameAssembly = getMdl("GameAssembly.dll");
+	if (!m_mdlUnityPlayer || !m_mdlGameAssembly) {
 		if (sCode)
 			*sCode = 1;
 		return nullptr;
@@ -127,11 +128,10 @@ INLINE size_t Il2CppContext::GetExportCount() {
 INLINE std::map<uint64_t, uint64_t> Il2CppContext::GetExports() {
 	return m_mExports;
 }
-INLINE void* Il2CppContext::GetExport(uint64_t id) {
-	if (!m_mExports.contains(id))
-		return nullptr;
+INLINE void* Il2CppContext::GetExport(LPCSTR RoutineName) {
+	if (!m_mExports.contains(i2cHashStr(RoutineName))) return Functions::GetProcAddress(GetGameAssembly(), RoutineName);
 
-	return (void*)m_mExports[id];
+	return (void*)m_mExports[i2cHashStr(RoutineName)];
 }
 
 INLINE bool Il2CppContext::I2CInit(const char* dmName) {

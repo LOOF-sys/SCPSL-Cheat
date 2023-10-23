@@ -42,7 +42,7 @@ constexpr uint64_t i2cHashStr(const char* str) {
 	return hash;
 }
 
-#define getExport(ctx, type) (type)ctx->GetExport(i2cHashStr(#type))
+#define getExport(ctx, type) (type)ctx->GetExport(#type)
 
 #pragma region Il2Cpp structs (templates)
 
@@ -368,7 +368,7 @@ public:
 	}
 	template<typename T>
 	__forceinline T GetValueAs(Il2CppObject* inst) {
-		return *(T*)GetValue(inst);
+		return (T)GetValue(inst);
 	}
 };
 class Il2CppWrapMethod : public MethodInfo {
@@ -536,7 +536,7 @@ public:
 
 	INLINE size_t GetExportCount();
 	INLINE std::map<uint64_t, uint64_t> GetExports();
-	INLINE void* GetExport(uint64_t id);
+	INLINE void* GetExport(LPCSTR RoutineName);
 
 	// Call this if experiencing issues with GetDomain
 	INLINE bool I2CInit(const char* dmName);

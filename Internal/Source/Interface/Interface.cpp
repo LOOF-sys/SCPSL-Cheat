@@ -197,7 +197,7 @@ namespace Interface
                     ImGui::Checkbox("Silent Aim", &SilentAim);
                     if (ImGui::Button("Head")) AimFor = AIMING_AT_HEAD; ImGui::SameLine();
                     if (ImGui::Button("Torso")) AimFor = AIMING_AT_TORSO; ImGui::SameLine();
-                    if (ImGui::Button("Random")) AimFor = AIMING_AT_RANDOM; ImGui::SameLine();
+                    if (ImGui::Button("Random")) AimFor = AIMING_AT_RANDOM;
                 }
 
                 if (ImGui::CollapsingHeader("SCP"))

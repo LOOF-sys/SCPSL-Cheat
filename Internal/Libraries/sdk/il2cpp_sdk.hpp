@@ -27,8 +27,8 @@ public:
 class GameObject;
 class Transform : public Il2CppWrapObject {
 public:
-	Vector3 GetPosition() {
-		return GetPropValue<Vector3>(i2cHashStr("position"));
+	Vector3* GetPosition() {
+		return GetPropValue<Vector3*>(i2cHashStr("position"));
 	}
 	void SetPosition(Vector3 pos) {
 		SetPropValue<Vector3>(i2cHashStr("position"), pos);
