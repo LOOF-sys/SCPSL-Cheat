@@ -96,25 +96,25 @@
     <ClInclude Include="Source\GameAssembly\GameAssembly.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Interface\Explorer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppExports.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppStructs19_3.h">
+    <ClInclude Include="Libraries\il2cppwrap\Includes\Il2CppWrapV2.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppWrap.h">
+    <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ClassStr.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\il2cppwrap\Source\Utils\Memory.h">
+    <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ImageStr.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\il2cppwrap\Source\Includes.hpp">
+    <ClInclude Include="Libraries\il2cppwrap\Source\Utils\Memory.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\sdk\il2cpp_sdk.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Interface\Explorer.hpp">
+    <ClInclude Include="Libraries\il2cppwrap\Source\Source.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -179,19 +179,49 @@
     <ClCompile Include="Source\GameAssembly\GameAssembly.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Utils\Memory.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppContext.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Offsets\Offsets.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\Interface\Explorer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ClassStr.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ImageStr.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Utils\Memory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Array.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Class.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Field.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Image.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Method.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Object.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Property.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\String.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\il2cppwrap\Source\Il2CppWrap.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\sdk\il2cpp_sdk.hpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

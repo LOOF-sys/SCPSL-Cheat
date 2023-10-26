@@ -2,10 +2,7 @@
 #include "..\Source.hpp"
 #include "..\Functions\Functions.hpp"
 #include "minhook/MinHook.h"
-#include "il2cppwrap/Source/Includes.hpp"
-#include "il2cppwrap/Includes/IL2CppStructs19_3.h"
-#include "il2cppwrap/Includes/IL2CppExports.h"
-#include "il2cppwrap/Includes/IL2CppWrap.h"
+#include "il2cppwrap/Source/Source.hpp"
 #include "..\Interface\Interface.hpp"
 #include "sdk/il2cpp_sdk.hpp"
 
@@ -17,7 +14,18 @@
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
-using namespace Il2CppWrap;
+
+// compatability
+Il2CppContext* il2cpp_ctx;
+Il2CppWrapImage* UE_CoreModule;
+Il2CppContext* __GetIl2CppContext()
+{
+    return il2cpp_ctx;
+}
+Il2CppWrapImage* __GetUECoreModule()
+{
+    return UE_CoreModule;
+}
 
 // structs
 enum AIMING_AT;
@@ -120,19 +128,19 @@ namespace GameAssembly // Rt = Run Time
         }
         Il2CppInit("IL2CPP Root Domain"); // this should be changed to a hook and we wait for the game to initalize as it seems thats more stable
 
-        context = CreateIl2CppContext();
+        context = context->CreateContext();
         while (!context->Attach()) continue;
 
-        // initalization for il2cpp_sdk
+        // il2cpp sdk init
         il2cpp_ctx = context;
-        unityengine_core = context->GetImage(Il2CppWrap::hashStr("UnityEngine.CoreModule.dll"));
+        UE_CoreModule = context->GetImage(i2cHashStr("UnityEngine.CoreModule.dll"));
 
         GetPosition = (Il2CppFunction_t)((uint64_t)GameAssembly + Offsets::GetPositionOffset());
-        GameAssemblyModule = context->GetImage(hashStr("Assembly-CSharp.dll"));
-        FirstPersonMovementModule = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("FirstPersonMovementModule"));
-        PlayerMovementState = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("PlayerMovementState"));
-        IMovementSpeedModifier = GameAssemblyModule->GetClass(hashStr("PlayerRoles.FirstPersonControl"), hashStr("IMovementSpeedModifier"));
-        ReferenceHub = GameAssemblyModule->GetClass(hashStr(""), hashStr("ReferenceHub"));
+        GameAssemblyModule = context->GetImage(i2cHashStr("Assembly-CSharp.dll"));
+        FirstPersonMovementModule = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FirstPersonMovementModule"));
+        PlayerMovementState = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("PlayerMovementState"));
+        IMovementSpeedModifier = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("IMovementSpeedModifier"));
+        ReferenceHub = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("ReferenceHub"));
         if (!GameAssemblyModule || !FirstPersonMovementModule || !IMovementSpeedModifier || !PlayerMovementState || !ReferenceHub)
         {
             std::cout << "Some values were nullptr " << std::endl;
@@ -148,14 +156,17 @@ namespace GameAssembly // Rt = Run Time
     */
     void TestFeature() // use this function for testing shit cause its already setup
     {
-        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(hashStr("LocalHub"));
+        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(i2cHashStr("LocalHub"));
         if (!LocalHub) return;
+        std::cout << LocalHub << std::endl;
 
         Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
         if (!Class) return;
+        std::cout << Class << std::endl;
 
-        Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(hashStr("WalkSpeed"));
+        Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(i2cHashStr("WalkSpeed"));
         if (!WalkSpeedValue) return;
+        std::cout << WalkSpeedValue << std::endl;
 
         GameObject* PlayerObject = GameObject::GetFromComponent(Class);
         if (!PlayerObject)
@@ -163,6 +174,7 @@ namespace GameAssembly // Rt = Run Time
             Interface::Log("PlayerObject was nullptr");
             return;
         }
+        std::cout << PlayerObject << std::endl;
 
         // returns nullptr always for some reason
         Il2CppObject* MovementModuleInstance = PlayerObject->GetComponent(FirstPersonMovementModule);
@@ -171,8 +183,9 @@ namespace GameAssembly // Rt = Run Time
             Interface::Log("MovementModule was nullptr");
             return;
         }
+        std::cout << MovementModuleInstance << std::endl;
 
-        WalkSpeedValue->SetValueImm(PlayerObject, 20);
+        WalkSpeedValue->SetValueImm(MovementModuleInstance, 20);
         Interface::Log("Set WalkSpeed");
     }
 
