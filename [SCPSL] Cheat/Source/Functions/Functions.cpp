@@ -53,7 +53,7 @@ namespace Functions
 			for (uint16_t i = 0; i < (sizeof(Modules) / UsedBytes); i++)
 			{
 				if (!GetModuleBaseNameA(Process, Modules[i], LocalModuleName, MAX_PATH)) continue;
-				if (strcmpi(LocalModuleName, ModuleName)) continue; // if the name is not equal
+				if (_strcmpi(LocalModuleName, ModuleName)) continue; // if the name is not equal
 				if (!GetModuleInformation(Process, Modules[i], &ModuleInfo, sizeof(ModuleInfo))) continue;
 
 				auto ExternalBaseAddress = (PBYTE)ModuleInfo.lpBaseOfDll;
