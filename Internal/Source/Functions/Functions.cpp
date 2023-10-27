@@ -39,18 +39,37 @@ namespace Functions // functions contains all essential functions that can be cr
 		return INLINE_SYSCALL(NtSetInformationProcess)(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength);
 	}
 
-	uintptr_t mbstowcs(wchar_t* Destination, const char* Source, uintptr_t length)
+	NTSTATUS __stdcall NtAllocateVirtualMemory(HANDLE ProcessHandle, PVOID* BaseAddress, ULONG_PTR ZeroBits, PSIZE_T RegionSize, ULONG AllocationType, ULONG Protect)
+	{
+		return INLINE_SYSCALL(NtAllocateVirtualMemory)(ProcessHandle, BaseAddress, ZeroBits, RegionSize, AllocationType, Protect);
+	}
+
+	NTSTATUS __stdcall NtFreeVirtualMemory(HANDLE ProcessHandle, PVOID* BaseAddress, PSIZE_T RegionSize, ULONG FreeType)
+	{
+		return INLINE_SYSCALL(NtFreeVirtualMemory)(ProcessHandle, BaseAddress, RegionSize, FreeType);
+	}
+
+	void mbstowcs(wchar_t* Destination, const char* Source, uintptr_t length)
 	{
 		for (uint64_t i = 0; i < length; i++) Destination[i] = Source[i];
-		return length;
 	}
 
-	uintptr_t wcstombs(char* Destination, wchar_t* Source, uintptr_t length)
+	void wcstombs(char* Destination, wchar_t* Source, uintptr_t length)
 	{
 		for (uint64_t i = 0; i < length; i++) Source[i] = (Destination[i] << 8);
-		return length;
 	}
 
+	uintptr_t wstrlen(wchar_t* string)
+	{
+		for (uint64_t i = 0; i < MAX_ADDRESS_SPACE; i++) if (!string[i]) return i;
+		return MAX_ADDRESS_SPACE;
+	}
+
+	uintptr_t strlen(const char* string)
+	{
+		for (uint64_t i = 0; i < MAX_ADDRESS_SPACE; i++) if (!string[i]) return i;
+		return MAX_ADDRESS_SPACE;
+	}
 
 	// proxy for if SCP:SL decides to hook functions for closing process (terminates the process instantly)
 	void ExitProcess()
@@ -105,8 +124,6 @@ namespace Functions // functions contains all essential functions that can be cr
 	HMODULE GetModuleHandleW(LPCWSTR ModuleName)
 	{
 		if (!ModuleName || !ModuleName[0]) return (HMODULE)GBaseAddress;
-		UNICODE_STRING InitalizedModuleName = {};
-		RtlInitUnicodeString(&InitalizedModuleName, (PWSTR)ModuleName); // detection risk might need to create a manual version of this in the future
 
 		// __readgsqword(0x30) == TEB (because gs + 0x30)
 		auto ThreadEnvironmentBlock = (PTEB)__readgsqword(0x30);
@@ -116,11 +133,7 @@ namespace Functions // functions contains all essential functions that can be cr
 		for (PLIST_ENTRY List = LoaderData->InLoadOrderModuleList.Flink; List != &LoaderData->InLoadOrderModuleList; List = List->Flink)
 		{
 			auto Module = (PLDR_DATA_TABLE_ENTRY)List;
-
-			if (!RtlCompareUnicodeString(&Module->BaseDllName, &InitalizedModuleName, true)) // detection risk might need to create a manual version of this in the future
-			{
-				return (HMODULE)Module->DllBase;
-			}
+			if (!_wcsicmp(Module->BaseDllName.Buffer, ModuleName)) return (HMODULE)Module->DllBase;
 		}
 		
 		return (HMODULE)nullptr;
@@ -130,16 +143,11 @@ namespace Functions // functions contains all essential functions that can be cr
 	{
 		if (!ModuleName || !ModuleName[0]) return (HMODULE)GBaseAddress;
 
-		ANSI_STRING NormalModuleName = {};
-		RtlInitAnsiString(&NormalModuleName, (PSTR)ModuleName);
-
-		UNICODE_STRING InitalizedModuleName = {};
-		NTSTATUS Status = RtlAnsiStringToUnicodeString(&InitalizedModuleName, &NormalModuleName, true);
-		if (!NT_SUCCESS(Status))
-		{
-			ThrowDebugException("Error in GetModuleHandleA", Status);
-			return (HMODULE)nullptr;
-		}
+		uint64_t Size = Functions::strlen(ModuleName);
+		uint64_t AllocationSize = Size * 2;
+		wchar_t* WModuleName = nullptr;
+		if (!NT_SUCCESS(Functions::NtAllocateVirtualMemory(NtCurrentProcess, (void**)&WModuleName, NULL, &AllocationSize, (MEM_COMMIT | MEM_RESERVE) & 0xFFFFFFC0, PAGE_READWRITE))) return (HMODULE)nullptr;
+		Functions::mbstowcs(WModuleName, ModuleName, Size);
 
 		// __readgsqword(0x30) == TEB (because gs + 0x30)
 		auto ThreadEnvironmentBlock = (PTEB)__readgsqword(0x30);
@@ -149,13 +157,14 @@ namespace Functions // functions contains all essential functions that can be cr
 		for (PLIST_ENTRY List = LoaderData->InLoadOrderModuleList.Flink; List != &LoaderData->InLoadOrderModuleList; List = List->Flink)
 		{
 			auto Module = (PLDR_DATA_TABLE_ENTRY)List;
-
-			if (!RtlCompareUnicodeString(&Module->BaseDllName, &InitalizedModuleName, true)) // detection risk might need to create a manual version of this in the future
+			if (!_wcsicmp(Module->BaseDllName.Buffer, WModuleName))
 			{
+				Functions::NtFreeVirtualMemory(NtCurrentProcess, (void**)&WModuleName, 0, MEM_RELEASE);
 				return (HMODULE)Module->DllBase;
 			}
 		}
 
+		Functions::NtFreeVirtualMemory(NtCurrentProcess, (void**)&WModuleName, 0, MEM_RELEASE);
 		return (HMODULE)nullptr;
 	}
 

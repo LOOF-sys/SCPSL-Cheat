@@ -49,6 +49,8 @@ void MainFunction()
 {
     jm::init_syscalls_list();
 
+    // remove instrumentation callbacks if they're added at instant runtime
+    Functions::SetInstrumentationCallback(nullptr);
     MH_Initialize();
 
     /* hooks setup */

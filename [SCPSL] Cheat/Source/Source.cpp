@@ -3,7 +3,7 @@
 #include "Source.hpp"
 #include "Functions/Functions.hpp"
 
-#define DLL_NAME "Internal.dll"
+#define DLL_NAME "Internal.dll" // recommended to not inject both internal and filecheck bypass at the same time because they will conflict
 #define TARGET_PROCESS "SCPSL.exe"
 
 using namespace Functions;

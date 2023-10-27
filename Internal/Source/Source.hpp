@@ -21,3 +21,9 @@
 #define FILE_SHARE_NONE 0
 #define DEBUG_MODE 1
 #define INCLUDED_INTO_MAIN 1
+
+#if (defined _M_X64)
+#define MAX_ADDRESS_SPACE 0x7FFFFFFFFFFF
+#else
+#define MAX_ADDRESS_SPACE 0xFFFFFFFF
+#endif
