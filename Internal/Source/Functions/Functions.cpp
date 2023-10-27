@@ -146,7 +146,7 @@ namespace Functions // functions contains all essential functions that can be cr
 		uint64_t Size = Functions::strlen(ModuleName);
 		uint64_t AllocationSize = Size * 2;
 		wchar_t* WModuleName = nullptr;
-		if (!NT_SUCCESS(Functions::NtAllocateVirtualMemory(NtCurrentProcess, (void**)&WModuleName, NULL, &AllocationSize, (MEM_COMMIT | MEM_RESERVE) & 0xFFFFFFC0, PAGE_READWRITE))) return (HMODULE)nullptr;
+		if (!NT_SUCCESS(Functions::NtAllocateVirtualMemory(NtCurrentProcess, (void**)&WModuleName, NULL, &AllocationSize, (MEM_COMMIT | MEM_RESERVE) & 0xFFFFFFC0, PAGE_READWRITE))) return (HMODULE)GBaseAddress;
 		Functions::mbstowcs(WModuleName, ModuleName, Size);
 
 		// __readgsqword(0x30) == TEB (because gs + 0x30)
