@@ -175,6 +175,7 @@
     <ClInclude Include="Libraries\minhook\hde\table64.h" />
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
+    <ClInclude Include="Source\AntiCheat\AntiCheat.hpp" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
     <ClInclude Include="Source\Interface\Explorer.hpp" />
     <ClInclude Include="Source\GameAssembly\GameAssembly.hpp" />
@@ -213,6 +214,7 @@
     <ClCompile Include="Libraries\minhook\hde\hde64.c" />
     <ClCompile Include="Libraries\minhook\hook.c" />
     <ClCompile Include="Libraries\minhook\trampoline.c" />
+    <ClCompile Include="Source\AntiCheat\AntiCheat.cpp" />
     <ClCompile Include="Source\Functions\Functions.cpp" />
     <ClCompile Include="Source\Interface\Explorer.cpp" />
     <ClCompile Include="Source\GameAssembly\GameAssembly.cpp" />

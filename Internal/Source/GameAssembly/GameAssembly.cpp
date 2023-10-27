@@ -158,15 +158,12 @@ namespace GameAssembly // Rt = Run Time
     {
         Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(i2cHashStr("LocalHub"));
         if (!LocalHub) return;
-        std::cout << LocalHub << std::endl;
 
         Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
         if (!Class) return;
-        std::cout << Class << std::endl;
 
         Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(i2cHashStr("WalkSpeed"));
         if (!WalkSpeedValue) return;
-        std::cout << WalkSpeedValue << std::endl;
 
         GameObject* PlayerObject = GameObject::GetFromComponent(Class);
         if (!PlayerObject)
@@ -174,7 +171,6 @@ namespace GameAssembly // Rt = Run Time
             Interface::Log("PlayerObject was nullptr");
             return;
         }
-        std::cout << PlayerObject << std::endl;
 
         // returns nullptr always for some reason
         Il2CppObject* MovementModuleInstance = PlayerObject->GetComponent(FirstPersonMovementModule);
@@ -183,7 +179,6 @@ namespace GameAssembly // Rt = Run Time
             Interface::Log("MovementModule was nullptr");
             return;
         }
-        std::cout << MovementModuleInstance << std::endl;
 
         WalkSpeedValue->SetValueImm(MovementModuleInstance, 20);
         Interface::Log("Set WalkSpeed");

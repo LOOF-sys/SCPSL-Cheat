@@ -37,4 +37,10 @@ namespace Functions
 		}
 		OldVector.clear();
 	}
+	__forceinline void SetInstrumentationCallback(PVOID Function)
+	{
+		PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION Callback = {};
+		Callback.Callback = Function;
+		Functions::NtSetInformationProcess(NtCurrentProcess, (PROCESSINFOCLASS)0x28, &Callback, sizeof(Callback));
+	}
 }
