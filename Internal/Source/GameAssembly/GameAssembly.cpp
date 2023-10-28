@@ -101,24 +101,14 @@ Il2CppWrapClass* FirstPersonMovementModule = {};
 Il2CppWrapClass* PlayerMovementState = {};
 Il2CppWrapClass* ReferenceHub = {};
 Il2CppWrapClass* IMovementSpeedModifier = {};
+Il2CppWrapClass* PlayerStats = {};
+Il2CppWrapClass* FpcNoclip = {};
+Il2CppWrapClass* TeslaGate = {};
 
 namespace GameAssembly // Rt = Run Time
 {
     void InitalizeGameAssembly(HMODULE GameAssembly)
     {
-        SetNoclipActive = (SetNoclipActive_t)((uint64_t)GameAssembly + Offsets::SetNoclipActiveOffset());
-        PVOID VelocityForStateAddress = (PVOID)((uint64_t)GameAssembly + Offsets::VelocityForStateOffset());
-        PVOID DealDamageAddress = (PVOID)((uint64_t)GameAssembly + Offsets::DealDamageOffset());
-        PVOID NoclipIsPermittedAddress = (PVOID)((uint64_t)GameAssembly + Offsets::NoclipIsPermittedOffset());
-        PVOID TeslaGatePlayerInDamageRadiusAddress = (PVOID)((uint64_t)GameAssembly + Offsets::TeslaGatePlayerInDamageRadiusOffset());
-        PVOID KillLocalPlayerAddress = (PVOID)((uint64_t)GameAssembly + Offsets::KillLocalPlayerOffset());
-        if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
-        if (!Functions::CreateHook(DealDamageAddress, DealDamageHook, (void**)&DealDamage)) return;
-        if (!Functions::CreateHook(NoclipIsPermittedAddress, NoclipIsPermittedHook, (void**)&NoclipIsPermitted)) return;
-        if (!Functions::CreateHook(TeslaGatePlayerInDamageRadiusAddress, TeslaGatePlayerInDamageRadiusHook, (void**)&TeslaGatePlayerInDamageRadius)) return;
-        if (!Functions::CreateHook(KillLocalPlayerAddress, KillLocalPlayerHook, (void**)&KillLocalPlayer)) return;
-        if (!Functions::EnableHooks()) return;
-
         il2cpp_init Il2CppInit = (il2cpp_init)Functions::GetProcAddress(GameAssembly, "il2cpp_init");
         if (!Il2CppInit)
         {
@@ -135,18 +125,24 @@ namespace GameAssembly // Rt = Run Time
         il2cpp_ctx = context;
         UE_CoreModule = context->GetImage(i2cHashStr("UnityEngine.CoreModule.dll"));
 
-        GetPosition = (Il2CppFunction_t)((uint64_t)GameAssembly + Offsets::GetPositionOffset());
         GameAssemblyModule = context->GetImage(i2cHashStr("Assembly-CSharp.dll"));
         FirstPersonMovementModule = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FirstPersonMovementModule"));
         PlayerMovementState = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("PlayerMovementState"));
         IMovementSpeedModifier = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("IMovementSpeedModifier"));
         ReferenceHub = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("ReferenceHub"));
-        if (!GameAssemblyModule || !FirstPersonMovementModule || !IMovementSpeedModifier || !PlayerMovementState || !ReferenceHub)
-        {
-            std::cout << "Some values were nullptr " << std::endl;
-            AlertDebugger("Some values were nullptr");
-            return;
-        }
+        PlayerStats = GameAssemblyModule->GetClass(i2cHashStr("PlayerStatsSystem"), i2cHashStr("PlayerStats"));
+        FpcNoclip = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcNoclip"));
+        TeslaGate = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("TeslaGate"));
+
+        PVOID VelocityForStateAddress = FirstPersonMovementModule->GetMethod("VelocityForState", 2)->methodPtr;
+        PVOID DealDamageAddress = PlayerStats->GetMethod("DealDamage", 1)->methodPtr;
+        PVOID KillLocalPlayerAddress = PlayerStats->GetMethod("KillPlayer", 1)->methodPtr;
+        PVOID TeslaGatePlayerInDamageRadiusAddress = TeslaGate->GetMethod("PlayerInHurtRange", 1)->methodPtr;
+        if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
+        if (!Functions::CreateHook(DealDamageAddress, DealDamageHook, (void**)&DealDamage)) return;
+        if (!Functions::CreateHook(TeslaGatePlayerInDamageRadiusAddress, TeslaGatePlayerInDamageRadiusHook, (void**)&TeslaGatePlayerInDamageRadius)) return;
+        if (!Functions::CreateHook(KillLocalPlayerAddress, KillLocalPlayerHook, (void**)&KillLocalPlayer)) return;
+        if (!Functions::EnableHooks()) return;
         std::cout << "Loaded (fixes crashing sometimes)" << std::endl;
 	}
 
@@ -156,32 +152,34 @@ namespace GameAssembly // Rt = Run Time
     */
     void TestFeature() // use this function for testing shit cause its already setup
     {
-        Il2CppWrapProperty* LocalHub = ReferenceHub->GetProperty(i2cHashStr("LocalHub"));
-        if (!LocalHub) return;
-
-        Il2CppObject* Class = LocalHub->GetValueAs<Il2CppObject*>(nullptr);
-        if (!Class) return;
-
-        Il2CppWrapField* WalkSpeedValue = FirstPersonMovementModule->GetField(i2cHashStr("WalkSpeed"));
-        if (!WalkSpeedValue) return;
-
-        GameObject* PlayerObject = GameObject::GetFromComponent(Class);
-        if (!PlayerObject)
+        Il2CppWrapField* LocalPlayerStats = ReferenceHub->GetField("playerStats");
+        if (!LocalPlayerStats)
         {
-            Interface::Log("PlayerObject was nullptr");
+            Interface::Log("No player stats");
             return;
         }
 
-        // returns nullptr always for some reason
-        Il2CppObject* MovementModuleInstance = PlayerObject->GetComponent(FirstPersonMovementModule);
-        if (!MovementModuleInstance)
+        Il2CppWrapField* AllHubs = (Il2CppWrapField*)((Il2CppFunction_t)ReferenceHub->GetMethod("get_AllHubs", 0)->methodPtr)(ReferenceHub);
+        if (!AllHubs)
         {
-            Interface::Log("MovementModule was nullptr");
+            Interface::Log("No hubs found");
             return;
         }
 
-        WalkSpeedValue->SetValueImm(MovementModuleInstance, 20);
-        Interface::Log("Set WalkSpeed");
+        HashSet* Hashes = AllHubs->GetValueAs<HashSet*>(nullptr);
+        if (!Hashes)
+        {
+            Interface::Log("No hashes found");
+        }
+
+        uint64_t Size = 0;
+        Il2CppWrapObject** Values = Hashes->GetValues<Il2CppWrapObject*>(&Size);
+        std::cout << Values << " " << Size << std::endl;
+        /*
+        uint64_t PointerToPlayerStats = 0;
+        LocalPlayerStats->GetValue(Values[0], &PointerToPlayerStats);
+        std::cout << (PVOID)PointerToPlayerStats << std::endl;
+        */
     }
 
     void SetInfiniteStamina(bool Enabled)
