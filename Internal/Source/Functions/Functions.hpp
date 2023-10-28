@@ -15,8 +15,10 @@ namespace Functions
 	void InitalizeFunctions(PVOID BaseAddress);
 	bool CreateHook(PVOID Target, PVOID Detour, void** OriginalFunction);
 	bool EnableHooks();
-	uintptr_t mbstowcs(wchar_t* Destination, const char* Source, uintptr_t length);
-	uintptr_t wcstombs(char* Destination, wchar_t* Source, uintptr_t length);
+	void mbstowcs(wchar_t* Destination, const char* Source, uintptr_t length);
+	void wcstombs(char* Destination, wchar_t* Source, uintptr_t length);
+	uintptr_t wstrlen(wchar_t* string);
+	uintptr_t strlen(const char* string);
 	HANDLE CreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile);
 	NTSTATUS NtCreateFile(PHANDLE FileHandle, ACCESS_MASK DesiredAccess, POBJECT_ATTRIBUTES ObjectAttributes, PIO_STATUS_BLOCK IoStatusBlock, PLARGE_INTEGER AllocationSize, ULONG FileAttributes, ULONG ShareAccess, ULONG CreateDisposition, ULONG CreateOptions, PVOID EaBuffer, ULONG EaLength);
 	NTSTATUS NtSetInformationProcess(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength);
@@ -36,5 +38,11 @@ namespace Functions
 			Vector.push_back(OldVector[i]);
 		}
 		OldVector.clear();
+	}
+	__forceinline void SetInstrumentationCallback(PVOID Function)
+	{
+		PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION Callback = {};
+		Callback.Callback = Function;
+		Functions::NtSetInformationProcess(NtCurrentProcess, (PROCESSINFOCLASS)0x28, &Callback, sizeof(Callback));
 	}
 }

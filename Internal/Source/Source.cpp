@@ -5,6 +5,7 @@
 #include "Interface/Interface.hpp"
 #include "GameAssembly/GameAssembly.hpp"
 #include "kiero/kiero.h"
+#include "AntiCheat/AntiCheat.hpp"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -48,9 +49,8 @@ void MainFunction()
 {
     jm::init_syscalls_list();
 
-    // remove instrumentation callbacks
-    PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION InstrumentalCallback = {};
-    Functions::NtSetInformationProcess(NtCurrentProcess, (PROCESSINFOCLASS)0x28, &InstrumentalCallback, sizeof(InstrumentalCallback));
+    // remove instrumentation callbacks if they're added at instant runtime
+    Functions::SetInstrumentationCallback(nullptr);
     MH_Initialize();
 
     /* hooks setup */
@@ -119,6 +119,7 @@ void MainFunction()
     HMODULE GameAssembly = {};
     while (!GameAssembly) GameAssembly = Functions::GetModuleHandleW(L"GameAssembly.dll");
     GameAssembly::InitalizeGameAssembly(GameAssembly);
+    AntiCheat::ActivateHwidSpoofer();
 }
 
 int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)
