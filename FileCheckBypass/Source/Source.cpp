@@ -22,6 +22,7 @@ void MainThread() {
     logger->CreateConsole();
     std::cout << "CtxA: 0x" << std::hex << Hooks::hkCryptAcquireContextA << std::endl;
     std::cout << "CtxW: 0x" << std::hex << Hooks::hkCryptAcquireContextW << std::endl;
+    std::cout << "ReadFile: 0x" << std::hex << Hooks::hkReadFile << std::endl;
 
     MH_STATUS status = MH_UNKNOWN;
     if ((status = MH_Initialize()) != MH_OK) {
@@ -53,6 +54,14 @@ void MainThread() {
         if ((status = MH_CreateHook(CryptHashData, Hooks::hkCryptHashData, (void**)&Hooks::oCryptHashData)) != MH_OK) {
             std::cout << "[CryptHashData]: " << MH_StatusToString(status) << std::endl;
             logger->Error("CryptHashData failed");
+        }
+    }
+
+    // Kernel32 hooks
+    {
+        if ((status = MH_CreateHook(ReadFile, Hooks::hkReadFile, (void**)&Hooks::oReadFile)) != MH_OK) {
+            std::cout << "[ReadFile]: " << MH_StatusToString(status) << std::endl;
+            logger->Error("ReadFile failed");
         }
     }
 

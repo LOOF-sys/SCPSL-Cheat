@@ -16,3 +16,4 @@
 #include "Logger.hpp"
 
 #include "Hooks/Crypto.hpp"
+#include "Hooks/Kernel32.hpp"
