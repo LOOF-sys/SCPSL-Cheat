@@ -1,0 +1,126 @@
+#include "../Source.hpp"
+
+__forceinline void InitImGui() {
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	ImGuiStyle& style = ImGui::GetStyle();
+
+	io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+
+	// Style
+	{
+		style.WindowRounding = 5.f;
+
+		// Fonts
+		{
+			// Will be added after custom resources are added
+		}
+	}
+
+	ImGui_ImplWin32_Init(_g->window);
+	ImGui_ImplDX11_Init(_g->device, _g->context);
+}
+
+fPresent Hooks::oPresent = nullptr;
+fResizeBuffers Hooks::oResizeBuffers = nullptr;
+fWNDPROC Hooks::oWNDPROC = nullptr;
+
+bool init = false;
+bool imguiInit = false;
+HRESULT Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
+	if (!init) {
+		if (SUCCEEDED(swap->GetDevice(__uuidof(ID3D11Device), (void**)&_g->device))) {
+			_g->swapChain = swap;
+			_g->device->GetImmediateContext(&_g->context);
+
+			DXGI_SWAP_CHAIN_DESC sd;
+			swap->GetDesc(&sd);
+			_g->window = sd.OutputWindow;
+
+			ID3D11Texture2D* buff;
+			swap->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&buff);
+			_g->device->CreateRenderTargetView(buff, 0, &_g->renderTarget);
+			buff->Release();
+
+			oWNDPROC = (fWNDPROC)(SetWindowLongPtr(_g->window, GWLP_WNDPROC, (LONG_PTR)hkWndProc));
+
+			init = true;
+		}
+		else return oPresent(swap, sync, flags);
+	}
+
+	_g->context->OMSetRenderTargets(1, &_g->renderTarget, 0);
+
+	// D2D calls here???
+
+	if (!imguiInit) {
+		InitImGui();
+		imguiInit = true;
+	}
+
+	ImGui_ImplDX11_NewFrame();
+	ImGui_ImplWin32_NewFrame();
+	ImGui::NewFrame();
+
+	{
+		MenuUI::Render();
+	}
+
+	ImGui::Render();
+	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+	return oPresent(swap, sync, flags);
+}
+HRESULT Hooks::hkResizeBuffers(IDXGISwapChain* swap, UINT cnt, UINT w, UINT h, DXGI_FORMAT fmt, UINT flags) {
+	if (_g->renderTarget) {
+		_g->context->OMSetRenderTargets(0, 0, 0);
+		_g->renderTarget->Release();
+	}
+
+	HRESULT hr = oResizeBuffers(swap, cnt, w, h, fmt, flags);
+
+	ID3D11Texture2D* buff;
+	swap->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&buff);
+	_g->device->CreateRenderTargetView(buff, 0, &_g->renderTarget);
+	buff->Release();
+
+	D3D11_VIEWPORT vp;
+	vp.Width = w;
+	vp.Height = h;
+	vp.MinDepth = 0;
+	vp.MaxDepth = 1;
+	vp.TopLeftX = 0;
+	vp.TopLeftY = 0;
+
+	_g->context->RSSetViewports(1, &vp);
+
+	return hr;
+}
+
+extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
+LRESULT Hooks::hkWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+	Keybind::onWndProc(hWnd, msg, wParam, lParam);
+	
+	return CallWindowProc(oWNDPROC, hWnd, msg, wParam, lParam);
+}
+
+void Hooks::HookDX() {
+	if (D3DUtils::Init() != D3DUtils::Success) {
+		logger->Error("Failed to init D3D");
+		RtlExitUserProcess(0); // Nothing we can do about this
+		return;
+	}
+
+	if (D3DUtils::Bind(8, hkPresent, (void**)&oPresent) != D3DUtils::Success) {
+		logger->Error("Failed to hook present");
+		RtlExitUserProcess(0);
+		return;
+	}
+
+	if (D3DUtils::Bind(13, hkResizeBuffers, (void**)&oResizeBuffers) != D3DUtils::Success) {
+		logger->Error("Failed to hook resize");
+		RtlExitUserProcess(0); // We might not need to exit because of resize
+		// but we do it anyway
+		return;
+	}
+}
