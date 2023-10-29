@@ -71,6 +71,12 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>$(ProjectDir)Libraries;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>$(ProjectDir)Libraries;$(IncludePath)</IncludePath>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -148,8 +154,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppExports.h" />
-    <ClInclude Include="Libraries\il2cppwrap\Includes\Il2CppWrapV2.h" />
+    <ClInclude Include="Libraries\il2cppwrap\IL2CppExports.h" />
+    <ClInclude Include="Libraries\il2cppwrap\Il2CppWrapV2.h" />
     <ClInclude Include="Libraries\il2cppwrap\Source\Source.hpp" />
     <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ClassStr.hpp" />
     <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ImageStr.hpp" />
@@ -175,6 +181,12 @@
     <ClInclude Include="Libraries\minhook\hde\table64.h" />
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
+    <ClInclude Include="Libraries\sdklib\Component.hpp" />
+    <ClInclude Include="Libraries\sdklib\GameObject.hpp" />
+    <ClInclude Include="Libraries\sdklib\HashSet.hpp" />
+    <ClInclude Include="Libraries\sdklib\Source\Source.hpp" />
+    <ClInclude Include="Libraries\sdklib\Transform.hpp" />
+    <ClInclude Include="Libraries\sdklib\Vector3.hpp" />
     <ClInclude Include="Source\AntiCheat\AntiCheat.hpp" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
     <ClInclude Include="Source\Interface\Explorer.hpp" />
@@ -197,7 +209,6 @@
     <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Object.cpp" />
     <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Property.cpp" />
     <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\String.cpp" />
-    <ClCompile Include="Libraries\sdk\il2cpp_sdk.hpp" />
     <ClCompile Include="Libraries\imgui\imgui.cpp" />
     <ClCompile Include="Libraries\imgui\imgui_demo.cpp" />
     <ClCompile Include="Libraries\imgui\imgui_draw.cpp" />
@@ -214,6 +225,8 @@
     <ClCompile Include="Libraries\minhook\hde\hde64.c" />
     <ClCompile Include="Libraries\minhook\hook.c" />
     <ClCompile Include="Libraries\minhook\trampoline.c" />
+    <ClCompile Include="Libraries\sdklib\Source\SDK\Component.cpp" />
+    <ClCompile Include="Libraries\sdklib\Source\SDK\GameObject.cpp" />
     <ClCompile Include="Source\AntiCheat\AntiCheat.cpp" />
     <ClCompile Include="Source\Functions\Functions.cpp" />
     <ClCompile Include="Source\Interface\Explorer.cpp" />

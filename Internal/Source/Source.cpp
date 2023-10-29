@@ -3,7 +3,6 @@
 #include "minhook/MinHook.h"
 #include "Functions/Functions.hpp"
 #include "Interface/Interface.hpp"
-#include "GameAssembly/GameAssembly.hpp"
 #include "kiero/kiero.h"
 #include "AntiCheat/AntiCheat.hpp"
 

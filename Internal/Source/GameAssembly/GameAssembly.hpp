@@ -24,6 +24,10 @@ struct ESP_SETTINGS // by default esp has boxes with team color, team name and u
 
 namespace GameAssembly
 {
+	extern Il2CppContext* context;
+	extern Il2CppWrapImage* AssemblyCS;
+	extern Il2CppWrapImage* UECoreModule;
+
 	void TestFeature();
 	void RenderEsp(ESP_SETTINGS EspSettings);
 	void SetInfiniteStamina(bool Enabled);

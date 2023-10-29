@@ -7,6 +7,20 @@
 #include <vector>
 #include <d3d11.h>
 
+#include <il2cppwrap/Il2CppWrapV2.h>
+
+#include "GameAssembly/GameAssembly.hpp"
+
+#pragma region SDKs
+
+#include <sdklib/Vector3.hpp>
+#include <sdklib/Component.hpp>
+#include <sdklib/HashSet.hpp>
+#include <sdklib/Transform.hpp>
+#include <sdklib/GameObject.hpp>
+
+#pragma endregion
+
 #if (defined __clang__)
 #pragma clang diagnostic ignored "-Wdeprecated-register"
 #pragma clang diagnostic ignored "-Winvalid-token-paste"

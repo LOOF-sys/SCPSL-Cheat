@@ -4,7 +4,6 @@
 #include "minhook/MinHook.h"
 #include "il2cppwrap/Source/Source.hpp"
 #include "..\Interface\Interface.hpp"
-#include "sdk/il2cpp_sdk.hpp"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -14,18 +13,6 @@
 #define AlertDebugger(Text) 
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
-
-// compatability
-Il2CppContext* il2cpp_ctx;
-Il2CppWrapImage* UE_CoreModule;
-Il2CppContext* __GetIl2CppContext()
-{
-    return il2cpp_ctx;
-}
-Il2CppWrapImage* __GetUECoreModule()
-{
-    return UE_CoreModule;
-}
 
 // structs
 enum AIMING_AT;
@@ -95,8 +82,6 @@ void KillLocalPlayerHook(PVOID This, PVOID Handler)
 }
 
 /* globals */
-Il2CppContext* context;
-Il2CppWrapImage* GameAssemblyModule = {};
 Il2CppWrapClass* FirstPersonMovementModule = {};
 Il2CppWrapClass* PlayerMovementState = {};
 Il2CppWrapClass* ReferenceHub = {};
@@ -107,6 +92,10 @@ Il2CppWrapClass* TeslaGate = {};
 
 namespace GameAssembly // Rt = Run Time
 {
+    Il2CppContext* context = nullptr;
+    Il2CppWrapImage* AssemblyCS = nullptr;
+    Il2CppWrapImage* UECoreModule = nullptr;
+
     void InitalizeGameAssembly(HMODULE GameAssembly)
     {
         il2cpp_init Il2CppInit = (il2cpp_init)Functions::GetProcAddress(GameAssembly, "il2cpp_init");
@@ -122,17 +111,16 @@ namespace GameAssembly // Rt = Run Time
         while (!context->Attach()) continue;
 
         // il2cpp sdk init
-        il2cpp_ctx = context;
-        UE_CoreModule = context->GetImage(i2cHashStr("UnityEngine.CoreModule.dll"));
+        UECoreModule = context->GetImage(i2cHashStr("UnityEngine.CoreModule.dll"));
 
-        GameAssemblyModule = context->GetImage(i2cHashStr("Assembly-CSharp.dll"));
-        FirstPersonMovementModule = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FirstPersonMovementModule"));
-        PlayerMovementState = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("PlayerMovementState"));
-        IMovementSpeedModifier = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("IMovementSpeedModifier"));
-        ReferenceHub = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("ReferenceHub"));
-        PlayerStats = GameAssemblyModule->GetClass(i2cHashStr("PlayerStatsSystem"), i2cHashStr("PlayerStats"));
-        FpcNoclip = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcNoclip"));
-        TeslaGate = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("TeslaGate"));
+        AssemblyCS = context->GetImage(i2cHashStr("Assembly-CSharp.dll"));
+        FirstPersonMovementModule = AssemblyCS->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FirstPersonMovementModule"));
+        PlayerMovementState = AssemblyCS->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("PlayerMovementState"));
+        IMovementSpeedModifier = AssemblyCS->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("IMovementSpeedModifier"));
+        ReferenceHub = AssemblyCS->GetClass(i2cHashStr(""), i2cHashStr("ReferenceHub"));
+        PlayerStats = AssemblyCS->GetClass(i2cHashStr("PlayerStatsSystem"), i2cHashStr("PlayerStats"));
+        FpcNoclip = AssemblyCS->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcNoclip"));
+        TeslaGate = AssemblyCS->GetClass(i2cHashStr(""), i2cHashStr("TeslaGate"));
 
         PVOID VelocityForStateAddress = FirstPersonMovementModule->GetMethod("VelocityForState", 2)->methodPtr;
         PVOID DealDamageAddress = PlayerStats->GetMethod("DealDamage", 1)->methodPtr;
