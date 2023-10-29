@@ -125,7 +125,6 @@ int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)
 {
     if (CallReason == DLL_PROCESS_ATTACH)
     {
-        if (hModule) LdrDisableThreadCalloutsForDll(hModule);
         Functions::InitalizeFunctions(hModule);
         std::thread(MainFunction).detach();
     }
