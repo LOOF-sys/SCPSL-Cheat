@@ -159,7 +159,7 @@ namespace GameAssembly // Rt = Run Time
             return;
         }
 
-        Il2CppWrapField* AllHubs = (Il2CppWrapField*)((Il2CppFunction_t)ReferenceHub->GetMethod("get_AllHubs", 0)->methodPtr)(ReferenceHub);
+        Il2CppWrapField* AllHubs = ReferenceHub->GetField("AllHubs");
         if (!AllHubs)
         {
             Interface::Log("No hubs found");
@@ -175,11 +175,10 @@ namespace GameAssembly // Rt = Run Time
         uint64_t Size = 0;
         Il2CppWrapObject** Values = Hashes->GetValues<Il2CppWrapObject*>(&Size);
         std::cout << Values << " " << Size << std::endl;
-        /*
+
         uint64_t PointerToPlayerStats = 0;
         LocalPlayerStats->GetValue(Values[0], &PointerToPlayerStats);
         std::cout << (PVOID)PointerToPlayerStats << std::endl;
-        */
     }
 
     void SetInfiniteStamina(bool Enabled)
