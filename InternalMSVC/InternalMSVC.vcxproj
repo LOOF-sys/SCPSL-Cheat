@@ -210,7 +210,7 @@
     <ClInclude Include="Source\Utils\Mouse.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <MASM Include="Source\Utils\Functions.asm" />
+    <MASM Include="Source\Utils\Functions_asm.asm" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

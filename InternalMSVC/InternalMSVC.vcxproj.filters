@@ -175,7 +175,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <MASM Include="Source\Utils\Functions.asm">
+    <MASM Include="Source\Utils\Functions_asm.asm">
       <Filter>Zdrojové soubory</Filter>
     </MASM>
   </ItemGroup>
