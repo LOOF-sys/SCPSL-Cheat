@@ -62,3 +62,5 @@
 
 // UI
 #include "Interface/Menu.hpp"
+
+extern Il2CppContext* i2c_ctx;

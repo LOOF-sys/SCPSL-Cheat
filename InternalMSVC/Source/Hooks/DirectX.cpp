@@ -27,22 +27,29 @@ fWNDPROC Hooks::oWNDPROC = nullptr;
 
 bool init = false;
 bool imguiInit = false;
-HRESULT Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
+HRESULT WINAPI Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	if (!init) {
 		if (SUCCEEDED(swap->GetDevice(__uuidof(ID3D11Device), (void**)&_g->device))) {
+
+			// Sets the global swapChain
 			_g->swapChain = swap;
+
+			// Gets the Device Context
 			_g->device->GetImmediateContext(&_g->context);
 
+			// Set the global window
 			DXGI_SWAP_CHAIN_DESC sd;
 			swap->GetDesc(&sd);
 			_g->window = sd.OutputWindow;
 
-			ID3D11Texture2D* buff;
-			swap->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&buff);
-			_g->device->CreateRenderTargetView(buff, 0, &_g->renderTarget);
-			buff->Release();
+			// Create render target
+			ID3D11Texture2D* backBuffer;
+			swap->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&backBuffer);
+			_g->device->CreateRenderTargetView(backBuffer, 0, &_g->renderTarget);
+			backBuffer->Release();
 
-			oWNDPROC = (fWNDPROC)(SetWindowLongPtr(_g->window, GWLP_WNDPROC, (LONG_PTR)hkWndProc));
+			// Hook wnd proc
+			oWNDPROC = (WNDPROC)SetWindowLongPtr(_g->window, GWLP_WNDPROC, (LONG_PTR)hkWndProc);
 
 			init = true;
 		}
@@ -62,16 +69,17 @@ HRESULT Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 
-	{
-		MenuUI::Render();
-	}
+	MenuUI::Render();
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
 	return oPresent(swap, sync, flags);
 }
-HRESULT Hooks::hkResizeBuffers(IDXGISwapChain* swap, UINT cnt, UINT w, UINT h, DXGI_FORMAT fmt, UINT flags) {
+HRESULT WINAPI Hooks::hkResizeBuffers(IDXGISwapChain* swap, UINT cnt, UINT w, UINT h, DXGI_FORMAT fmt, UINT flags) {
+	if (!init)
+		return oResizeBuffers(swap, cnt, w, h, fmt, flags);
+
 	if (_g->renderTarget) {
 		_g->context->OMSetRenderTargets(0, 0, 0);
 		_g->renderTarget->Release();
@@ -95,10 +103,11 @@ HRESULT Hooks::hkResizeBuffers(IDXGISwapChain* swap, UINT cnt, UINT w, UINT h, D
 	_g->context->RSSetViewports(1, &vp);
 
 	return hr;
+	//return oResizeBuffers(swap, cnt, w, h, fmt, flags);
 }
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
-LRESULT Hooks::hkWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+LRESULT WINAPI Hooks::hkWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 	Keybind::onWndProc(hWnd, msg, wParam, lParam);
 	
 	return CallWindowProc(oWNDPROC, hWnd, msg, wParam, lParam);

@@ -7,7 +7,7 @@ HWND Hooks::hkGetConsoleWindow() {
 }
 
 void Hooks::HookMisc() {
-	if (!MH_CreateHook(GetConsoleWindow, hkGetConsoleWindow, (void**)&oGetConsoleWindow) != MH_OK) {
+	if (MH_CreateHook(GetConsoleWindow, hkGetConsoleWindow, (void**)&oGetConsoleWindow) != MH_OK) {
 		logger->Error("[GetConsoleWindow]: Failed");
 		RtlExitUserProcess(0); // Cant hide the console, so we quit
 		return;

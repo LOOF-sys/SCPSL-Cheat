@@ -2,16 +2,26 @@
 
 Globals* _g;
 Logger* logger;
+Il2CppContext* i2c_ctx;
 
 struct ThreadData {
 public:
     HANDLE thread = 0;
+    DWORD threadID = 0;
     HMODULE module = 0;
 };
 
+DWORD WINAPI WaitForTrueThread(bool* val) {
+    while (*val)
+        Sleep(10);
+
+    return TRUE;
+}
 DWORD WINAPI MainThread(ThreadData* thData) {
 
     // Do syscall::init first???
+
+    DWORD thID = thData->threadID;
 
     // Initializes the globals
     {
@@ -26,13 +36,25 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
     logger = &Logger::GetInstance();
     logger->CreateConsole("chlapik-cheetos.pop");
+    std::cout << "TH_ID: 0x" << std::hex << thID << std::endl;
 
-    logger->Warn("Waiting for D3D11");
-    while (!Functions::GetModuleHandleW(L"d3d11.dll"))
-        Sleep(10);
-    logger->Warn("D3D11 loaded");
+    if (MH_Initialize() != MH_OK) {
+        RtlExitUserProcess(0);
+        return TRUE;
+    }
 
     Hooks::HookMisc();
+
+    while (!Functions::GetModuleHandleW(L"GameAssembly.dll"))
+        Sleep(10);
+
+    Sleep(100);
+
+    int sCode = 0;
+    // The pattern search should make it slow enough to let gameassembly load
+    i2c_ctx = Il2CppContext::CreateContext(&sCode, Functions::GetModuleHandleA);
+    i2c_ctx->ResolveTypes(); // takes about 2000ms
+
     Hooks::HookDX();
 
     MenuUI::Init();
@@ -56,7 +78,7 @@ BOOL APIENTRY DllMain( HMODULE hModule,
         // This will get deleted when all of the data is pulled out
         ThreadData* data = new ThreadData();
         data->module = hModule;
-        data->thread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)MainThread, data, 0, 0);
+        data->thread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)MainThread, data, 0, &data->threadID);
     }
     return TRUE;
 }
