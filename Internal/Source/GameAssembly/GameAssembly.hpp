@@ -32,11 +32,6 @@ namespace GameAssembly
 	void SetMovementSpeed(bool Enabled, float MovementSpeed);
 	void SetFreeCamState(bool Indicator);
 	void SetFullBright(bool Indicator);
-	void SetWalkSpeed(float WalkSpeed);
-	void SetSprintSpeed(float SprintSpeed);
-	void SetSneakSpeed(float SneakSpeed);
-	void SetCrouchSpeed(float CrouchSpeed);
-	void SetJumpSpeed(float JumpSpeed);
 	void AimbotScan(AIMING_AT Aiming, bool TeamKill);
 	void TriggerBot(bool TeamKill);
 	void SilentAimScan(AIMING_AT Aiming, bool TeamKill);
