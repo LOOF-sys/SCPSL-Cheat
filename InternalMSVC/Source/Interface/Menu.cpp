@@ -2,6 +2,7 @@
 
 Keybind* menuKey = nullptr;
 bool MenuUI::Visible = true;
+const char* hitboxes[] = { "Head", "Torso", "Legs" };
 
 void MenuUI::Init() {
 	menuKey = Keybind::CreateKeybind("MenuKey", Keybind::Keys::Insert, Keybind::KS_Toggle, true);
@@ -15,6 +16,81 @@ void MenuUI::Render() {
 
 	ImGui::Begin("Chlapik Cheetos.pop", nullptr, windowFlags);
 	ImGui::SetWindowSize(ImVec2(600, 600));
+
+	{
+		ImGui::BeginTabBar("#Tabs");
+
+		if (ImGui::BeginTabItem("About")) {
+			if (ImGui::CollapsingHeader("Developers")) {
+				ImGui::Text("Cypher | AC & UI | discord: wcypher");
+				ImGui::Text("GamingMonkey420 | UI & Features | discord: fapboss");
+				if (ImGui::Button("Copy invite"))
+					ImGui::SetClipboardText("https://discord.gg/FwRSDhh985");
+			}
+
+			ImGui::Checkbox("Explorer", &ExplorerUI::Visible);
+
+			ImGui::EndTabItem();
+		}
+
+		static bool tmpBool = false;
+		static float tmpFlt = 0.1f;
+		static int tmpInt = 0;
+
+		if (ImGui::BeginTabItem("Client")) {
+			ImGui::Checkbox("Full bright", &tmpBool);
+			ImGui::Checkbox("Freecam", &tmpBool);
+
+			Electrician* elec = FeatureManager::GetFeature<Electrician>();
+			if (ImGui::Checkbox("Electrician", &elec->IsActive)) {
+				elec->SetToggle(elec->IsActive);
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Movement")) {
+			ImGui::Checkbox("Infinite Stamina", &tmpBool);
+			ImGui::Checkbox("Enable Speed", &tmpBool);
+			ImGui::SliderFloat("Speed", &tmpFlt, 0, 20);
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Combat")) {
+			ImGui::Checkbox("Aimbot", &tmpBool);
+			ImGui::SameLine();
+			static int hitTmp = 0;
+			ImGui::Combo("Hitbox", &hitTmp, hitboxes, 3);
+			ImGui::Checkbox("Silent aim", &tmpBool);
+			ImGui::SliderInt("FOV", &tmpInt, 0, 180);
+			ImGui::Checkbox("Team kill", &tmpBool);
+			ImGui::Checkbox("Trigger bot", &tmpBool);
+			ImGui::Checkbox("Backtrack", &tmpBool);
+			ImGui::SliderFloat("Backtrack", &tmpFlt, 0, 2, "%.3fms");
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Visuals")) {
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Audio")) {
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Debug")) {
+			PlayerGetter* pg = FeatureManager::GetFeature<PlayerGetter>();
+			if (ImGui::Button("Print peas")) {
+				pg->TestFunc();
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		ImGui::EndTabBar();
+	}
 
 	ImGui::End();
 }

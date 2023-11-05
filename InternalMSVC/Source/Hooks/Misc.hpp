@@ -7,5 +7,5 @@ namespace Hooks {
 
 	HWND hkGetConsoleWindow();
 
-	void HookMisc();
+	bool HookMisc();
 }

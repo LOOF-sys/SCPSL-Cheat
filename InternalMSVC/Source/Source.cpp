@@ -43,28 +43,44 @@ DWORD WINAPI MainThread(ThreadData* thData) {
         return TRUE;
     }
 
-    Hooks::HookMisc();
+    if (!Hooks::HookMisc()) {
+        logger->Error("[Misc]: Failed");
+    }
 
     while (!Functions::GetModuleHandleW(L"GameAssembly.dll"))
         Sleep(10);
 
-    Sleep(100);
+    //Sleep(100);
 
     int sCode = 0;
     // The pattern search should make it slow enough to let gameassembly load
     i2c_ctx = Il2CppContext::CreateContext(&sCode, Functions::GetModuleHandleA);
-    i2c_ctx->ResolveTypes(); // takes about 2000ms
+    // Nothing we can do about this error
+    if (sCode > 0) {
+        char* ecode = new char[10];
+        memset(ecode, 0, 10);
 
-    Hooks::HookDX();
+        _itoa(sCode, ecode, 10);
 
-    MenuUI::Init();
-
-    if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK) {
-        logger->Error("Failed to enable");
-        RtlExitUserProcess(0); // Failed to hook that means we cant do shit
+        logger->Error((std::string("[I2CWrap]: failed with: ") + ecode).c_str());
+        RtlExitUserProcess(0);
         return TRUE;
     }
-    logger->Warn("Enabled everything");
+    
+    i2c_ctx->ResolveTypes(); // takes about 2000ms
+
+    FeatureManager::RegisterFeatures();
+    if (!FeatureManager::HookUnityEngine()) {
+        // Maybe add a fallback? (call update in Present may lead to low FPS)
+        RtlExitUserProcess(0);
+        return TRUE;
+    }
+
+    MenuUI::Init();
+    ExplorerUI::Init();
+
+    // Maybe init D2D before hook?
+    Hooks::HookDX();
 
     return TRUE;
 }

@@ -42,7 +42,12 @@
 #include <SDKLib/Transform.hpp>
 #include <SDKLib/GameObject.hpp>
 
+#define I2CHS(s) i2cHashStr(s)
+#define IMG_ASMCS "Assembly-CSharp.dll"
+#define NS_EMPTY i2cHashStr("")
+
 // SDK extensions
+#include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
 
 #pragma endregion
@@ -53,6 +58,7 @@
 // Utils
 #include "Utils/Functions.hpp"
 #include "Utils/D3DUtils.hpp"
+#include "Utils/Memory.hpp"
 #include "Utils/Mouse.hpp"
 #include "Utils/Keybind.hpp"
 
@@ -60,7 +66,16 @@
 #include "Hooks/Misc.hpp"
 #include "Hooks/DirectX.hpp"
 
+// Features
+#include "Features/Feature.hpp"
+#include "Features/FeatureManager.hpp"
+/// Client
+#include "Features/Client/Electrician.hpp"
+/// Debug
+#include "Features/fDebug/PlayerGetter.hpp"
+
 // UI
 #include "Interface/Menu.hpp"
+#include "Interface/Explorer.hpp"
 
 extern Il2CppContext* i2c_ctx;

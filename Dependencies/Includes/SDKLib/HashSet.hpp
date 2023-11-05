@@ -14,7 +14,8 @@ public:
 		if (!cnt)
 			return nullptr;
 
-		Il2CppWrapArray* _arr = GetFieldValue<Il2CppWrapArray*>(i2cHashStr("_slots"));
+		Il2CppWrapArray* _arr = nullptr;
+		_arr = GetFieldValue<Il2CppWrapArray*>(i2cHashStr("_slots"));
 		int lastIdx = GetFieldValue<int>(i2cHashStr("_lastIndex"));
 
 		std::vector<Slot<T>> slots;

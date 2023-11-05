@@ -70,6 +70,7 @@ HRESULT WINAPI Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	ImGui::NewFrame();
 
 	MenuUI::Render();
+	ExplorerUI::Render();
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -108,8 +109,11 @@ HRESULT WINAPI Hooks::hkResizeBuffers(IDXGISwapChain* swap, UINT cnt, UINT w, UI
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
 LRESULT WINAPI Hooks::hkWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+	if (MenuUI::Visible && ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
+		return TRUE;
+
 	Keybind::onWndProc(hWnd, msg, wParam, lParam);
-	
+
 	return CallWindowProc(oWNDPROC, hWnd, msg, wParam, lParam);
 }
 
