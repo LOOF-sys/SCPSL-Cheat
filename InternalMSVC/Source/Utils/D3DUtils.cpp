@@ -35,9 +35,19 @@ D3DUtils::Status D3DUtils::Init() {
 	RegisterClassEx(&wc);
 	HWND Window = CreateWindowEx(NULL, wc.lpszClassName, $("Valve1"), WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, 0, 0, wc.hInstance, 0);
 
-	HMODULE D3DModule = GetModuleHandleA("d3d11.dll");
+	bool turnedBackTime = false;
+	TURN_BACK_TIME_TO_THE_GOOD_OLD_DAYS:
+	HMODULE D3DModule = Functions::GetModuleHandleW(L"d3d11.dll");
 	if (!D3DModule)
 	{
+		if (!turnedBackTime) {
+			while (!Functions::GetModuleHandleW(L"d3d11.dll"))
+				Sleep(1);
+
+			turnedBackTime = true;
+			goto TURN_BACK_TIME_TO_THE_GOOD_OLD_DAYS;
+		}
+
 		MessageBoxA(GetConsoleWindow(), "Please set render API to DirectX 11", "ZaJedna", MB_OK | MB_ICONERROR);
 
 		DestroyWindow(Window);

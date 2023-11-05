@@ -25,9 +25,15 @@ fPresent Hooks::oPresent = nullptr;
 fResizeBuffers Hooks::oResizeBuffers = nullptr;
 fWNDPROC Hooks::oWNDPROC = nullptr;
 
+bool skippedFirst = false;
 bool init = false;
 bool imguiInit = false;
 HRESULT WINAPI Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
+	if (!skippedFirst) {
+		skippedFirst = true;
+		return oPresent(swap, sync, flags);
+	}
+
 	if (!init) {
 		if (SUCCEEDED(swap->GetDevice(__uuidof(ID3D11Device), (void**)&_g->device))) {
 

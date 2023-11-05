@@ -50,10 +50,9 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     while (!Functions::GetModuleHandleW(L"GameAssembly.dll"))
         Sleep(10);
 
-    //Sleep(100);
+    Sleep(100); // Maybe fixes the "Collecting from unknown thread"
 
     int sCode = 0;
-    // The pattern search should make it slow enough to let gameassembly load
     i2c_ctx = Il2CppContext::CreateContext(&sCode, Functions::GetModuleHandleA);
     // Nothing we can do about this error
     if (sCode > 0) {
