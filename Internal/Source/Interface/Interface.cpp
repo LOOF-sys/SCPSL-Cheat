@@ -9,6 +9,10 @@
 #include "minhook/MinHook.h"
 #include "Explorer.hpp"
 
+#define __exp__ 1 // is experimental build (for distrobution)
+#define __secure__ 1 // is secure build (pre-updated security or A-C bypass method)
+#define __insecure__ 0 // build is not secure (low profile has been removed or A-C updated and not tested)
+
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
 #define AlertDebuggerInDepth(Text, ExtraInfo) Functions::ThrowDebugException(Text, ExtraInfo)
@@ -86,6 +90,41 @@ namespace Interface
     void Log(std::string Output)
     {
         return Logs.push_back(Output);
+    }
+
+    void BuildInformation()
+    {
+#if (!__exp__ && __secure__ && !__insecure__)
+        ImGui::Text("Build:"); ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 255, 0, 255)); // green
+        ImGui::Text("Secure");
+        ImGui::PopStyleColor();
+#elif (__exp__ && __secure__ && !__insecure__)
+        ImGui::Text("Build:"); ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(150, 255, 0, 255)); // light green
+        ImGui::Text("Secure Experimental");
+        ImGui::PopStyleColor();
+#elif (__exp__ && __insecure__ && !__secure__)
+        ImGui::Text("Build:"); ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 0, 0, 255)); // red
+        ImGui::Text("Insecure Experimental");
+        ImGui::PopStyleColor();
+#elif (!__exp__ && __insecure__ && !__secure__)
+        ImGui::Text("Build:"); ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 150, 0, 255)); // orange
+        ImGui::Text("Insecure");
+        ImGui::PopStyleColor();
+#elif (__exp__ && !__insecure__ && !__secure__)
+        ImGui::Text("Build:"); ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 0, 255)); // yellow
+        ImGui::Text("Experimental");
+        ImGui::PopStyleColor();
+#else
+        ImGui::Text("Build:"); ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 255, 0, 255)); // green
+        ImGui::Text("Release");
+        ImGui::PopStyleColor();
+#endif
     }
 
     // function called inside the hook for IDXGISwapChain::Present
@@ -234,10 +273,11 @@ namespace Interface
             }
             else // default
             {
+                BuildInformation();
                 if (ImGui::CollapsingHeader("Developers"))
                 {
                     ImGui::Text("Cypher | AntiCheat & UI side | discord: wcypher");
-                    ImGui::Text("NoobSlayer5000 | SCP:SL & Features side | discord: noobslayer5000");
+                    ImGui::Text("GamingMonkey420 | SCP:SL & Features side | discord: fapboss (alt)");
                     if (ImGui::Button("Copy Discord Invite")) ImGui::SetClipboardText(DiscordInvite);
                 }
                 if (ImGui::Button("Test")) GameAssembly::TestFeature();

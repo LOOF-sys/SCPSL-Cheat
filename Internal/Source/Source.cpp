@@ -29,7 +29,7 @@ Present_t Present;
 // detour functions
 NTSTATUS __stdcall NtSetInformationProcessHook(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength)
 {
-    if (ProcessInformationClass == 0x28) return 1;
+    if (ProcessInformationClass == 0x28) { std::cout << "Troilet" << std::endl; return 1; }
     return OldNtSetInformationProcess(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength);
 }
 
@@ -38,8 +38,10 @@ HWND __stdcall GetConsoleWindowHook()
     return NULL; // hide console window
 }
 
+bool FirstFramePassed = false;
 HRESULT PresentHook(IDXGISwapChain* This, UINT SyncInterval, UINT Flags)
 {
+    if (!FirstFramePassed) { FirstFramePassed = true; return Present(This, SyncInterval, Flags); }
     Interface::RenderInterface(This);
     return Present(This, SyncInterval, Flags);
 }
@@ -119,7 +121,6 @@ void MainFunction()
     HMODULE GameAssembly = {};
     while (!GameAssembly) GameAssembly = Functions::GetModuleHandleW(L"GameAssembly.dll");
     GameAssembly::InitalizeGameAssembly(GameAssembly);
-    AntiCheat::ActivateHwidSpoofer();
 }
 
 int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)

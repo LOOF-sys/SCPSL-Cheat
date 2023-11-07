@@ -99,10 +99,13 @@
     <ClInclude Include="Source\Interface\Explorer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppExports.h">
+    <ClInclude Include="Source\AntiCheat\AntiCheat.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\il2cppwrap\Includes\Il2CppWrapV2.h">
+    <ClInclude Include="Libraries\il2cppwrap\il2cppwrap.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Libraries\il2cppwrap\il2cppexports.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ClassStr.hpp">
@@ -117,7 +120,10 @@
     <ClInclude Include="Libraries\il2cppwrap\Source\Source.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AntiCheat\AntiCheat.hpp">
+    <ClInclude Include="Libraries\il2cppwrap\IL2CppExports.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Libraries\il2cppwrap\Il2CppWrapV2.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -188,6 +194,12 @@
     <ClCompile Include="Source\Interface\Explorer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Libraries\sdk\il2cpp_sdk.hpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AntiCheat\AntiCheat.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ClassStr.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -221,13 +233,7 @@
     <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\String.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Il2CppWrap.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\sdk\il2cpp_sdk.hpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AntiCheat\AntiCheat.cpp">
+    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

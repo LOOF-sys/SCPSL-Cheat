@@ -536,7 +536,7 @@ public:
 
 	INLINE size_t GetExportCount();
 	INLINE std::map<uint64_t, uint64_t> GetExports();
-	INLINE void* GetExport(LPCSTR RoutineName);
+	INLINE void* GetExport(LPCSTR FunctionName);
 
 	// Call this if experiencing issues with GetDomain
 	INLINE bool I2CInit(const char* dmName);

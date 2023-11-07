@@ -4,8 +4,8 @@
 #include <Psapi.h>
 #include <map>
 
-#include "minhook/hde/hde32.h"
-#include "minhook/hde/hde64.h"
+#include <minhook/hde/hde32.h>
+#include <minhook/hde/hde64.h>
 
 #ifdef _M_X64
 #define hde_disasm(addr, dt) hde64_disasm((void*)addr, &dt)
@@ -19,8 +19,8 @@
 
 #include "Utils/Memory.hpp"
 
-#include "../Includes/Il2CppWrapV2.h"
-#include "../Includes/IL2CppExports.h"
+#include "..\Il2CppWrapV2.h"
+#include "..\IL2CppExports.h"
 
 #include "Storage/ImageStr.hpp"
 #include "Storage/ClassStr.hpp"

@@ -4,11 +4,10 @@
 #include "il2cppwrap/Source/Source.hpp"
 #endif
 
-Il2CppContext* __GetIl2CppContext();
-Il2CppWrapImage* __GetUECoreModule();
-
 struct Vector3 {
 public:
+	float x = 0, y = 0, z = 0;
+
 	Vector3() {}
 	Vector3(float x, float y) {
 		this->x = x;
@@ -20,61 +19,35 @@ public:
 		this->z = z;
 	}
 
-public:
-	float x = 0, y = 0, z = 0;
+	// Needs more functions
 };
 
 class GameObject;
-class Transform : public Il2CppWrapObject {
+class Transform;
+class Component : public Il2CppWrapObject {
 public:
-	Vector3* GetPosition() {
-		return GetPropValue<Vector3*>(i2cHashStr("position"));
-	}
-	void SetPosition(Vector3 pos) {
-		SetPropValue<Vector3>(i2cHashStr("position"), pos);
-	}
+	GameObject* GetGameObject();
+	Transform* GetTransform();
 
-	GameObject* GetGameObject() {
-		return GetPropValue<GameObject*>(i2cHashStr("gameObject"));
+	Il2CppWrapString* ToString() {
+		static Il2CppWrapMethod* ts = nullptr;
+		if (!ts) {
+			auto k = GetClass()->GetMethod(i2cHashStr("ToString"), 0);
+			if (!k)
+				return nullptr;
+
+			ts = k;
+		}
+
+		return ts->GetAs<Il2CppWrapString* (__fastcall*)(Component*)>()(this);
 	}
 };
 
-class Component;
 class GameObject : public Il2CppWrapObject {
 public:
-	static Il2CppWrapArray* FindObjectsOfType(Il2CppClass* klass, bool inactive = false) {
-		static Il2CppWrapMethod* foot = nullptr;
-		if (!foot) {
-			auto k = __GetUECoreModule()->GetClass(i2cHashStr("UnityEngine"), i2cHashStr("GameObject"));
-			if (!k)
-				return nullptr;
-
-			auto m = k->GetMethod(i2cHashStr("FindObjectsOfType"), 2);
-			if (!m)
-				return nullptr;
-
-			foot = m;
-		}
-
-		Il2CppWrapClass* klass2 = (Il2CppWrapClass*)klass;
-		return foot->GetAs<Il2CppWrapArray* (__fastcall*)(Il2CppObject*, bool)>()(klass2->GetTypeObject(), inactive);
-	}
-	static GameObject* GetFromComponent(Il2CppObject* obj) {
-		static Il2CppWrapProperty* go = nullptr;
-		if (!go) {
-			Il2CppWrapObject* wobj = (Il2CppWrapObject*)obj;
-			auto k = wobj->GetClass();
-			if (!k)
-				return nullptr;
-
-			auto p = k->GetProperty(i2cHashStr("gameObject"));
-			if (!p)
-				return nullptr;
-
-			go = p;
-		}
-
-		return go->GetValueAs<GameObject*>(obj);
+	static Il2CppWrapArray* FindObjectsOfType(Il2CppClass* klass, bool inactive = false);
+	__forceinline static GameObject* GetFromComponent(Il2CppObject* obj) {
+		return ((Component*)obj)->GetGameObject();
 	}
 
 	void DontDestroyOnLoad() {
@@ -100,26 +73,26 @@ public:
 			gc = k;
 		}
 
-		Il2CppWrapClass* klass2 = (Il2CppWrapClass*)klass;
-		return gc->GetAs<Component* (__fastcall*)(GameObject*, Il2CppObject*)>()(this, klass2->GetTypeObject());
+		auto k2 = (Il2CppWrapClass*)klass;
+		return gc->GetAs<Component* (__fastcall*)(GameObject*, Il2CppObject*)>()(this, k2->GetTypeObject());
 	}
 	Il2CppWrapArray* GetComponents(Il2CppClass* klass, bool inactive = false) {
 		static Il2CppWrapMethod* gc = nullptr;
 		if (!gc) {
-			auto k = GetClass()->GetMethod(i2cHashStr("GetComponentsInternal"), 6);
+			auto k = GetClass()->GetMethod("GetComponentsInternal", 6);
 			if (!k)
 				return nullptr;
 
 			gc = k;
 		}
 
-		Il2CppWrapClass* klass2 = (Il2CppWrapClass*)klass;
-		typedef Il2CppWrapArray* (__fastcall* GetComponents_t)(GameObject*, Il2CppObject*, bool ustaart, bool recur, bool inactive, bool rev, Il2CppObject*);
-		return gc->GetAs<GetComponents_t>()(this, klass2->GetTypeObject(), false, true, inactive, false, nullptr);
+		auto k2 = (Il2CppWrapClass*)klass;
+		typedef Il2CppWrapArray* (__fastcall* fGetComponents)(GameObject*, Il2CppObject*, bool, bool, bool, Il2CppObject*);
+		return gc->GetAs<fGetComponents>()(this, k2->GetTypeObject(), false, true, inactive, nullptr);
 	}
 	Il2CppWrapArray* GetAllComponents(bool inactive = false) {
-		static Il2CppWrapClass* component = nullptr;
-		if (!component) {
+		static Il2CppWrapClass* k_comp = nullptr;
+		if (!k_comp) {
 			auto i = (Il2CppWrapImage*)GetClass()->image;
 			if (!i)
 				return nullptr;
@@ -128,10 +101,10 @@ public:
 			if (!k)
 				return nullptr;
 
-			component = k;
+			k_comp = k;
 		}
 
-		return GetComponents(component, inactive);
+		return GetComponents(k_comp, inactive);
 	}
 
 	Transform* GetTransform() {
@@ -152,29 +125,6 @@ public:
 	}
 };
 
-class Component : public Il2CppWrapObject {
-public:
-	GameObject* GetGameObject() {
-		return GetPropValue<GameObject*>(i2cHashStr("gameObject"));
-	}
-	Transform* GetTransform() {
-		return GetPropValue<Transform*>(i2cHashStr("transform"));
-	}
-
-	Il2CppWrapString* ToString() {
-		static Il2CppWrapMethod* ts = nullptr;
-		if (!ts) {
-			auto k = GetClass()->GetMethod(i2cHashStr("ToString"), 0);
-			if (!k)
-				return nullptr;
-
-			ts = k;
-		}
-
-		return ts->GetAs<Il2CppWrapString* (__fastcall*)(Component*)>()(this);
-	}
-};
-
 class HashSet : public Il2CppWrapObject {
 public:
 	template<typename T>
@@ -185,29 +135,57 @@ public:
 	};
 
 	template<typename T>
-	T* GetValues(size_t* cnt) {
+	T* GetValues(size_t* cnt, T* arr = nullptr) {
 		if (!cnt)
 			return nullptr;
 
-		Il2CppWrapArray* arr = GetFieldValue<Il2CppWrapArray*>("_slots");
-		int lastIdx = GetFieldValue<int>("_lastIndex");
+		Il2CppWrapArray* _arr = GetFieldValue<Il2CppWrapArray*>(i2cHashStr("_slots"));
+		int lastIdx = GetFieldValue<int>(i2cHashStr("_lastIndex"));
 
-		std::vector<Slot<T>> validSlots;
+		std::vector<Slot<T>> slots;
 		for (int i = 0; i < lastIdx; i++) {
-			Slot<T> slot = arr->GetValue<Slot<T>>(i, Slot<T>());
+			Slot<T> slot = _arr->GetValue<Slot<T>>(i, Slot<T>());
 			if (slot.hashCode >= 0)
-				validSlots.push_back(slot);
+				slots.push_back(slot);
 		}
 
-		*cnt = validSlots.size();
-		if (*cnt == 0)
+		*cnt = slots.size();
+		if (!*cnt)
 			return nullptr;
 
-		T* result = new T[*cnt];
+		T* result = (!arr ? new T[*cnt] : arr);
 		size_t cntr = 0;
-		for (Slot<T> slot : validSlots)
+		for (Slot<T> slot : slots)
 			result[cntr++] = slot.value;
 
 		return result;
+	}
+};
+
+class Transform : public Component {
+public:
+	Vector3 GetPosition() {
+		static Il2CppWrapMethod* get = nullptr;
+		if (!get) {
+			auto k = GetClass()->GetProperty(i2cHashStr("position"));
+			if (!k)
+				return {};
+
+			get = (Il2CppWrapMethod*)k->get;
+		}
+
+		return get->GetAs<Vector3(__fastcall*)(Transform*)>()(this);
+	}
+	void SetPosition(Vector3 vec) {
+		static Il2CppWrapMethod* set = nullptr;
+		if (!set) {
+			auto k = GetClass()->GetProperty(i2cHashStr("position"));
+			if (!k)
+				return;
+
+			set = (Il2CppWrapMethod*)k->set;
+		}
+
+		set->GetAs<void(__fastcall*)(Transform*, Vector3)>()(this, vec);
 	}
 };

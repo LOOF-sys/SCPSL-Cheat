@@ -149,8 +149,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Libraries\il2cppwrap\Includes\IL2CppExports.h" />
-    <ClInclude Include="Libraries\il2cppwrap\Includes\Il2CppWrapV2.h" />
+    <ClInclude Include="Libraries\il2cppwrap\IL2CppExports.h" />
+    <ClInclude Include="Libraries\il2cppwrap\il2cppexports.hpp" />
+    <ClInclude Include="Libraries\il2cppwrap\il2cppwrap.hpp" />
+    <ClInclude Include="Libraries\il2cppwrap\Il2CppWrapV2.h" />
     <ClInclude Include="Libraries\il2cppwrap\Source\Source.hpp" />
     <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ClassStr.hpp" />
     <ClInclude Include="Libraries\il2cppwrap\Source\Storage\ImageStr.hpp" />
@@ -186,7 +188,7 @@
     <ClInclude Include="Source\Source.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Il2CppWrap.cpp" />
+    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp" />
     <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ClassStr.cpp" />
     <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ImageStr.cpp" />
     <ClCompile Include="Libraries\il2cppwrap\Source\Utils\Memory.cpp" />

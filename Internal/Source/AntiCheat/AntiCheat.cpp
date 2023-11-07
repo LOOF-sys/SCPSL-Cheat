@@ -3,8 +3,9 @@
 
 bool Detected = false;
 bool HandlingCall = false;
-void Callback(CONTEXT* Context) // crashes cause not handled right
+void Callback(CONTEXT* Context)
 {
+	return;
 	if (HandlingCall)
 	{
 		RtlRestoreContext(Context, nullptr);
@@ -19,11 +20,27 @@ void Callback(CONTEXT* Context) // crashes cause not handled right
 	RtlRestoreContext(Context, nullptr);
 }
 
-namespace AntiCheat
+uint64_t Calls = 0;
+void CountCallback(PCONTEXT Context)
+{
+	InterlockedAdd64((volatile LONG64*)&Calls, 1);
+}
+
+namespace AntiCheat // instrumental callbacks are detected
 {
 	void ActivateHwidSpoofer()
 	{
 		return;
-		Functions::SetInstrumentationCallback(Callback);
+		Functions::SetInstrumentationCallback(Callback); // detected
+	}
+
+	void ActivateCallbackTest()
+	{
+		Functions::SetInstrumentationCallback(CountCallback);
+	}
+
+	uint64_t GetCalls()
+	{
+		return Calls;
 	}
 }

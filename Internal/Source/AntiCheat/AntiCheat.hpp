@@ -3,5 +3,5 @@
 
 namespace AntiCheat
 {
-	void ActivateHwidSpoofer();
+	uint64_t GetCalls();
 }
