@@ -38,7 +38,6 @@ void MenuUI::Render() {
 		static int tmpInt = 0;
 
 		if (ImGui::BeginTabItem("Client")) {
-			ImGui::Checkbox("Full bright", &tmpBool);
 			ImGui::Checkbox("Freecam", &tmpBool);
 
 			Electrician* elec = FeatureManager::GetFeature<Electrician>();
@@ -73,6 +72,10 @@ void MenuUI::Render() {
 		}
 
 		if (ImGui::BeginTabItem("Visuals")) {
+			static Ambient* amb = FeatureManager::GetFeature<Ambient>();
+			if (ImGui::Checkbox("Ambient", &amb->IsActive))
+				amb->SetToggle(amb->IsActive);
+
 			ImGui::EndTabItem();
 		}
 

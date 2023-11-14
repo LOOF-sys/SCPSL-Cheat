@@ -18,7 +18,14 @@
 #pragma region Direct X
 
 #include <d3d11.h>
-// There will be more
+
+#include <dxgi.h>
+#include <dxgitype.h>
+
+#include <d2d1.h>
+#include <d2d1helper.h>
+
+#include <wincodec.h>
 
 #pragma endregion
 
@@ -44,7 +51,9 @@
 
 #define I2CHS(s) i2cHashStr(s)
 #define IMG_ASMCS "Assembly-CSharp.dll"
+#define IMG_UECore "UnityEngine.CoreModule.dll"
 #define NS_EMPTY i2cHashStr("")
+#define NS_UEngine i2cHashStr("UnityEngine")
 
 // SDK extensions
 #include "SDK/NicknameSync.hpp"
@@ -57,10 +66,11 @@
 
 // Utils
 #include "Utils/Functions.hpp"
-#include "Utils/D3DUtils.hpp"
+#include "Utils/DXUtils.hpp"
 #include "Utils/Memory.hpp"
 #include "Utils/Mouse.hpp"
 #include "Utils/Keybind.hpp"
+#include "Utils/Color.hpp"
 
 // Hooks
 #include "Hooks/Misc.hpp"
@@ -71,6 +81,9 @@
 #include "Features/FeatureManager.hpp"
 /// Client
 #include "Features/Client/Electrician.hpp"
+/// Visuals
+#include "Features/Visuals/Ambient.hpp"
+#include "Features/Visuals/PlayerESP.hpp"
 /// Debug
 #include "Features/fDebug/PlayerGetter.hpp"
 

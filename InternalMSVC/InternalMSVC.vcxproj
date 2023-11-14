@@ -128,7 +128,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -150,7 +150,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -172,12 +172,16 @@
     <ClCompile Include="Source\Features\Client\Electrician.cpp" />
     <ClCompile Include="Source\Features\fDebug\PlayerGetter.cpp" />
     <ClCompile Include="Source\Features\FeatureManager.cpp" />
+    <ClCompile Include="Source\Features\Visuals\Ambient.cpp" />
+    <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp" />
     <ClCompile Include="Source\Hooks\DirectX.cpp" />
     <ClCompile Include="Source\Hooks\Misc.cpp" />
     <ClCompile Include="Source\Interface\Explorer.cpp" />
     <ClCompile Include="Source\Interface\Menu.cpp" />
     <ClCompile Include="Source\SDK\ReferenceHub.cpp" />
     <ClCompile Include="Source\Source.cpp" />
+    <ClCompile Include="Source\Utils\Color.cpp" />
+    <ClCompile Include="Source\Utils\D2DUtils.cpp" />
     <ClCompile Include="Source\Utils\D3DUtils.cpp" />
     <ClCompile Include="Source\Utils\Functions.cpp" />
     <ClCompile Include="Source\Utils\Keybind.cpp" />
@@ -207,6 +211,8 @@
     <ClInclude Include="Source\Features\fDebug\PlayerGetter.hpp" />
     <ClInclude Include="Source\Features\Feature.hpp" />
     <ClInclude Include="Source\Features\FeatureManager.hpp" />
+    <ClInclude Include="Source\Features\Visuals\Ambient.hpp" />
+    <ClInclude Include="Source\Features\Visuals\PlayerESP.hpp" />
     <ClInclude Include="Source\Globals.hpp" />
     <ClInclude Include="Source\Hooks\DirectX.hpp" />
     <ClInclude Include="Source\Hooks\Misc.hpp" />
@@ -216,7 +222,8 @@
     <ClInclude Include="Source\SDK\NicknameSync.hpp" />
     <ClInclude Include="Source\SDK\ReferenceHub.hpp" />
     <ClInclude Include="Source\Source.hpp" />
-    <ClInclude Include="Source\Utils\D3DUtils.hpp" />
+    <ClInclude Include="Source\Utils\Color.hpp" />
+    <ClInclude Include="Source\Utils\DXUtils.hpp" />
     <ClInclude Include="Source\Utils\Functions.hpp" />
     <ClInclude Include="Source\Utils\Keybind.hpp" />
     <ClInclude Include="Source\Utils\Memory.hpp" />

@@ -1,5 +1,6 @@
 #include "../Source.hpp"
 //TODO: Add some map that will contain only features that need to be updated by unity
+//TODO: Remake this shit because of what i plan (Adding active features)
 
 struct guidcomparer
 {
@@ -75,7 +76,7 @@ void FeatureManager::RegisterFeatures() {
 
 	// Visuals
 	{
-
+		AddFeature<Ambient>();
 	}
 
 	// Audio
