@@ -2,7 +2,8 @@
 #include "..\Source.hpp"
 #include "..\Functions\Functions.hpp"
 #include "minhook/MinHook.h"
-#include "il2cppwrap/Source/Source.hpp"
+#include "sdk/Include.hpp"
+#include "il2cppwrap/IL2CppExports.h"
 #include "..\Interface\Interface.hpp"
 #include "sdk/il2cpp_sdk.hpp"
 

@@ -13,14 +13,14 @@ static il2cpp_type_get_object tGetObj = nullptr;
 static il2cpp_value_box vBox = nullptr;
 
 template<typename T>
-T GetAlignedValue(Il2CppClass* klass, T* ptr) {
+T* GetAlignedValue(Il2CppClass* klass, T* ptr) {
 #ifndef _M_X64
-	return *ptr;
+	return ptr;
 #endif
 
 	if (m_iOffsetFromGeneric != -1) {
 		// doing SUB is faster than CMP/TEST
-		return *(T*)((uint64_t)ptr - m_iOffsetFromGeneric);
+		return (T*)((uint64_t)ptr - m_iOffsetFromGeneric);
 		//return (T)*((char*)ptr - m_iOffsetFromGeneric);
 	}
 
@@ -32,16 +32,16 @@ T GetAlignedValue(Il2CppClass* klass, T* ptr) {
 
 	if (*(uint32_t*)(g_ptr + sizeof(uint32_t)) == instSize) {
 		m_iOffsetFromGeneric = 4;
-		return *(T*)((uint64_t)ptr - 4);
+		return (T*)((uint64_t)ptr - 4);
 		//return (T)*((char*)ptr - 4);
 	}
 
 	// sizeof(void*) will be 8 :100:
 	if (*(uint32_t*)(g_ptr + sizeof(void*)) != instSize)
-		return (T){};
+		return (T*)0;
 
 	m_iOffsetFromGeneric = 0;
-	return *ptr;
+	return ptr;
 }
 ClassStorage* GetStorage(Il2CppImage* img, Il2CppClass* klass, bool create = true) {
 	if (klass == lastClass)
@@ -86,49 +86,48 @@ void Il2CppWrapClass::SetOffset(int16_t off) {
 }
 
 uint32_t Il2CppWrapClass::GetInstanceSize() {
-	return GetAlignedValue<uint32_t>(this, &instance_size);
+	return *GetAlignedValue<uint32_t>(this, &instance_size);
 }
 uint32_t Il2CppWrapClass::GetElementSize() {
-	return GetAlignedValue<uint32_t>(this, &element_size);
+	return *GetAlignedValue<uint32_t>(this, &element_size);
 }
 int32_t Il2CppWrapClass::GetNativeSize() {
-	return GetAlignedValue<int32_t>(this, &native_size);
+	return *GetAlignedValue<int32_t>(this, &native_size);
 }
 uint32_t Il2CppWrapClass::GetFlags() {
-	return GetAlignedValue<uint32_t>(this, &flags);
+	return *GetAlignedValue<uint32_t>(this, &flags);
 }
 uint32_t Il2CppWrapClass::GetToken() {
-	return GetAlignedValue<uint32_t>(this, &token);
+	return *GetAlignedValue<uint32_t>(this, &token);
 }
 
 uint16_t Il2CppWrapClass::GetMethodCount() {
-	return GetAlignedValue<uint16_t>(this, &method_count);
+	return *GetAlignedValue<uint16_t>(this, &method_count);
 }
 uint16_t Il2CppWrapClass::GetPropertyCount() {
-	return GetAlignedValue<uint16_t>(this, &property_count);
+	return *GetAlignedValue<uint16_t>(this, &property_count);
 }
 uint16_t Il2CppWrapClass::GetFieldCount() {
-	return GetAlignedValue<uint16_t>(this, &field_count);
+	return *GetAlignedValue<uint16_t>(this, &field_count);
 }
 uint16_t Il2CppWrapClass::GetEventCount() {
-	return GetAlignedValue<uint16_t>(this, &event_count);
+	return *GetAlignedValue<uint16_t>(this, &event_count);
 }
 uint16_t Il2CppWrapClass::GetNestedCount() {
-	return GetAlignedValue<uint16_t>(this, &nested_type_count);
+	return *GetAlignedValue<uint16_t>(this, &nested_type_count);
 }
 uint16_t Il2CppWrapClass::GetVTCount() {
-	return GetAlignedValue<uint16_t>(this, &vtable_count);
+	return *GetAlignedValue<uint16_t>(this, &vtable_count);
 }
 uint16_t Il2CppWrapClass::GetInterfaceCount() {
-	return GetAlignedValue<uint16_t>(this, &interfaces_count);
+	return *GetAlignedValue<uint16_t>(this, &interfaces_count);
 }
 uint16_t Il2CppWrapClass::GetInterfaceOffsetCount() {
-	return GetAlignedValue<uint16_t>(this, &interface_offset_count);
+	return *GetAlignedValue<uint16_t>(this, &interface_offset_count);
 }
 
 VirtualInvokeData* Il2CppWrapClass::GetVTable() {
-	VirtualInvokeData data = GetAlignedValue<VirtualInvokeData>(this, &vtable);
-	return &data;
+	return GetAlignedValue<VirtualInvokeData>(this, &vtable);
 }
 
 #pragma endregion

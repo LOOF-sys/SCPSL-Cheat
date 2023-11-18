@@ -1,7 +1,7 @@
 #pragma once
 
 #if (!defined INCLUDED_INTO_MAIN)
-#include "il2cppwrap/Source/Source.hpp"
+#include "il2cppwrap/Source.hpp"
 #endif
 
 struct Vector3 {
@@ -40,6 +40,48 @@ public:
 		}
 
 		return ts->GetAs<Il2CppWrapString* (__fastcall*)(Component*)>()(this);
+	}
+};
+
+class Transform : public Component {
+public:
+	Vector3 GetPosition() {
+		static Il2CppWrapMethod* get = nullptr;
+		if (!get) {
+			auto k = GetClass()->GetProperty(i2cHashStr("position"));
+			if (!k)
+				return {};
+
+			get = (Il2CppWrapMethod*)k->get;
+		}
+
+		return get->GetAs<Vector3(__fastcall*)(Transform*)>()(this);
+	}
+
+	void SetPosition(Vector3 vec) {
+		static Il2CppWrapMethod* set = nullptr;
+		if (!set) {
+			auto k = GetClass()->GetProperty(i2cHashStr("position"));
+			if (!k)
+				return;
+
+			set = (Il2CppWrapMethod*)k->set;
+		}
+
+		set->GetAs<void(__fastcall*)(Transform*, Vector3)>()(this, vec);
+	}
+
+	Transform* GetParent() {
+		static Il2CppWrapMethod* get = nullptr;
+		if (!get) {
+			auto k = GetClass()->GetMethod(i2cHashStr("GetParent"), 0);
+			if (!k)
+				return nullptr;
+
+			get = k;
+		}
+
+		return get->GetAs<Transform* (__fastcall*)(Transform*)>()(this);
 	}
 };
 
@@ -134,10 +176,16 @@ public:
 		T value;
 	};
 
+	static void ClearCache();
+
 	template<typename T>
-	T* GetValues(size_t* cnt, T* arr = nullptr) {
+	T* GetValues(size_t* cnt) {
 		if (!cnt)
 			return nullptr;
+
+		void* cached_arr = nullptr;
+		if (IsCached(&cached_arr, cnt))
+			return (T*)cached_arr;
 
 		Il2CppWrapArray* _arr = GetFieldValue<Il2CppWrapArray*>(i2cHashStr("_slots"));
 		int lastIdx = GetFieldValue<int>(i2cHashStr("_lastIndex"));
@@ -153,39 +201,16 @@ public:
 		if (!*cnt)
 			return nullptr;
 
-		T* result = (!arr ? new T[*cnt] : arr);
+		T* result = new T[*cnt];
 		size_t cntr = 0;
 		for (Slot<T> slot : slots)
 			result[cntr++] = slot.value;
 
+		AddCache(result, *cnt); // This will also overwrite the data in that cache
 		return result;
 	}
-};
 
-class Transform : public Component {
-public:
-	Vector3 GetPosition() {
-		static Il2CppWrapMethod* get = nullptr;
-		if (!get) {
-			auto k = GetClass()->GetProperty(i2cHashStr("position"));
-			if (!k)
-				return {};
-
-			get = (Il2CppWrapMethod*)k->get;
-		}
-
-		return get->GetAs<Vector3(__fastcall*)(Transform*)>()(this);
-	}
-	void SetPosition(Vector3 vec) {
-		static Il2CppWrapMethod* set = nullptr;
-		if (!set) {
-			auto k = GetClass()->GetProperty(i2cHashStr("position"));
-			if (!k)
-				return;
-
-			set = (Il2CppWrapMethod*)k->set;
-		}
-
-		set->GetAs<void(__fastcall*)(Transform*, Vector3)>()(this, vec);
-	}
+private:
+	void AddCache(void* arr, size_t cnt);
+	bool IsCached(void** out_arr, size_t* cnt);
 };
