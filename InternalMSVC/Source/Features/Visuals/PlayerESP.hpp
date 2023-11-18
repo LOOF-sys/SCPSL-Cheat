@@ -7,6 +7,8 @@ public:
 
 	static void Render(CustomRenderTarget*, UINT w, UINT h);
 
+	void OnDisable() override;
+
 	Color* espColor = new Color(0, 255, 255);
 	bool debugMode = false;
 };

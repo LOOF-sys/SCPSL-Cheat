@@ -61,8 +61,8 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 	if (!myInst->IsActive && !_g->IsConnected())
 		return;
 
-	while (doingUpdate)
-		continue;
+	/*while (doingUpdate)
+		continue;*/
 
 	Camera* cam = rt->GetCamera();
 	if (!cam) {
@@ -78,12 +78,6 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		ESPData* data = it->second;
 
 		if (!data->updated) {
-			renderData.erase(it->first);
-
-			data->color->InvalidateBrushes();
-			delete data->color;
-
-			delete data;
 			continue;
 		}
 
@@ -97,6 +91,21 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 
 		Il2CppWrapString* plrName = data->name;
 		D2D1_RECT_F box = D2D1::RectF(spos.x, spos.y, spos.x + 100, spos.y + 14);
-		rt->DrawTextW(plrName->GetString(), plrName->len, txtFormat, box, data->color->GetBrush(rt));
+
+		Color* col = data->color;
+		if (!col)
+			col = myInst->espColor;
+
+		rt->DrawTextW(plrName->GetString(), plrName->len, txtFormat, box, col->GetBrush(rt)); //data->color->GetBrush(rt)
 	}
+}
+
+void PlayerESP::OnDisable() {
+	for (std::map<ReferenceHub*, ESPData*>::iterator it = renderData.begin(); it != renderData.end(); it++) {
+		ESPData* data = it->second;
+
+		delete data;
+	}
+
+	renderData.clear();
 }
