@@ -16,18 +16,6 @@
 #define AlertDebuggerInDepth(Text, ExtraInfo)
 #endif
 
-// compatability
-Il2CppContext* il2cpp_ctx;
-Il2CppWrapImage* UE_CoreModule;
-Il2CppContext* __GetIl2CppContext()
-{
-    return il2cpp_ctx;
-}
-Il2CppWrapImage* __GetUECoreModule()
-{
-    return UE_CoreModule;
-}
-
 // structs
 enum AIMING_AT;
 struct ESP_SETTINGS // by default esp has boxes with team color, team name and usernames displayed
@@ -48,6 +36,7 @@ using NoclipIsPermitted_t = bool(*)(PVOID This, PVOID ReferenceHub);
 using SetNoclipActive_t = void(*)(PVOID This, bool Active);
 using TeslaGatePlayerInDamageRadius_t = bool(*)(PVOID This, PVOID GameObject);
 using KillLocalPlayer_t = void(*)(PVOID This, PVOID Handler);
+using GetAmbientLight_t = float(*)(Il2CppObject* This);
 
 // function pointers
 Il2CppFunction_t GetPosition;
@@ -57,6 +46,7 @@ NoclipIsPermitted_t NoclipIsPermitted;
 SetNoclipActive_t SetNoclipActive;
 TeslaGatePlayerInDamageRadius_t TeslaGatePlayerInDamageRadius;
 KillLocalPlayer_t KillLocalPlayer;
+GetAmbientLight_t GetAmbientLight;
 
 /* (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name) */
 bool VelocityForStateHookEnabled = false;
@@ -95,6 +85,12 @@ void KillLocalPlayerHook(PVOID This, PVOID Handler)
     return;
 }
 
+bool GetAmbientLightHookEnabled = false;
+float GetAmbientLightHook(Il2CppObject* This)
+{
+    return (GetAmbientLightHookEnabled ? 1.f : GetAmbientLight(This));
+}
+
 /* globals */
 Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
@@ -105,6 +101,7 @@ Il2CppWrapClass* IMovementSpeedModifier = {};
 Il2CppWrapClass* PlayerStats = {};
 Il2CppWrapClass* FpcNoclip = {};
 Il2CppWrapClass* TeslaGate = {};
+Il2CppWrapClass* StandardRoleBase = {};
 
 namespace GameAssembly // Rt = Run Time
 {
@@ -117,14 +114,16 @@ namespace GameAssembly // Rt = Run Time
             AlertDebugger("No init found");
             return;
         }
+        std::cout << "il2cpp initing..." << std::endl;
         Il2CppInit("IL2CPP Root Domain"); // this should be changed to a hook and we wait for the game to initalize as it seems thats more stable
+        std::cout << "il2cpp initalized" << std::endl;
 
         context = context->CreateContext();
         while (!context->Attach()) continue;
+        std::cout << "attached" << std::endl;
 
         // il2cpp sdk init
-        il2cpp_ctx = context;
-        UE_CoreModule = context->GetImage(i2cHashStr("UnityEngine.CoreModule.dll"));
+        RFSetIl2CppContext(context);
 
         GameAssemblyModule = context->GetImage(i2cHashStr("Assembly-CSharp.dll"));
         FirstPersonMovementModule = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FirstPersonMovementModule"));
@@ -134,6 +133,12 @@ namespace GameAssembly // Rt = Run Time
         PlayerStats = GameAssemblyModule->GetClass(i2cHashStr("PlayerStatsSystem"), i2cHashStr("PlayerStats"));
         FpcNoclip = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcNoclip"));
         TeslaGate = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("TeslaGate"));
+        StandardRoleBase = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcStandardRoleBase"));
+        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !ReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase)
+        {
+            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << ReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << std::endl;
+            return;
+        }
 
         PVOID VelocityForStateAddress = FirstPersonMovementModule->GetMethod("VelocityForState", 2)->methodPtr;
         PVOID DealDamageAddress = PlayerStats->GetMethod("DealDamage", 1)->methodPtr;
@@ -153,33 +158,7 @@ namespace GameAssembly // Rt = Run Time
     */
     void TestFeature() // use this function for testing shit cause its already setup
     {
-        Il2CppWrapField* LocalPlayerStats = ReferenceHub->GetField("playerStats");
-        if (!LocalPlayerStats)
-        {
-            Interface::Log("No player stats");
-            return;
-        }
 
-        Il2CppWrapField* AllHubs = ReferenceHub->GetField("AllHubs");
-        if (!AllHubs)
-        {
-            Interface::Log("No hubs found");
-            return;
-        }
-
-        HashSet* Hashes = AllHubs->GetValueAs<HashSet*>(nullptr);
-        if (!Hashes)
-        {
-            Interface::Log("No hashes found");
-        }
-
-        uint64_t Size = 0;
-        Il2CppWrapObject** Values = Hashes->GetValues<Il2CppWrapObject*>(&Size);
-        std::cout << Values << " " << Size << std::endl;
-
-        uint64_t PointerToPlayerStats = 0;
-        LocalPlayerStats->GetValue(Values[0], &PointerToPlayerStats);
-        std::cout << (PVOID)PointerToPlayerStats << std::endl;
     }
 
     void SetInfiniteStamina(bool Enabled)
@@ -219,7 +198,18 @@ namespace GameAssembly // Rt = Run Time
 
     void SetFullBright(bool Indicator)
     {
-        Interface::Log("Full bright request");
+        if (!GetAmbientLight)
+        {
+            Il2CppWrapProperty* AmbientLightProperty = StandardRoleBase->GetProperty(i2cHashStr("AmbientLight"));
+            if (!AmbientLightProperty)
+            {
+                Interface::Log("Property does not exist");
+                return;
+            }
+            if (!Functions::CreateHook(AmbientLightProperty->get->methodPtr, GetAmbientLightHook, (void**)&GetAmbientLight)) return;
+        }
+        GetAmbientLightHookEnabled = Indicator;
+        Interface::Log("Full bright set");
     }
 
     void AimbotScan(AIMING_AT Aiming, bool TeamKill)

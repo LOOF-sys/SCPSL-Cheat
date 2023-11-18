@@ -19,6 +19,13 @@
 #define INLINE
 #endif
 
+namespace Functions
+{
+	HMODULE GetModuleHandleA(LPCSTR ModuleName);
+	HMODULE GetModuleHandleW(LPCWSTR ModuleName);
+	PVOID GetProcAddress(HMODULE Module, LPCSTR RoutineName);
+}
+
 typedef HMODULE(WINAPI* fGetModuleHandle)(const char* lpModuleName);
 // FNV-1
 constexpr uint64_t i2cHashStr(const char* str) {
@@ -35,7 +42,13 @@ constexpr uint64_t i2cHashStr(const char* str) {
 	return hash;
 }
 
-#define getExport(ctx, type) (type)ctx->GetExport(i2cHashStr(#type))
+#define IMG_ASMCS "Assembly-CSharp.dll"
+#define IMG_UECore "UnityEngine.CoreModule.dll"
+#define NS_EMPTY i2cHashStr("")
+#define NS_UEngine i2cHashStr("UnityEngine")
+
+#define I2CHS(str) i2cHashStr(str)
+#define getExport(ctx, type) (type)ctx->GetExport(#type)
 
 #pragma region Il2Cpp structs (templates)
 
@@ -519,7 +532,7 @@ private:
 
 public:
 	INLINE static Il2CppContext* GetInstance();
-	static Il2CppContext* CreateContext(int* sCode = nullptr, fGetModuleHandle getMdl = GetModuleHandleA);
+	static Il2CppContext* CreateContext(int* sCode = nullptr, fGetModuleHandle getMdl = Functions::GetModuleHandleA);
 
 	INLINE HMODULE GetUnityPlayer();
 	INLINE HMODULE GetGameAssembly();
@@ -529,7 +542,7 @@ public:
 
 	INLINE size_t GetExportCount();
 	INLINE std::map<uint64_t, uint64_t> GetExports();
-	INLINE void* GetExport(uint64_t id);
+	INLINE void* GetExport(LPCSTR FunctionName);
 
 	// Call this if experiencing issues with GetDomain
 	INLINE bool I2CInit(const char* dmName);

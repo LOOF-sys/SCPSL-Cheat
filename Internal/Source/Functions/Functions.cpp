@@ -96,6 +96,12 @@ namespace Functions // functions contains all essential functions that can be cr
 
 	bool CreateHook(PVOID Target, PVOID Detour, void** OriginalFunction)
 	{
+		if (!Target || !Detour)
+		{
+			std::cout << "Hook found nullptr [" << Target << "] [" << Detour << "]" << std::endl;
+			return false;
+		}
+
 		if (MH_CreateHook(Target, Detour, OriginalFunction) != MH_OK)
 		{
 			std::cout << "Hook init failed " << Target << std::endl;

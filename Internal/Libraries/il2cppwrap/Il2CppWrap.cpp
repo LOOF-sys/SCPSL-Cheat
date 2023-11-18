@@ -16,6 +16,13 @@ std::vector<void*> m_vArrays;
 
 #pragma endregion
 
+namespace Functions
+{
+	HMODULE GetModuleHandleA(LPCSTR ModuleName);
+	HMODULE GetModuleHandleW(LPCWSTR ModuleName);
+	PVOID GetProcAddress(HMODULE Module, LPCSTR RoutineName);
+}
+
 Il2CppContext::Il2CppContext(HMODULE gameAssembly, uint64_t expStart, uint64_t expEnd) {
 	if (m_ctxInstance) {
 		delete this;
@@ -74,9 +81,10 @@ Il2CppContext* Il2CppContext::CreateContext(int* sCode, fGetModuleHandle getMdl)
 	// Using unityplayer to get il2cpp exports and GameAssembly
 	// To mitigate GetProcAddress detections
 	m_mdlUnityPlayer = getMdl("UnityPlayer.dll");
-	if (!m_mdlUnityPlayer) {
-		if (sCode)
-			*sCode = 1;
+	m_mdlGameAssembly = getMdl("GameAssembly.dll");
+	if (!m_mdlUnityPlayer || !m_mdlGameAssembly)
+	{
+		if (sCode) *sCode = 1;
 		return nullptr;
 	}
 	
@@ -127,11 +135,8 @@ INLINE size_t Il2CppContext::GetExportCount() {
 INLINE std::map<uint64_t, uint64_t> Il2CppContext::GetExports() {
 	return m_mExports;
 }
-INLINE void* Il2CppContext::GetExport(uint64_t id) {
-	if (!m_mExports.contains(id))
-		return nullptr;
-
-	return (void*)m_mExports[id];
+INLINE void* Il2CppContext::GetExport(LPCSTR FunctionName) {
+	return Functions::GetProcAddress(m_mdlGameAssembly, FunctionName);
 }
 
 INLINE bool Il2CppContext::I2CInit(const char* dmName) {

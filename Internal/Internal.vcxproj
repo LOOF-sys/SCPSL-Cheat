@@ -225,6 +225,7 @@
     <ClCompile Include="Libraries\sdk\Component.cpp" />
     <ClCompile Include="Libraries\sdk\GameObject.cpp" />
     <ClCompile Include="Libraries\sdk\HashSet.cpp" />
+    <ClCompile Include="Libraries\sdk\ReferenceHub.cpp" />
     <ClCompile Include="Source\AntiCheat\AntiCheat.cpp" />
     <ClCompile Include="Source\Functions\Functions.cpp" />
     <ClCompile Include="Source\Interface\Explorer.cpp" />

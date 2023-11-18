@@ -13,20 +13,18 @@ static il2cpp_type_get_object tGetObj = nullptr;
 static il2cpp_value_box vBox = nullptr;
 
 template<typename T>
-T* GetAlignedValue(Il2CppClass* klass, T* ptr) {
+T* GetAlignedValue(Il2CppClass* klass, T* ptr)
+{
 #ifndef _M_X64
 	return ptr;
 #endif
-
 	if (m_iOffsetFromGeneric != -1) {
 		// doing SUB is faster than CMP/TEST
 		return (T*)((uint64_t)ptr - m_iOffsetFromGeneric);
 		//return (T)*((char*)ptr - m_iOffsetFromGeneric);
 	}
 
-	if (!getInstSize)
-		getInstSize = getExport(Il2CppContext::GetInstance(), il2cpp_class_instance_size);
-
+	if (!getInstSize) getInstSize = getExport(Il2CppContext::GetInstance(), il2cpp_class_instance_size);
 	int32_t instSize = getInstSize(klass);
 	char* g_ptr = (char*)&klass->generic;
 
@@ -43,6 +41,7 @@ T* GetAlignedValue(Il2CppClass* klass, T* ptr) {
 	m_iOffsetFromGeneric = 0;
 	return ptr;
 }
+
 ClassStorage* GetStorage(Il2CppImage* img, Il2CppClass* klass, bool create = true) {
 	if (klass == lastClass)
 		return lastStr;

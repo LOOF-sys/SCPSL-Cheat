@@ -215,42 +215,6 @@
     <ClCompile Include="Source\AntiCheat\AntiCheat.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ClassStr.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Storage\ImageStr.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Utils\Memory.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Array.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Class.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Field.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Image.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Method.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Object.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\Property.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\Wrappers\String.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Libraries\il2cppwrap\Source\IL2CppWrap.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Libraries\il2cppwrap\Il2CppWrap.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -294,6 +258,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Libraries\sdk\HashSet.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\sdk\ReferenceHub.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
