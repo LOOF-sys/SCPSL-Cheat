@@ -6,6 +6,7 @@
 #include <thread>
 #include <vector>
 #include <d3d11.h>
+#include <d2d1.h>
 
 #if (defined __clang__)
 #pragma clang diagnostic ignored "-Wdeprecated-register"
