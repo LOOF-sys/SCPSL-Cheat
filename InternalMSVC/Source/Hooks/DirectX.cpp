@@ -64,7 +64,7 @@ HRESULT WINAPI Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 
 	_g->context->OMSetRenderTargets(1, &_g->renderTarget, 0);
 
-	//D2DUtils::Present(swap, sync, flags);
+	D2DUtils::Present(swap, sync, flags);
 
 	if (!imguiInit) {
 		InitImGui();

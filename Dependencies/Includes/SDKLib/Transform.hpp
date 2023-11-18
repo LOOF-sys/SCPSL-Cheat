@@ -27,4 +27,17 @@ public:
 
 		set->GetAs<void(__fastcall*)(Transform*, Vector3)>()(this, vec);
 	}
+
+	Transform* GetParent() {
+		static Il2CppWrapMethod* get = nullptr;
+		if (!get) {
+			auto k = GetClass()->GetMethod(i2cHashStr("GetParent"), 0);
+			if (!k)
+				return nullptr;
+
+			get = k;
+		}
+
+		return get->GetAs<Transform* (__fastcall*)(Transform*)>()(this);
+	}
 };

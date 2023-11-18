@@ -488,6 +488,18 @@ public:
 	}
 
 	template<typename T>
+	T* GetArrayValues(size_t* cnt) {
+		if (!cnt)
+			return nullptr;
+
+		*cnt = max_len;
+		T* arr = new T[max_len];
+		memcpy(arr, GetArrayPtr(), max_len * sizeof(T));
+
+		return arr;
+	}
+
+	template<typename T>
 	__forceinline T GetValueAndUnbox(uintptr_t idx) {
 		Il2CppWrapObject* obj = GetValue<Il2CppWrapObject*>(idx);
 		if (!obj)

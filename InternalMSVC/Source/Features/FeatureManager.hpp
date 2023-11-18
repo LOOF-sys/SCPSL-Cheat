@@ -1,6 +1,8 @@
 #pragma once
 
 namespace FeatureManager {
+	extern bool debugMode;
+
 	void RegisterFeatures();
 	bool HookUnityEngine();
 

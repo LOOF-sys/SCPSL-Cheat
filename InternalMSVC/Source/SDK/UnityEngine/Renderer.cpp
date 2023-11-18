@@ -1,0 +1,31 @@
+#include "../../Source.hpp"
+
+static Il2CppWrapClass* m_cKlass = nullptr;
+
+Il2CppWrapClass* Renderer::GetClass() {
+	if (m_cKlass)
+		return m_cKlass;
+
+	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_UECore));
+	if (!img)
+		return nullptr;
+
+	m_cKlass = img->GetClass(I2CHS("UnityEngine"), I2CHS("Renderer"));
+	return m_cKlass;
+}
+
+Bounds Renderer::GetBounds() {
+	static Il2CppWrapMethod* get = nullptr;
+	if (!get) {
+		auto k = GetClass()->GetProperty(I2CHS("bounds"));
+		if (!k)
+			return {};
+
+		get = (Il2CppWrapMethod*)k->get;
+	}
+
+	return get->GetAs<Bounds(__fastcall*)(Renderer*)>()(this);
+}
+bool Renderer::IsVisible() {
+	return GetPropValue<bool>(I2CHS("isVisible"));
+}

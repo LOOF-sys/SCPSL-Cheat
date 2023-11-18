@@ -10,6 +10,10 @@ public:
 	IDXGISwapChain* swapChain;
 	ID3D11DeviceContext* context;
 	ID3D11RenderTargetView* renderTarget;
+
+	bool IsConnected() {
+		return ReferenceHub::GetLocalHub() != 0 && NetworkClient::IsActive();
+	}
 };
 
 extern Globals* _g;

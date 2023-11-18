@@ -90,13 +90,13 @@ Color::Color() {
 	r = 0;
 	g = 0;
 	b = 0;
-	a = 0;
+	a = 1;
 }
 Color::Color(float r, float g, float b) {
 	this->r = r;
 	this->g = g;
 	this->b = b;
-	this->a = 0.f;
+	this->a = 1;
 }
 Color::Color(float r, float g, float b, float a) {
 	this->r = r;
@@ -163,13 +163,13 @@ Color32::Color32() {
 	this->r = 0;
 	this->g = 0;
 	this->b = 0;
-	this->a = 0;
+	this->a = 255;
 }
 Color32::Color32(byte r, byte g, byte b) {
 	this->r = r;
 	this->g = g;
 	this->b = b;
-	this->a = 0;
+	this->a = 255;
 }
 Color32::Color32(byte r, byte g, byte b, byte a) {
 	this->r = r;

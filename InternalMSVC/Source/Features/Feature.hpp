@@ -4,6 +4,7 @@ class Feature {
 public:
 	virtual void Start() = 0;
 	virtual void Update() {}
+	virtual void UpdateWithPlr(ReferenceHub* plr, bool isLocal) {}
 
 	virtual void OnEnable() {}
 	virtual void OnDisable() {}
@@ -22,6 +23,7 @@ public:
 	}
 
 	bool IsActive = false;
+	bool CallUpdatePlrs = false;
 
 protected:
 	// This should be used for faster <IsActive> access

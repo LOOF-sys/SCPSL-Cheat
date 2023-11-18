@@ -2,6 +2,8 @@
 //TODO: Add some map that will contain only features that need to be updated by unity
 //TODO: Remake this shit because of what i plan (Adding active features)
 
+using namespace std::chrono;
+
 struct guidcomparer
 {
 	bool operator()(const IID& left, const IID& right) const
@@ -16,6 +18,7 @@ typedef void(__fastcall* ExecPlrLoop)(void* npls);
 static ExecPlrLoop oExecPlrLoop = nullptr;
 
 static mapType features;
+bool FeatureManager::debugMode = false;
 
 template<typename T>
 void AddFeature() {
@@ -45,12 +48,35 @@ void __fastcall OnUnityUpdate(void* npls) {
 		m_bIsFirstUpdate = false;
 	}
 	else {
+		// Doing plr updated like this for higher FPS
+		// cause no more than one FOR of plr list will be needed
+		std::vector<Feature*> plrUpdates;
+
 		for (mapType::iterator it = features.begin(); it != features.end(); it++) {
 			auto ft = it->second;
 			if (!ft)
 				continue;
 
 			ft->Update();
+
+			if (ft->CallUpdatePlrs)
+				plrUpdates.push_back(ft);
+		}
+
+		if (_g->IsConnected()) {
+			HashSet* allHubs = ReferenceHub::GetAllHubs();
+
+			size_t cnt = 0;
+			ReferenceHub** hubs = allHubs->GetValues<ReferenceHub*>(&cnt);
+			ReferenceHub* localRh = ReferenceHub::GetLocalHub();
+
+			for (size_t i = 0; i < cnt; i++) {
+				ReferenceHub* rh = hubs[i];
+				bool isLocal = rh == localRh;
+
+				for (Feature* ft : plrUpdates)
+					ft->UpdateWithPlr(rh, isLocal);
+			}
 		}
 	}
 
@@ -77,6 +103,9 @@ void FeatureManager::RegisterFeatures() {
 	// Visuals
 	{
 		AddFeature<Ambient>();
+		AddFeature<ShowLarryExits>();
+
+		AddFeature<PlayerESP>();
 	}
 
 	// Audio

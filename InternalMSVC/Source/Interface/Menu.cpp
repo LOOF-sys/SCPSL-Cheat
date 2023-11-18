@@ -76,6 +76,14 @@ void MenuUI::Render() {
 			if (ImGui::Checkbox("Ambient", &amb->IsActive))
 				amb->SetToggle(amb->IsActive);
 
+			static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
+			if (ImGui::Checkbox("Show exits", &showle->IsActive))
+				showle->SetToggle(showle->IsActive);
+
+			static PlayerESP* plrESP = FeatureManager::GetFeature<PlayerESP>();
+			if (ImGui::Checkbox("Player ESP", &plrESP->IsActive))
+				plrESP->SetToggle(plrESP->IsActive);
+
 			ImGui::EndTabItem();
 		}
 
@@ -88,6 +96,14 @@ void MenuUI::Render() {
 			if (ImGui::Button("Print peas")) {
 				pg->TestFunc();
 			}
+
+			ImGui::Checkbox("FM Debug", &FeatureManager::debugMode);
+
+			static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
+			ImGui::Checkbox("ShowLE Debug", &showle->debugMode);
+
+			static PlayerESP* plresp = FeatureManager::GetFeature<PlayerESP>();
+			ImGui::Checkbox("PlrESP debug", &plresp->debugMode);
 
 			ImGui::EndTabItem();
 		}

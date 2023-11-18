@@ -7,18 +7,24 @@ void PlayerGetter::TestFunc() {
 		return;
 	}
 
-	HashSet* set = ReferenceHub::GetAllHubs();
-	size_t len = 0;
-	ReferenceHub** hubs = set->GetValues<ReferenceHub*>(&len);
+	/*ReferenceHub* local = ReferenceHub::GetLocalHub();
+	PlayerRoleManager* mngr = local->GetRoleManager();
+	PlayerRoleBase* role = mngr->GetRole();
 
-	for (size_t i = 0; i < len; i++) {
-		ReferenceHub* hub = hubs[i];
-		NicknameSync* nns = hub->GetNicknameSync();
+	Il2CppWrapClass* klass = (Il2CppWrapClass*)role->klass;
 
-		char* str = nns->GetDisplayName()->GetStringAnsi(true);
-		std::cout << "Hub#" << std::dec << i << ": " << str << std::endl;
-		delete[] str;
+	uint16_t cnt = klass->GetVTCount();
+	VirtualInvokeData* vtable = &klass->vtable;//klass->GetVTable();
+	std::cout << "Klass: 0x" << std::hex << klass << std::endl;
+	std::cout << "VTable Addr: 0x" << std::hex << &klass->vtable << std::endl;
+	std::cout << "Fixed Addr: 0x" << std::hex << vtable << std::endl;
+	std::cout << "VTable[" << cnt << "]: {" << std::endl;
+
+	for (uint16_t i = 0; i < cnt; i++) {
+		VirtualInvokeData data = vtable[i];
+		
+		std::cout << "\t[Ptr: 0x" << std::hex << data.methodPtr << ", method: 0x" << std::hex << data.method << "]" << std::endl;
 	}
 
-	delete[] hubs;
+	std::cout << "};" << std::endl;*/
 }

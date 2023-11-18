@@ -21,9 +21,12 @@ public:
 	NicknameSync* GetNicknameSync();
 	void* GetPlayerInteract();
 	void* GetPlayerStats();
-	void* GetRoleManager();
+	PlayerRoleManager* GetRoleManager();
 	void* GetPickupCoord();
 	void* GetServerRoles();
+
+	ETeam GetTeam();
+	bool IsAlive();
 
 	Il2CppWrapString* ToString();
 };

@@ -12,6 +12,8 @@
 #include <Psapi.h>
 #include <thread>
 #include <vector>
+#include <chrono>
+#include <ctime>
 
 #include <ntdll.h>
 
@@ -26,6 +28,7 @@
 #include <d2d1helper.h>
 
 #include <wincodec.h>
+#include <dwrite.h>
 
 #pragma endregion
 
@@ -56,8 +59,18 @@
 #define NS_UEngine i2cHashStr("UnityEngine")
 
 // SDK extensions
+#include "SDK/PlayerRoles/PlayerRoleBase.hpp"
+#include "SDK/PlayerRoles/PlayerRoleManager.hpp"
+
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
+
+#include "SDK/UnityEngine/Vector2.hpp"
+#include "SDK/UnityEngine/Bounds.hpp"
+#include "SDK/UnityEngine/Camera.hpp"
+#include "SDK/UnityEngine/Renderer.hpp"
+
+#include "SDK/Mirror/NetworkClient.hpp"
 
 #pragma endregion
 
@@ -83,6 +96,7 @@
 #include "Features/Client/Electrician.hpp"
 /// Visuals
 #include "Features/Visuals/Ambient.hpp"
+#include "Features/Visuals/ShowExits.hpp"
 #include "Features/Visuals/PlayerESP.hpp"
 /// Debug
 #include "Features/fDebug/PlayerGetter.hpp"

@@ -2,11 +2,72 @@
 
 #pragma region Custom render target
 
+Camera* m_crtCamera = nullptr;
 
+//TODO: CreateGradient
+bool CustomRenderTarget::CreateFormat(const wchar_t* font, UINT fontSize, IDWriteTextFormat** format, DWRITE_FONT_WEIGHT fw) {
+	if (!format)
+		return false;
+
+	// Check if format is already set
+	if (*format)
+		return true;
+
+	IDWriteFactory* fac = D2DUtils::GetWriteFactory();
+	if (!fac)
+		return false;
+
+	HRESULT hr = fac->CreateTextFormat(
+		font,
+		nullptr,
+		fw,
+		DWRITE_FONT_STYLE_NORMAL,
+		DWRITE_FONT_STRETCH_NORMAL,
+		fontSize,
+		L"",
+		format
+	);
+	if (FAILED(hr)) {
+		*format = nullptr;
+		return false;
+	}
+
+	return true;
+}
+void CustomRenderTarget::CalcTextSize(const wchar_t* str, IDWriteTextFormat* format, IDWriteTextLayout** layout, DWRITE_TEXT_METRICS* out) {
+	if (!format)
+		return;
+
+	// No need to check if its null as format must exist
+	IDWriteFactory* fac = D2DUtils::GetWriteFactory();
+
+	IDWriteTextLayout* llayout = nullptr;
+	if (!layout || !*layout) {
+		HRESULT hr = fac->CreateTextLayout(str, Functions::wstrlen((wchar_t*)str, 1024), format, 1920, 1080, &llayout);
+		if (FAILED(hr))
+			return;
+
+		if (layout)
+			*layout = llayout;
+	}
+	else llayout = *layout;
+
+	llayout->GetMetrics(out);
+}
+
+void CustomRenderTarget::UpdateCamera() {
+	if (Camera::GetMain())
+		m_crtCamera = Camera::GetMain();
+	else m_crtCamera = Camera::GetCurrent();
+}
+Camera* CustomRenderTarget::GetCamera() {
+	return m_crtCamera;
+}
 
 #pragma endregion
 
 ID2D1Factory* m_d2dFactory = nullptr;
+IDWriteFactory* m_d2dWriteFactory = nullptr;
 CustomRenderTarget* m_d2dRenderTarget = nullptr;
 
 __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
@@ -65,6 +126,7 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 
 	D2D1_SIZE_F size = m_d2dRenderTarget->GetSize();
 
+	m_d2dRenderTarget->UpdateCamera();
 	m_d2dRenderTarget->BeginDraw();
 	m_d2dRenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
 
@@ -72,6 +134,8 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	int H = static_cast<int>(size.height);
 
 	//TODO: Call d2d renders
+	ShowLarryExits::Render(m_d2dRenderTarget, W, H);
+	PlayerESP::Render(m_d2dRenderTarget, W, H);
 
 	HRESULT hr = m_d2dRenderTarget->EndDraw();
 
@@ -87,6 +151,16 @@ bool D2DUtils::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	return false;
 }
 
+IDWriteFactory* D2DUtils::GetWriteFactory() {
+	if (m_d2dWriteFactory)
+		return m_d2dWriteFactory;
+
+	HRESULT hr = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(m_d2dWriteFactory), reinterpret_cast<IUnknown**>(&m_d2dWriteFactory));
+	if (FAILED(hr))
+		return m_d2dWriteFactory = nullptr;
+
+	return m_d2dWriteFactory;
+}
 CustomRenderTarget* D2DUtils::GetRenderTarget() {
 	return m_d2dRenderTarget;
 }

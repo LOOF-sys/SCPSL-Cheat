@@ -9,10 +9,16 @@ public:
 		T value;
 	};
 
+	static void ClearCache();
+
 	template<typename T>
-	T* GetValues(size_t* cnt, T* arr = nullptr) {
+	T* GetValues(size_t* cnt) {
 		if (!cnt)
 			return nullptr;
+
+		void* cached_arr = nullptr;
+		if (IsCached(&cached_arr, cnt))
+			return (T*)cached_arr;
 
 		Il2CppWrapArray* _arr = nullptr;
 		_arr = GetFieldValue<Il2CppWrapArray*>(i2cHashStr("_slots"));
@@ -29,11 +35,16 @@ public:
 		if (!*cnt)
 			return nullptr;
 
-		T* result = (!arr ? new T[*cnt] : arr);
+		T* result = new T[*cnt];
 		size_t cntr = 0;
 		for (Slot<T> slot : slots)
 			result[cntr++] = slot.value;
 
+		AddCache(result, *cnt); // This will also overwrite the data in that cache
 		return result;
 	}
+
+private:
+	void AddCache(void* arr, size_t cnt);
+	bool IsCached(void** out_arr, size_t* cnt);
 };
