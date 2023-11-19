@@ -1,8 +1,7 @@
 #pragma once
 
-#if (!defined INCLUDED_INTO_MAIN)
 #include "il2cppwrap/Source.hpp"
-#endif
+Il2CppWrapImage* GetUECoreMdl();
 
 struct Vector3 {
 public:
@@ -250,3 +249,56 @@ public:
 	Il2CppWrapString* ToString();
 };
 void RFSetIl2CppContext(Il2CppContext* Context);
+
+class NetworkClient : public Il2CppWrapObject {
+public:
+	static Il2CppWrapClass* GetClass();
+
+	static bool IsActive();
+};
+void NWSetIl2CppContext(Il2CppContext* Context);
+
+class Camera : public Component {
+public:
+	static Il2CppWrapClass* GetClass();
+
+	static Camera* GetMain();
+	static Camera* GetCurrent();
+
+	float GetFOV();
+	void SetFOV(float fov);
+
+	// World to Viewport
+	Vector3 W2VP(Vector3 worldPos);
+	// World to Screen
+	Vector3 W2S(Vector3 worldPos);
+
+	Vector3 GetPosition();
+};
+void CMSetIl2CppContext(Il2CppContext* Context);
+
+struct Bounds {
+public:
+	Vector3 m_Center;
+	Vector3 m_Extents;
+};
+
+struct Vector2
+{
+	float x = 0;
+	float y = 0;
+
+	Vector2() {}
+	Vector2(float x, float y) { this->x = x; this->y = y; }
+};
+
+class Renderer : public Component {
+public:
+	static Il2CppWrapClass* GetClass();
+
+	Bounds GetBounds();
+	bool IsVisible();
+
+	//TODO: Extend this class with more functions
+};
+void RDSetIl2CppContext(Il2CppContext* Context);

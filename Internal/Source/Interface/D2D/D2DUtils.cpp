@@ -12,6 +12,7 @@
 #pragma region Custom render target
 
 Camera* m_crtCamera = nullptr;
+HWND D2DUtilsWindow = {};
 
 //TODO: CreateGradient
 bool CustomRenderTarget::CreateFormat(const wchar_t* font, UINT fontSize, IDWriteTextFormat** format, DWRITE_FONT_WEIGHT fw) {
@@ -97,7 +98,7 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 
 		float dpiX = 0, dpiY = 0;
 		//m_d2dFactory->GetDesktopDpi(&dpiX, &dpiY);
-		dpiX = dpiY = GetDpiForWindow(_g->window);
+		dpiX = dpiY = GetDpiForWindow(D2DUtilsWindow);
 
 		D2D1_RENDER_TARGET_PROPERTIES props = D2D1::RenderTargetProperties(
 			D2D1_RENDER_TARGET_TYPE_DEFAULT,
@@ -143,9 +144,7 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	int W = static_cast<int>(size.width);
 	int H = static_cast<int>(size.height);
 
-	//TODO: Call d2d renders
-	ShowLarryExits::Render(m_d2dRenderTarget, W, H);
-	PlayerESP::Render(m_d2dRenderTarget, W, H);
+	//TODO: ESP renders
 
 	HRESULT hr = m_d2dRenderTarget->EndDraw();
 

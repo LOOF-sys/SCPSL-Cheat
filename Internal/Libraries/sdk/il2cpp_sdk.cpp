@@ -1,9 +1,8 @@
-#pragma once
+#include "il2cpp_sdk.hpp"
 
-#include "il2cppwrap/Il2CppWrapV2.h"
-
-static Il2CppWrapImage* UECoreMdl = nullptr;
-static Il2CppWrapImage* GetUECoreMdl() {
+Il2CppWrapImage* UECoreMdl = nullptr;
+Il2CppWrapImage* GetUECoreMdl()
+{
 	if (UECoreMdl)
 		return UECoreMdl;
 
@@ -13,4 +12,3 @@ static Il2CppWrapImage* GetUECoreMdl() {
 	UECoreMdl = ctx->GetImage(i2cHashStr("UnityEngine.CoreModule.dll"));
 	return UECoreMdl;
 }
-#include "il2cpp_sdk.hpp"

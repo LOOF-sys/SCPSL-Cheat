@@ -1,5 +1,3 @@
-#pragma once
-
 class ImageStorage {
 public:
 	ImageStorage(Il2CppImage* img);

@@ -1,4 +1,4 @@
-#include "Include.hpp"
+#include "il2cpp_sdk.hpp"
 
 static Il2CppWrapClass* k_obj = nullptr;
 __forceinline Il2CppWrapClass* GetKObj() {

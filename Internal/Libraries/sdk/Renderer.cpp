@@ -1,6 +1,6 @@
-#include "Renderer.hpp"
+#include "il2cpp_sdk.hpp"
 
-Il2CppWrapClass* m_cKlass = nullptr;
+Il2CppWrapClass* RendererClass = nullptr;
 Il2CppContext* RendererContext = nullptr;
 
 void RDSetIl2CppContext(Il2CppContext* Context)
@@ -9,15 +9,15 @@ void RDSetIl2CppContext(Il2CppContext* Context)
 }
 
 Il2CppWrapClass* Renderer::GetClass() {
-	if (m_cKlass)
-		return m_cKlass;
+	if (RendererClass)
+		return RendererClass;
 
 	Il2CppWrapImage* img = RendererContext->GetImage(I2CHS(IMG_UECore));
 	if (!img)
 		return nullptr;
 
-	m_cKlass = img->GetClass(I2CHS("UnityEngine"), I2CHS("Renderer"));
-	return m_cKlass;
+	RendererClass = img->GetClass(I2CHS("UnityEngine"), I2CHS("Renderer"));
+	return RendererClass;
 }
 
 Bounds Renderer::GetBounds() {

@@ -145,7 +145,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>ntdll.lib;dxgi.lib;d3d11.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ntdll.lib;dxgi.lib;d3d11.lib;d2d1.lib;dwrite.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -182,18 +182,16 @@
     <ClInclude Include="Libraries\minhook\hde\table64.h" />
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
-    <ClInclude Include="Libraries\sdk\Include.hpp" />
     <ClInclude Include="Source\AntiCheat\AntiCheat.hpp" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
-    <ClInclude Include="Source\UnityEngine\Bounds.hpp" />
-    <ClInclude Include="Source\UnityEngine\Camera.hpp" />
+    <ClInclude Include="Source\Interface\D2D\Color.hpp" />
+    <ClInclude Include="Source\Interface\D2D\DXUtils.hpp" />
     <ClInclude Include="Source\Interface\Explorer.hpp" />
     <ClInclude Include="Source\GameAssembly\GameAssembly.hpp" />
     <ClInclude Include="Source\Interface\Interface.hpp" />
     <ClInclude Include="Source\ntdll.h" />
     <ClInclude Include="Source\Offsets\Offsets.hpp" />
     <ClInclude Include="Source\Source.hpp" />
-    <ClInclude Include="Source\UnityEngine\Renderer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Libraries\il2cppwrap\Il2CppWrap.cpp" />
@@ -228,16 +226,20 @@
     <ClCompile Include="Libraries\sdk\Component.cpp" />
     <ClCompile Include="Libraries\sdk\GameObject.cpp" />
     <ClCompile Include="Libraries\sdk\HashSet.cpp" />
+    <ClCompile Include="Libraries\sdk\il2cpp_sdk.cpp" />
+    <ClCompile Include="Libraries\sdk\NetworkClient.cpp" />
     <ClCompile Include="Libraries\sdk\ReferenceHub.cpp" />
     <ClCompile Include="Source\AntiCheat\AntiCheat.cpp" />
     <ClCompile Include="Source\Functions\Functions.cpp" />
-    <ClCompile Include="Source\UnityEngine\Camera.cpp" />
+    <ClCompile Include="Source\Interface\D2D\Color.cpp" />
+    <ClCompile Include="Source\Interface\D2D\D2DUtils.cpp" />
+    <ClCompile Include="Libraries\sdk\Camera.cpp" />
     <ClCompile Include="Source\Interface\Explorer.cpp" />
     <ClCompile Include="Source\GameAssembly\GameAssembly.cpp" />
     <ClCompile Include="Source\Interface\Interface.cpp" />
     <ClCompile Include="Source\Offsets\Offsets.cpp" />
     <ClCompile Include="Source\Source.cpp" />
-    <ClCompile Include="Source\UnityEngine\Renderer.cpp" />
+    <ClCompile Include="Libraries\sdk\Renderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Libraries\inline_syscall\inline_syscall.inl" />

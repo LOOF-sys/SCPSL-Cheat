@@ -1,6 +1,6 @@
-#include "Include.hpp"
+#include "il2cpp_sdk.hpp"
 
-Il2CppWrapClass* m_cKlass = nullptr;
+Il2CppWrapClass* ReferenceHubClass = nullptr;
 Il2CppContext* i2c_ctx = nullptr;
 
 void RFSetIl2CppContext(Il2CppContext* Context)
@@ -9,15 +9,15 @@ void RFSetIl2CppContext(Il2CppContext* Context)
 }
 
 Il2CppWrapClass* ReferenceHub::GetClass() {
-	if (m_cKlass)
-		return m_cKlass;
+	if (ReferenceHubClass)
+		return ReferenceHubClass;
 
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)
 		return nullptr;
 
-	m_cKlass = img->GetClass(NS_EMPTY, I2CHS("ReferenceHub"));
-	return m_cKlass;
+	ReferenceHubClass = img->GetClass(NS_EMPTY, I2CHS("ReferenceHub"));
+	return ReferenceHubClass;
 }
 
 HashSet* ReferenceHub::GetAllHubs() {
@@ -72,6 +72,6 @@ void* ReferenceHub::GetServerRoles() {
 }
 
 Il2CppWrapString* ReferenceHub::ToString() {
-	static Il2CppWrapMethod* ts = m_cKlass->GetMethod(I2CHS("ToString"), 0);
+	static Il2CppWrapMethod* ts = ReferenceHubClass->GetMethod(I2CHS("ToString"), 0);
 	return ts->GetAs<Il2CppWrapString* (__fastcall*)(ReferenceHub*)>()(this);
 }

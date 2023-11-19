@@ -138,16 +138,10 @@
     <ClInclude Include="Libraries\il2cppwrap\Storage\ImageStr.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Libraries\sdk\Include.hpp">
+    <ClInclude Include="Source\Interface\D2D\Color.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Source\UnityEngine\Camera.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\UnityEngine\Bounds.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\UnityEngine\Renderer.hpp">
+    <ClInclude Include="Source\Interface\D2D\DXUtils.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -272,10 +266,22 @@
     <ClCompile Include="Libraries\sdk\ReferenceHub.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\UnityEngine\Camera.cpp">
+    <ClCompile Include="Libraries\sdk\Camera.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\UnityEngine\Renderer.cpp">
+    <ClCompile Include="Libraries\sdk\Renderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Interface\D2D\Color.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Interface\D2D\D2DUtils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\sdk\NetworkClient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Libraries\sdk\il2cpp_sdk.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

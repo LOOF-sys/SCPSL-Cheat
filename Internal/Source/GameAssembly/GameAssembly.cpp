@@ -2,13 +2,8 @@
 #include "..\Source.hpp"
 #include "..\Functions\Functions.hpp"
 #include "minhook/MinHook.h"
-#include "sdk/Include.hpp"
-#include "il2cppwrap/IL2CppExports.h"
 #include "..\Interface\Interface.hpp"
 #include "sdk/il2cpp_sdk.hpp"
-
-#include "sdk\Camera.hpp"
-#include "sdk\Renderer.hpp"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -191,7 +186,7 @@ namespace GameAssembly // Rt = Run Time
 
     void RenderEsp(ESP_SETTINGS EspSettings)
     {
-        Interface::Log("Esp Render call");
+
     }
 
     void SetFreeCamState(bool Indicator)

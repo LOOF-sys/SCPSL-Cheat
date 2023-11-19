@@ -1,6 +1,6 @@
-#include "Camera.hpp"
+#include "il2cpp_sdk.hpp"
 
-Il2CppWrapClass* m_cKlass = nullptr;
+Il2CppWrapClass* CameraClass = nullptr;
 Il2CppContext* CameraContext = nullptr;
 
 void CMSetIl2CppContext(Il2CppContext* Context)
@@ -9,15 +9,15 @@ void CMSetIl2CppContext(Il2CppContext* Context)
 }
 
 Il2CppWrapClass* Camera::GetClass() {
-	if (m_cKlass)
-		return m_cKlass;
+	if (CameraClass)
+		return CameraClass;
 
 	Il2CppWrapImage* img = CameraContext->GetImage(I2CHS(IMG_UECore));
 	if (!img)
 		return nullptr;
 
-	m_cKlass = img->GetClass(I2CHS("UnityEngine"), I2CHS("Camera"));
-	return m_cKlass;
+	CameraClass = img->GetClass(I2CHS("UnityEngine"), I2CHS("Camera"));
+	return CameraClass;
 }
 
 Camera* Camera::GetMain() {

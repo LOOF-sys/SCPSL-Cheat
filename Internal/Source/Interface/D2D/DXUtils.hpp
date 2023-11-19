@@ -1,10 +1,6 @@
-#if (!INCLUDED_INTO_MAIN)
 #include "..\..\Source.hpp"
+#include "sdk\il2cpp_sdk.hpp"
 #include <dwrite.h>
-#include "imgui/imgui.h"
-#endif
-#include "sdk\Camera.hpp"
-#include "sdk\Renderer.hpp"
 
 class Color;
 class CustomRenderTarget : public ID2D1RenderTarget {
