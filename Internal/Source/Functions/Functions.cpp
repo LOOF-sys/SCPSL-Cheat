@@ -111,6 +111,14 @@ namespace Functions // functions contains all essential functions that can be cr
 		return true;
 	}
 
+	bool CreateHookAndEnable(PVOID Target, PVOID Detour, void** OriginalFunction)
+	{
+		bool Result = CreateHook(Target, Detour, OriginalFunction);
+		if (!Result) return false;
+		if (MH_EnableHook(Target) != MH_OK) return false;
+		return true;
+	}
+
 	bool EnableHooks()
 	{
 		if (MH_EnableHook(MH_ALL_HOOKS) != MH_OK)

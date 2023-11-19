@@ -14,6 +14,7 @@ namespace Functions
 	void ExitProcess();
 	void InitalizeFunctions(PVOID BaseAddress);
 	bool CreateHook(PVOID Target, PVOID Detour, void** OriginalFunction);
+	bool CreateHookAndEnable(PVOID Target, PVOID Detour, void** OriginalFunction);
 	bool EnableHooks();
 	void mbstowcs(wchar_t* Destination, const char* Source, uintptr_t length);
 	void wcstombs(char* Destination, wchar_t* Source, uintptr_t length);

@@ -35,6 +35,7 @@ using SetNoclipActive_t = void(*)(PVOID This, bool Active);
 using TeslaGatePlayerInDamageRadius_t = bool(*)(PVOID This, PVOID GameObject);
 using KillLocalPlayer_t = void(*)(PVOID This, PVOID Handler);
 using GetAmbientLight_t = float(*)(Il2CppObject* This);
+using RecoilHandler_t = void(*)(Il2CppObject* This, PVOID Settings, Il2CppObject* Weapon, float Recoil);
 
 // function pointers
 Il2CppFunction_t GetPosition;
@@ -45,6 +46,7 @@ SetNoclipActive_t SetNoclipActive;
 TeslaGatePlayerInDamageRadius_t TeslaGatePlayerInDamageRadius;
 KillLocalPlayer_t KillLocalPlayer;
 GetAmbientLight_t GetAmbientLight;
+RecoilHandler_t RecoilHandler;
 
 /* (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name) */
 bool VelocityForStateHookEnabled = false;
@@ -89,6 +91,15 @@ float GetAmbientLightHook(Il2CppObject* This)
     return (GetAmbientLightHookEnabled ? 1.f : GetAmbientLight(This));
 }
 
+uint64_t RecoilHandlerHookRecoilAmount = 0;
+bool RecoilHandlerHookEnabled = false;
+void RecoilHandlerHook(Il2CppObject* This, PVOID Settings, Il2CppObject* Weapon, float Recoil)
+{
+    if (!RecoilHandlerHookEnabled) return RecoilHandler(This, Settings, Weapon, Recoil);
+    if (!RecoilHandlerHookRecoilAmount) return RecoilHandler(This, Settings, Weapon, 0);
+    return RecoilHandler(This, Settings, Weapon, (Recoil / RecoilHandlerHookRecoilAmount));
+}
+
 /* globals */
 Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
@@ -100,6 +111,7 @@ Il2CppWrapClass* PlayerStats = {};
 Il2CppWrapClass* FpcNoclip = {};
 Il2CppWrapClass* TeslaGate = {};
 Il2CppWrapClass* StandardRoleBase = {};
+Il2CppWrapClass* RecoilShake = {};
 
 namespace GameAssembly // Rt = Run Time
 {
@@ -122,6 +134,9 @@ namespace GameAssembly // Rt = Run Time
 
         // il2cpp sdk init
         RFSetIl2CppContext(context);
+        CMSetIl2CppContext(context);
+        RDSetIl2CppContext(context);
+        NWSetIl2CppContext(context);
 
         GameAssemblyModule = context->GetImage(i2cHashStr("Assembly-CSharp.dll"));
         FirstPersonMovementModule = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FirstPersonMovementModule"));
@@ -132,9 +147,10 @@ namespace GameAssembly // Rt = Run Time
         FpcNoclip = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcNoclip"));
         TeslaGate = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("TeslaGate"));
         StandardRoleBase = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcStandardRoleBase"));
-        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !ReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase)
+        RecoilShake = GameAssemblyModule->GetClass(i2cHashStr("CameraShaking"), i2cHashStr("RecoilShake"));
+        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !ReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake)
         {
-            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << ReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << std::endl;
+            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << ReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << "\n" << RecoilShake << std::endl;
             return;
         }
 
@@ -189,6 +205,24 @@ namespace GameAssembly // Rt = Run Time
 
     }
 
+    void ChangeRecoil(bool State, uint64_t RecoilDivisor)
+    {
+        if (!RecoilHandler)
+        {
+            Interface::Log("Recoil initalized");
+            Il2CppWrapMethod* RecoilHandlerMethod = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3);
+            if (!RecoilHandlerMethod)
+            {
+                Interface::Log("Recoil method could not be located");
+                return;
+            }
+            if (!Functions::CreateHookAndEnable(RecoilHandlerMethod->methodPtr, RecoilHandlerHook, (void**)&RecoilHandler)) return;
+        }
+        RecoilHandlerHookEnabled = State;
+        RecoilHandlerHookRecoilAmount = RecoilDivisor;
+        Interface::Log("Recoil set");
+    }
+
     void SetFreeCamState(bool Indicator)
     {
         Interface::Log("Free Cam request");
@@ -198,13 +232,14 @@ namespace GameAssembly // Rt = Run Time
     {
         if (!GetAmbientLight)
         {
+            Interface::Log("Full Bright Initalized");
             Il2CppWrapProperty* AmbientLightProperty = StandardRoleBase->GetProperty(i2cHashStr("AmbientLight"));
             if (!AmbientLightProperty)
             {
                 Interface::Log("Property does not exist");
                 return;
             }
-            if (!Functions::CreateHook(AmbientLightProperty->get->methodPtr, GetAmbientLightHook, (void**)&GetAmbientLight)) return;
+            if (!Functions::CreateHookAndEnable(AmbientLightProperty->get->methodPtr, GetAmbientLightHook, (void**)&GetAmbientLight)) return;
         }
         GetAmbientLightHookEnabled = Indicator;
         Interface::Log("Full bright set");

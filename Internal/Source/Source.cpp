@@ -110,10 +110,11 @@ void MainFunction()
     freopen("conout$", "w", stderr);
     /* console setup end*/ // from this point onward console debugging is viable (but not recommended)
 
-    std::cout << "Cheat Injected" << std::endl;
+    std::cout << "Cheat Injected" << std::endl; // cheat crashes constantly do to a race condition
 
     /* overlay setup */
     while (!Functions::GetModuleHandleW(L"d3d11.dll")) continue; // wait for d3d to be loaded
+    Sleep(1); // hopefully solve race condition problems
     kiero::init(kiero::RenderType::D3D11); // initalizes minhook aswell
     kiero::bind(8, (void**)&Present, (PVOID)PresentHook);
     /* overlay setup end */

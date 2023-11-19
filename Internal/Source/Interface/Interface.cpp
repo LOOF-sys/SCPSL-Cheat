@@ -68,6 +68,8 @@ bool Aimbot = false;
 bool TeamKill = false;
 bool Triggerbot = false;
 bool SilentAim = false;
+bool ReducedRecoil = false;
+uint64_t RecoilAmount = 0;
 AIMING_AT AimFor = AIMING_AT_RANDOM;
 
 // esp globals
@@ -234,6 +236,8 @@ namespace Interface
                     ImGui::Checkbox("Team Kill", &TeamKill);
                     ImGui::Checkbox("Triggerbot", &Triggerbot);
                     ImGui::Checkbox("Silent Aim", &SilentAim);
+                    if (ImGui::Checkbox("Recoil Reducer", &ReducedRecoil)) GameAssembly::ChangeRecoil(ReducedRecoil, RecoilAmount);
+                    if (ImGui::SliderInt("Recoil Divisor", (int*)&RecoilAmount, 0, 10)) GameAssembly::ChangeRecoil(ReducedRecoil, RecoilAmount);
                     if (ImGui::Button("Head")) AimFor = AIMING_AT_HEAD; ImGui::SameLine();
                     if (ImGui::Button("Torso")) AimFor = AIMING_AT_TORSO; ImGui::SameLine();
                     if (ImGui::Button("Random")) AimFor = AIMING_AT_RANDOM;
