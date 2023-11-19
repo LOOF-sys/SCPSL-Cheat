@@ -1,5 +1,6 @@
-#include "..\..\Source.hpp"
-#include "imgui/imgui.h"
+#if (!INCLUDED_INTO_MAIN)
+#include "DXUtils.hpp"
+#endif
 
 class Color {
 public:

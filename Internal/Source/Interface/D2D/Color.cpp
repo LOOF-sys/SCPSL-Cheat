@@ -1,6 +1,4 @@
-#include "..\..\Source.hpp"
-#include "..\DXUtils.hpp"
-#include "imgui/imgui.h"
+#include "Color.hpp"
 
 __forceinline void HSVHelper(float h, float s, float v, float* r, float* g, float* b) {
 	// We dont need to check if the float*'s are valid as its

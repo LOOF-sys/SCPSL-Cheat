@@ -7,6 +7,9 @@
 #include "..\Interface\Interface.hpp"
 #include "sdk/il2cpp_sdk.hpp"
 
+#include "sdk\Camera.hpp"
+#include "sdk\Renderer.hpp"
+
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
 #define AlertDebuggerInDepth(Text, ExtraInfo) Functions::ThrowDebugException(Text, ExtraInfo)

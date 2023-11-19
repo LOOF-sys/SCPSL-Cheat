@@ -1,4 +1,13 @@
-#include "..\..\Source.hpp"
+#include "DXUtils.hpp"
+#include "..\..\Functions\Functions.hpp"
+#include "..\Interface.hpp"
+
+#define INTERNAL_LOGGING 1
+#if (INTERNAL_LOGGING)
+#define Logger(msg) Interface::Log(msg)
+#else
+#define Logger(msg) std::cout << msg << std::endl;
+#endif
 
 #pragma region Custom render target
 
@@ -43,7 +52,7 @@ void CustomRenderTarget::CalcTextSize(const wchar_t* str, IDWriteTextFormat* for
 
 	IDWriteTextLayout* llayout = nullptr;
 	if (!layout || !*layout) {
-		HRESULT hr = fac->CreateTextLayout(str, Functions::wstrlen((wchar_t*)str, 1024), format, 1920, 1080, &llayout);
+		HRESULT hr = fac->CreateTextLayout(str, Functions::wstrlen((wchar_t*)str), format, 1920, 1080, &llayout);
 		if (FAILED(hr))
 			return;
 
@@ -75,8 +84,9 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 
 	if (!m_d2dFactory) {
 		hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &m_d2dFactory);
-		if (FAILED(hr)) {
-			logger->Error("Failed to create d2d factory");
+		if (FAILED(hr))
+		{
+			Logger("Failed to create d2d factory");
 			return -1;
 		}
 	}
@@ -116,7 +126,7 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 		HRESULT res = swap->GetBuffer(0, IID_PPV_ARGS(&surface));
 
 		if (FAILED(res)) {
-			logger->Error("Failed to get surface");
+			Logger("Failed to get surface");
 			return;
 		}
 	}
