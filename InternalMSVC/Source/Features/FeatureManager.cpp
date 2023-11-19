@@ -74,8 +74,11 @@ void __fastcall OnUnityUpdate(void* npls) {
 				ReferenceHub* rh = hubs[i];
 				bool isLocal = rh == localRh;
 
-				for (Feature* ft : plrUpdates)
+				for (Feature* ft : plrUpdates) {
+					Functions::SetVEHLocation("Update");
 					ft->UpdateWithPlr(rh, isLocal);
+					Functions::RemoveLastVEHLocation();
+				}
 			}
 		}
 	}
@@ -97,7 +100,7 @@ void FeatureManager::RegisterFeatures() {
 
 	// Combat
 	{
-
+		AddFeature<RecoilReducer>();
 	}
 
 	// Visuals

@@ -135,7 +135,9 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 
 	//TODO: Call d2d renders
 	ShowLarryExits::Render(m_d2dRenderTarget, W, H);
+	Functions::SetVEHLocation("Render");
 	PlayerESP::Render(m_d2dRenderTarget, W, H);
+	Functions::RemoveLastVEHLocation();
 
 	HRESULT hr = m_d2dRenderTarget->EndDraw();
 

@@ -94,6 +94,8 @@
 #include "Features/FeatureManager.hpp"
 /// Client
 #include "Features/Client/Electrician.hpp"
+/// Combat
+#include "Features/Combat/RecoilReducer.hpp"
 /// Visuals
 #include "Features/Visuals/Ambient.hpp"
 #include "Features/Visuals/ShowExits.hpp"

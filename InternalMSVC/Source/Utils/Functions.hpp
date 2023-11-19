@@ -17,6 +17,12 @@ namespace Functions {
 
 	__declspec(noinline) void ThrowDebugException(const char* reason, uintptr_t indicator);
 	__declspec(noinline) void DebugInformation(const char* message);
+
+	void RegisterVEH();
+	void UnregisterVEH();
+
+	void SetVEHLocation(const char* loc);
+	void RemoveLastVEHLocation();
 }
 
 // Adding definitions so you dont need to type out Functions:: every time

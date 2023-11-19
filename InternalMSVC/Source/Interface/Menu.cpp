@@ -57,6 +57,22 @@ void MenuUI::Render() {
 		}
 
 		if (ImGui::BeginTabItem("Combat")) {
+			static RecoilReducer* recoil = FeatureManager::GetFeature<RecoilReducer>();
+			if (ImGui::Checkbox("Recoil reducer", &recoil->IsActive))
+				recoil->SetToggle(recoil->IsActive);
+			if (recoil->IsActive) {
+				
+
+				if (recoil->noRecoil)
+					ImGui::BeginDisabled();
+				ImGui::SliderFloat("Reduction", &recoil->reduction, 1.f, 10.f);
+				if (recoil->noRecoil)
+					ImGui::EndDisabled();
+
+				ImGui::SameLine();
+				ImGui::Checkbox("No Recoil", &recoil->noRecoil);
+			}
+
 			ImGui::Checkbox("Aimbot", &tmpBool);
 			ImGui::SameLine();
 			static int hitTmp = 0;

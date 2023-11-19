@@ -98,3 +98,63 @@ __declspec(noinline) void Functions::ThrowDebugException(const char* reason, uin
 __declspec(noinline) void Functions::DebugInformation(const char* message) {
 	return;
 }
+
+#pragma region VEH
+
+bool m_bIsLocationSet = false;
+const char* m_strLocation = nullptr;
+LONG VEHFunc(_EXCEPTION_POINTERS* ex) {
+	if (m_bIsLocationSet) {
+		CONTEXT* ctx = ex->ContextRecord;
+
+		std::ostringstream ss;
+		ss << "Crash at: " << m_strLocation << std::endl;
+		ss << "RIP: 0x" << std::hex << ctx->Rip << std::endl;
+		ss << "RSI: 0x" << std::hex << ctx->Rsi << std::endl;
+		ss << "RAX: 0x" << std::hex << ctx->Rax << std::endl;
+		ss << "RBX: 0x" << std::hex << ctx->Rbx << std::endl;
+		ss << "RCX: 0x" << std::hex << ctx->Rcx << std::endl;
+		ss << "RDX: 0x" << std::hex << ctx->Rdx << std::endl;
+		ss << "RSP: 0x" << std::hex << ctx->Rsp << std::endl;
+
+		logger->Error(ss.str().c_str());
+	}
+	else {
+		CONTEXT* ctx = ex->ContextRecord;
+
+		std::ostringstream ss;
+		ss << "Crash at: Unknown" << std::endl;
+		ss << "RIP: 0x" << std::hex << ctx->Rip << std::endl;
+		ss << "RSI: 0x" << std::hex << ctx->Rsi << std::endl;
+		ss << "RAX: 0x" << std::hex << ctx->Rax << std::endl;
+		ss << "RBX: 0x" << std::hex << ctx->Rbx << std::endl;
+		ss << "RCX: 0x" << std::hex << ctx->Rcx << std::endl;
+		ss << "RDX: 0x" << std::hex << ctx->Rdx << std::endl;
+		ss << "RSP: 0x" << std::hex << ctx->Rsp << std::endl;
+
+		logger->Error(ss.str().c_str());
+	}
+
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+void* vehHandle = nullptr;
+void Functions::RegisterVEH() {
+	vehHandle = AddVectoredExceptionHandler(0xff, VEHFunc);
+}
+void Functions::UnregisterVEH() {
+	if (!vehHandle)
+		return;
+
+	RemoveVectoredExceptionHandler(vehHandle);
+}
+
+void Functions::SetVEHLocation(const char* loc) {
+	m_bIsLocationSet = true;
+	m_strLocation = loc;
+}
+void Functions::RemoveLastVEHLocation() {
+	m_bIsLocationSet = false;
+}
+
+#pragma endregion
