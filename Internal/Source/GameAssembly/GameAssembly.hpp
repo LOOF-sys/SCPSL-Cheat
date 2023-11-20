@@ -25,7 +25,7 @@ struct ESP_SETTINGS // by default esp has boxes with team color, team name and u
 namespace GameAssembly
 {
 	void TestFeature();
-	void RenderEsp(ESP_SETTINGS EspSettings);
+	void RenderEsp(IDXGISwapChain* This, ESP_SETTINGS EspSettings);
 	void SetInfiniteStamina(bool Enabled);
 	void SetNoclipState(bool State);
 	void SetClientGodmode(bool State);

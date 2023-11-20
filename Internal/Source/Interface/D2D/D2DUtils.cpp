@@ -80,7 +80,7 @@ ID2D1Factory* m_d2dFactory = nullptr;
 IDWriteFactory* m_d2dWriteFactory = nullptr;
 CustomRenderTarget* m_d2dRenderTarget = nullptr;
 
-__forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
+HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 	HRESULT hr = S_OK;
 
 	if (!m_d2dFactory) {

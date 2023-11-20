@@ -51,6 +51,7 @@ using TeslaGatePlayerInDamageRadius_t = bool(*)(PVOID This, PVOID GameObject);
 using KillLocalPlayer_t = void(*)(PVOID This, PVOID Handler);
 using GetAmbientLight_t = float(*)(Il2CppObject* This);
 using RecoilHandler_t = void(*)(Il2CppObject* This, PVOID Settings, Il2CppObject* Weapon, float Recoil);
+using CentralServerConstructor_t = void(*)(PVOID This);
 
 // function pointers
 Il2CppFunction_t GetPosition;
@@ -62,6 +63,7 @@ TeslaGatePlayerInDamageRadius_t TeslaGatePlayerInDamageRadius;
 KillLocalPlayer_t KillLocalPlayer;
 GetAmbientLight_t GetAmbientLight;
 RecoilHandler_t RecoilHandler;
+CentralServerConstructor_t CentralServerConstructor;
 
 /* (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name) */
 bool VelocityForStateHookEnabled = false;
@@ -115,6 +117,15 @@ void RecoilHandlerHook(Il2CppObject* This, PVOID Settings, Il2CppObject* Weapon,
     return RecoilHandler(This, Settings, Weapon, (Recoil / RecoilHandlerHookRecoilAmount));
 }
 
+uint64_t CentralServerConstructorHookCalls = 0;
+bool CentralServerConstructorHookEnabled = true;
+void CentralServerConstructorHook(PVOID This)
+{
+    if (!CentralServerConstructorHookEnabled) return CentralServerConstructor(This);
+    if (CentralServerConstructorHookCalls > 1000) CentralServerConstructorHookEnabled = false; // since theres a million thread running we just do a bool + the compile time errors go wild
+    ++CentralServerConstructorHookCalls;
+}
+
 /* globals */
 Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
@@ -127,8 +138,9 @@ Il2CppWrapClass* FpcNoclip = {};
 Il2CppWrapClass* TeslaGate = {};
 Il2CppWrapClass* StandardRoleBase = {};
 Il2CppWrapClass* RecoilShake = {};
+Il2CppWrapClass* CentralServer = {};
 std::map<ETeam, Color*> TeamColors = {};
-std::vector<EspData> Players = {};
+CustomRenderTarget* RenderTarget = {};
 Color32* DefaultColor = {};
 bool TeamColorsLoaded = false;
 
@@ -168,6 +180,7 @@ namespace GameAssembly // Rt = Run Time
         TeslaGate = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("TeslaGate"));
         StandardRoleBase = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcStandardRoleBase"));
         RecoilShake = GameAssemblyModule->GetClass(i2cHashStr("CameraShaking"), i2cHashStr("RecoilShake"));
+        CentralServer = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("CentralServer"));
         if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !GReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake)
         {
             std::cout << "FATAL ERROR, CORE CLASS COULD NOT BE LOCATED, LOGS:" << std::endl;
@@ -179,21 +192,21 @@ namespace GameAssembly // Rt = Run Time
         PVOID DealDamageAddress = PlayerStats->GetMethod("DealDamage", 1)->methodPtr;
         PVOID KillLocalPlayerAddress = PlayerStats->GetMethod("KillPlayer", 1)->methodPtr;
         PVOID TeslaGatePlayerInDamageRadiusAddress = TeslaGate->GetMethod("PlayerInHurtRange", 1)->methodPtr;
+        PVOID RecoilHandlerAddress = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3)->methodPtr;
+        PVOID CentralServerConstructorAddress = CentralServer->GetMethod(i2cHashStr(".ctor"), 0)->methodPtr;
         if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
         if (!Functions::CreateHook(DealDamageAddress, DealDamageHook, (void**)&DealDamage)) return;
         if (!Functions::CreateHook(TeslaGatePlayerInDamageRadiusAddress, TeslaGatePlayerInDamageRadiusHook, (void**)&TeslaGatePlayerInDamageRadius)) return;
         if (!Functions::CreateHook(KillLocalPlayerAddress, KillLocalPlayerHook, (void**)&KillLocalPlayer)) return;
+        if (!Functions::CreateHook(RecoilHandlerAddress, RecoilHandlerHook, (void**)&RecoilHandler)) return;
+        if (!Functions::CreateHook(CentralServerConstructorAddress, CentralServerConstructorHook, (void**)&CentralServerConstructor)) return;
         if (!Functions::EnableHooks()) return;
         std::cout << "Loaded (fixes crashing sometimes)" << std::endl;
+        while (CentralServerConstructorHookEnabled) continue; // wait for the hook to be called to know that il2cpp has been fully loaded
 	}
 
     void InitalizeLateHooks()
     {
-        // Hook recoil handlers
-        Il2CppWrapMethod* RecoilHandlerMethod = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3);
-        while (!RecoilHandlerMethod) RecoilHandlerMethod = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3);
-        if (!Functions::CreateHookAndEnable(RecoilHandlerMethod->methodPtr, RecoilHandlerHook, (void**)&RecoilHandler)) return;
-
         // hook lighting handlers
         Il2CppWrapProperty* AmbientLightProperty = StandardRoleBase->GetProperty(i2cHashStr("AmbientLight"));
         while (!AmbientLightProperty) AmbientLightProperty = StandardRoleBase->GetProperty(i2cHashStr("AmbientLight"));
@@ -236,7 +249,7 @@ namespace GameAssembly // Rt = Run Time
         DealDamageHookEnabled = State;
     }
 
-    void RenderEsp(ESP_SETTINGS EspSettings)
+    void RenderEsp(IDXGISwapChain* SwapChain, ESP_SETTINGS EspSettings)
     {
         if (!TeamColorsLoaded)
         {
@@ -251,11 +264,38 @@ namespace GameAssembly // Rt = Run Time
             TeamColorsLoaded = true;
         }
 
-        Players.clear();
         HashSet* AllHubs = ReferenceHub::GetAllHubs();
         uint64_t Count = 0;
         ReferenceHub** Hubs = AllHubs->GetValues<ReferenceHub*>(&Count);
         ReferenceHub* LocalHub = ReferenceHub::GetLocalHub();
+
+        if (!RenderTarget)
+        {
+            IDXGISurface* Surface = {};
+            if (FAILED(SwapChain->GetBuffer(0, IID_PPV_ARGS(&Surface))))
+            {
+                Interface::Log("RenderTarget failed to load");
+                return;
+            }
+            
+            if (FAILED(CreateFactoryAndRenderTarget(Surface)))
+            {
+                Interface::Log("RenderTarget failed to create");
+                return;
+            }
+            RenderTarget = D2DUtils::GetRenderTarget();
+        }
+        RenderTarget->UpdateCamera();
+        RenderTarget->BeginDraw();
+        RenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
+
+        IDWriteTextFormat* TextFormat = nullptr;
+        Camera* CurrentCamera = RenderTarget->GetCamera();
+        if (!RenderTarget->CreateFormat(L"Verdana", 12, &TextFormat))
+        {
+            Interface::Log("Failed to create format");
+            return;
+        }
 
         // initalize all players into vector
         for (uint64_t i = 0; i < Count; i++)
@@ -268,23 +308,7 @@ namespace GameAssembly // Rt = Run Time
             EspProfile.name = Nickname->GetDisplayName();
             EspProfile.color = TeamColors[CurrentHub->GetTeam()];
             EspProfile.pos = CurrentHub->GetTransform()->GetPosition() + Vector3(0, 1, 0);
-        }
 
-        // class that niggerslayer made so you need to do shit with cause better code
-        CustomRenderTarget* RenderTarget = {};
-        RenderTarget->UpdateCamera();
-
-        IDWriteTextFormat* TextFormat = nullptr;
-        Camera* CurrentCamera = RenderTarget->GetCamera();
-        if (!RenderTarget->CreateFormat(L"Verdana", 12, &TextFormat))
-        {
-            Interface::Log("Failed to create format");
-            return;
-        }
-
-        for (uint64_t i = 0; i < Players.size(); i++)
-        {
-            EspData EspProfile = Players[i];
             Vector3 ScreenPosition = CurrentCamera->W2S(EspProfile.pos);
             if (ScreenPosition.z < 0) continue;
 
@@ -297,7 +321,13 @@ namespace GameAssembly // Rt = Run Time
 
             Color* TeamColor = EspProfile.color;
             if (!TeamColor) TeamColor = DefaultColor;
-            RenderTarget->DrawTextA(PlayerName->GetString(), PlayerName->len, TextFormat, Box, TeamColor->GetBrush(RenderTarget));
+            RenderTarget->DrawTextA(PlayerName->GetString(), PlayerName->len, TextFormat, &Box, TeamColor->GetBrush(RenderTarget));
+        }
+
+        if (RenderTarget->EndDraw() == D2DERR_RECREATE_TARGET)
+        {
+            RenderTarget->Release();
+            RenderTarget = nullptr;
         }
     }
 

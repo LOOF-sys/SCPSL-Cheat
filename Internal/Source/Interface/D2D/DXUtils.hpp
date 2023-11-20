@@ -25,3 +25,4 @@ namespace D2DUtils {
 	IDWriteFactory* GetWriteFactory();
 	CustomRenderTarget* GetRenderTarget();
 }
+HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf);

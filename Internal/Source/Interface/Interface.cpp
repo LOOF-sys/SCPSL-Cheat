@@ -305,7 +305,7 @@ namespace Interface
         // checkboxes
         if (Aimbot) GameAssembly::AimbotScan(AimFor, TeamKill);
         if (SilentAim) GameAssembly::SilentAimScan(AimFor, TeamKill);
-        if (ESPEnabled) GameAssembly::RenderEsp(EspSettings);
+        if (ESPEnabled) GameAssembly::RenderEsp(This, EspSettings);
         if (ExplorerEnabled) RenderTreeView();
 
         ImGui::EndFrame();
