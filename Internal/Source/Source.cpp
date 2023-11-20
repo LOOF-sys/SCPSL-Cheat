@@ -122,6 +122,7 @@ void MainFunction()
     HMODULE GameAssembly = {};
     while (!GameAssembly) GameAssembly = Functions::GetModuleHandleW(L"GameAssembly.dll");
     GameAssembly::InitalizeGameAssembly(GameAssembly);
+    GameAssembly::InitalizeLateHooks(); // initalizes feature hooks
 }
 
 int __stdcall DllMain(HMODULE hModule, DWORD CallReason, PVOID Reserved)

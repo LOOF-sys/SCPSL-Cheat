@@ -36,5 +36,6 @@ namespace GameAssembly
 	void TriggerBot(bool TeamKill);
 	void SilentAimScan(AIMING_AT Aiming, bool TeamKill);
 	void InitalizeGameAssembly(HMODULE GameAssembly);
+	void InitalizeLateHooks();
 	void ChangeRecoil(bool State, uint64_t RecoilDivisor);
 }

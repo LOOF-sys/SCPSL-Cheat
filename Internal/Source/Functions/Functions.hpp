@@ -27,6 +27,8 @@ namespace Functions
 	HMODULE GetModuleHandleW(LPCWSTR ModuleName);
 	PVOID GetProcAddress(HMODULE Module, LPCSTR RoutineName);
 	LPCSTR BoolToString(bool Value);
+	BOOL VirtualFree(PVOID Address, uint64_t Size, DWORD FreeType);
+	PVOID VirtualAlloc(PVOID Address, uint64_t Size, DWORD AllocationType, DWORD Protection);
 
 	template <typename AutoType>
 	__forceinline void ReformatVector(std::vector<AutoType>& Vector, uint64_t MaxSize)
@@ -46,4 +48,24 @@ namespace Functions
 		Callback.Callback = Function;
 		Functions::NtSetInformationProcess(NtCurrentProcess, (PROCESSINFOCLASS)0x28, &Callback, sizeof(Callback));
 	}
+}
+
+__forceinline PVOID SecureAlloc(uint64_t Size, DWORD Protection)
+{
+	return Functions::VirtualAlloc(nullptr, Size, MEM_COMMIT | MEM_RESERVE, Protection);
+}
+
+__forceinline bool SecureFree(PVOID Address)
+{
+	return Functions::VirtualFree(Address, 0, MEM_RELEASE);
+}
+
+__forceinline PVOID fastalloc(unsigned long long Size)
+{
+	return SecureAlloc(Size, PAGE_READWRITE);
+}
+
+__forceinline void fastfree(void* Address)
+{
+	SecureFree(Address);
 }

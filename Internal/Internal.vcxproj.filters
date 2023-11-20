@@ -284,6 +284,9 @@
     <ClCompile Include="Libraries\sdk\il2cpp_sdk.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Libraries\sdk\PlayerRoleBase.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Libraries\inline_syscall\inline_syscall.inl">

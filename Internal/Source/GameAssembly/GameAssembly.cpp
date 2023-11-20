@@ -4,6 +4,7 @@
 #include "minhook/MinHook.h"
 #include "..\Interface\Interface.hpp"
 #include "sdk/il2cpp_sdk.hpp"
+#include "..\Interface\D2D\Color.hpp"
 
 #if (DEBUG_MODE)
 #define AlertDebugger(Text) Functions::ThrowDebugException(Text, 0);
@@ -24,6 +25,20 @@ struct ESP_SETTINGS // by default esp has boxes with team color, team name and u
     bool MedkitEsp;
     bool Tracers;
     bool Skeletons;
+};
+
+struct EspData
+{
+    bool updated; // This exists to mitigate memory leaks
+
+    Il2CppWrapString* name;
+    wchar_t* role;
+    wchar_t* item;
+
+    Color* color;
+
+    Vector3 pos;
+    Bounds bounds;
 };
 
 // typedefs
@@ -105,13 +120,17 @@ Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
 Il2CppWrapClass* FirstPersonMovementModule = {};
 Il2CppWrapClass* PlayerMovementState = {};
-Il2CppWrapClass* ReferenceHub = {};
+Il2CppWrapClass* GReferenceHub = {}; // renamed to avoid conflict
 Il2CppWrapClass* IMovementSpeedModifier = {};
 Il2CppWrapClass* PlayerStats = {};
 Il2CppWrapClass* FpcNoclip = {};
 Il2CppWrapClass* TeslaGate = {};
 Il2CppWrapClass* StandardRoleBase = {};
 Il2CppWrapClass* RecoilShake = {};
+std::map<ETeam, Color*> TeamColors = {};
+std::vector<EspData> Players = {};
+Color32* DefaultColor = {};
+bool TeamColorsLoaded = false;
 
 namespace GameAssembly // Rt = Run Time
 {
@@ -137,20 +156,22 @@ namespace GameAssembly // Rt = Run Time
         CMSetIl2CppContext(context);
         RDSetIl2CppContext(context);
         NWSetIl2CppContext(context);
+        PRSetIl2CppContext(context);
 
         GameAssemblyModule = context->GetImage(i2cHashStr("Assembly-CSharp.dll"));
         FirstPersonMovementModule = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FirstPersonMovementModule"));
         PlayerMovementState = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("PlayerMovementState"));
         IMovementSpeedModifier = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("IMovementSpeedModifier"));
-        ReferenceHub = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("ReferenceHub"));
+        GReferenceHub = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("ReferenceHub"));
         PlayerStats = GameAssemblyModule->GetClass(i2cHashStr("PlayerStatsSystem"), i2cHashStr("PlayerStats"));
         FpcNoclip = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcNoclip"));
         TeslaGate = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("TeslaGate"));
         StandardRoleBase = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcStandardRoleBase"));
         RecoilShake = GameAssemblyModule->GetClass(i2cHashStr("CameraShaking"), i2cHashStr("RecoilShake"));
-        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !ReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake)
+        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !GReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake)
         {
-            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << ReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << "\n" << RecoilShake << std::endl;
+            std::cout << "FATAL ERROR, CORE CLASS COULD NOT BE LOCATED, LOGS:" << std::endl;
+            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << GReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << "\n" << RecoilShake << std::endl;
             return;
         }
 
@@ -165,6 +186,21 @@ namespace GameAssembly // Rt = Run Time
         if (!Functions::EnableHooks()) return;
         std::cout << "Loaded (fixes crashing sometimes)" << std::endl;
 	}
+
+    void InitalizeLateHooks()
+    {
+        // Hook recoil handlers
+        Il2CppWrapMethod* RecoilHandlerMethod = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3);
+        while (!RecoilHandlerMethod) RecoilHandlerMethod = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3);
+        if (!Functions::CreateHookAndEnable(RecoilHandlerMethod->methodPtr, RecoilHandlerHook, (void**)&RecoilHandler)) return;
+
+        // hook lighting handlers
+        Il2CppWrapProperty* AmbientLightProperty = StandardRoleBase->GetProperty(i2cHashStr("AmbientLight"));
+        while (!AmbientLightProperty) AmbientLightProperty = StandardRoleBase->GetProperty(i2cHashStr("AmbientLight"));
+        if (!Functions::CreateHookAndEnable(AmbientLightProperty->get->methodPtr, GetAmbientLightHook, (void**)&GetAmbientLight)) return;
+
+        Interface::Log("Features Initalized");
+    }
 
     /* test results
     * methods under an "Interface" have no pointer
@@ -202,22 +238,71 @@ namespace GameAssembly // Rt = Run Time
 
     void RenderEsp(ESP_SETTINGS EspSettings)
     {
+        if (!TeamColorsLoaded)
+        {
+            TeamColors[ETeam_SCP] = new Color32(220, 0, 0);
+            TeamColors[ETeam_FoundationForces] = new Color32(20, 80, 220);
+            TeamColors[ETeam_ChaosInsurgency] = new Color32(0, 120, 30);
+            TeamColors[ETeam_Scientists] = new Color32(220, 190, 60);
+            TeamColors[ETeam_ClassD] = new Color32(230, 110, 20);
+            TeamColors[ETeam_Dead] = new Color32(100, 100, 100);
+            TeamColors[ETeam_OtherAlive] = new Color32(210, 20, 190);
+            DefaultColor = new Color32(255, 0, 0);
+            TeamColorsLoaded = true;
+        }
 
+        Players.clear();
+        HashSet* AllHubs = ReferenceHub::GetAllHubs();
+        uint64_t Count = 0;
+        ReferenceHub** Hubs = AllHubs->GetValues<ReferenceHub*>(&Count);
+        ReferenceHub* LocalHub = ReferenceHub::GetLocalHub();
+
+        // initalize all players into vector
+        for (uint64_t i = 0; i < Count; i++)
+        {
+            ReferenceHub* CurrentHub = Hubs[i];
+            if (CurrentHub == LocalHub) continue;
+
+            EspData EspProfile = {};
+            NicknameSync* Nickname = CurrentHub->GetNicknameSync();
+            EspProfile.name = Nickname->GetDisplayName();
+            EspProfile.color = TeamColors[CurrentHub->GetTeam()];
+            EspProfile.pos = CurrentHub->GetTransform()->GetPosition() + Vector3(0, 1, 0);
+        }
+
+        // class that niggerslayer made so you need to do shit with cause better code
+        CustomRenderTarget* RenderTarget = {};
+        RenderTarget->UpdateCamera();
+
+        IDWriteTextFormat* TextFormat = nullptr;
+        Camera* CurrentCamera = RenderTarget->GetCamera();
+        if (!RenderTarget->CreateFormat(L"Verdana", 12, &TextFormat))
+        {
+            Interface::Log("Failed to create format");
+            return;
+        }
+
+        for (uint64_t i = 0; i < Players.size(); i++)
+        {
+            EspData EspProfile = Players[i];
+            Vector3 ScreenPosition = CurrentCamera->W2S(EspProfile.pos);
+            if (ScreenPosition.z < 0) continue;
+
+            uint64_t Width = 1;
+            uint64_t Height = 1;
+            ScreenPosition.y = Height - ScreenPosition.y;
+
+            Il2CppWrapString* PlayerName = EspProfile.name;
+            D2D1_RECT_F Box = D2D1::RectF(ScreenPosition.x, ScreenPosition.y, ScreenPosition.x + 100, ScreenPosition.y + 14);
+
+            Color* TeamColor = EspProfile.color;
+            if (!TeamColor) TeamColor = DefaultColor;
+            RenderTarget->DrawTextA(PlayerName->GetString(), PlayerName->len, TextFormat, Box, TeamColor->GetBrush(RenderTarget));
+        }
     }
 
     void ChangeRecoil(bool State, uint64_t RecoilDivisor)
     {
-        if (!RecoilHandler)
-        {
-            Interface::Log("Recoil initalized");
-            Il2CppWrapMethod* RecoilHandlerMethod = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3);
-            if (!RecoilHandlerMethod)
-            {
-                Interface::Log("Recoil method could not be located");
-                return;
-            }
-            if (!Functions::CreateHookAndEnable(RecoilHandlerMethod->methodPtr, RecoilHandlerHook, (void**)&RecoilHandler)) return;
-        }
         RecoilHandlerHookEnabled = State;
         RecoilHandlerHookRecoilAmount = RecoilDivisor;
         Interface::Log("Recoil set");
@@ -230,17 +315,6 @@ namespace GameAssembly // Rt = Run Time
 
     void SetFullBright(bool Indicator)
     {
-        if (!GetAmbientLight)
-        {
-            Interface::Log("Full Bright Initalized");
-            Il2CppWrapProperty* AmbientLightProperty = StandardRoleBase->GetProperty(i2cHashStr("AmbientLight"));
-            if (!AmbientLightProperty)
-            {
-                Interface::Log("Property does not exist");
-                return;
-            }
-            if (!Functions::CreateHookAndEnable(AmbientLightProperty->get->methodPtr, GetAmbientLightHook, (void**)&GetAmbientLight)) return;
-        }
         GetAmbientLightHookEnabled = Indicator;
         Interface::Log("Full bright set");
     }

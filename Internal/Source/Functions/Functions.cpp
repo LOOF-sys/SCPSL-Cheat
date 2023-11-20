@@ -49,6 +49,19 @@ namespace Functions // functions contains all essential functions that can be cr
 		return INLINE_SYSCALL(NtFreeVirtualMemory)(ProcessHandle, BaseAddress, RegionSize, FreeType);
 	}
 
+	BOOL VirtualFree(PVOID Address, uint64_t Size, DWORD FreeType)
+	{
+		if (!NT_SUCCESS(NtFreeVirtualMemory(NtCurrentProcess, &Address, &Size, FreeType))) return false;
+		return true;
+	}
+
+	PVOID VirtualAlloc(PVOID Address, uint64_t Size, DWORD AllocationType, DWORD Protection)
+	{
+		PVOID ReturnAddress = 0;
+		if (!NT_SUCCESS(NtAllocateVirtualMemory(NtCurrentProcess, &ReturnAddress, NULL, &Size, AllocationType, Protection))) return nullptr;
+		return ReturnAddress;
+	}
+
 	void mbstowcs(wchar_t* Destination, const char* Source, uintptr_t length)
 	{
 		for (uint64_t i = 0; i < length; i++) Destination[i] = Source[i];

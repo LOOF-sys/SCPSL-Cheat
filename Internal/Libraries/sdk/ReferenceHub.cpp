@@ -61,8 +61,8 @@ void* ReferenceHub::GetPlayerInteract() {
 void* ReferenceHub::GetPlayerStats() {
 	return GetFieldValue<void*>(I2CHS("playerStats"));
 }
-void* ReferenceHub::GetRoleManager() {
-	return GetFieldValue<void*>(I2CHS("roleManager"));
+PlayerRoleManager* ReferenceHub::GetRoleManager() {
+	return GetFieldValue<PlayerRoleManager*>(I2CHS("roleManager"));
 }
 void* ReferenceHub::GetPickupCoord() {
 	return GetFieldValue<void*>(I2CHS("searchCoordinator"));
@@ -71,7 +71,14 @@ void* ReferenceHub::GetServerRoles() {
 	return GetFieldValue<void*>(I2CHS("serverRoles"));
 }
 
+ETeam ReferenceHub::GetTeam() {
+	return GetRoleManager()->GetRole()->GetTeam();
+}
+bool ReferenceHub::IsAlive() {
+	return GetTeam() != ETeam_Dead;
+}
+
 Il2CppWrapString* ReferenceHub::ToString() {
-	static Il2CppWrapMethod* ts = ReferenceHubClass->GetMethod(I2CHS("ToString"), 0);
+	static Il2CppWrapMethod* ts = GetClass()->GetMethod(I2CHS("ToString"), 0);
 	return ts->GetAs<Il2CppWrapString* (__fastcall*)(ReferenceHub*)>()(this);
 }

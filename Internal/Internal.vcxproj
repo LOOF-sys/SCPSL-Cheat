@@ -228,6 +228,7 @@
     <ClCompile Include="Libraries\sdk\HashSet.cpp" />
     <ClCompile Include="Libraries\sdk\il2cpp_sdk.cpp" />
     <ClCompile Include="Libraries\sdk\NetworkClient.cpp" />
+    <ClCompile Include="Libraries\sdk\PlayerRoleBase.cpp" />
     <ClCompile Include="Libraries\sdk\ReferenceHub.cpp" />
     <ClCompile Include="Source\AntiCheat\AntiCheat.cpp" />
     <ClCompile Include="Source\Functions\Functions.cpp" />
