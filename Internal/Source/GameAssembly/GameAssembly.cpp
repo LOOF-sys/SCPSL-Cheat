@@ -264,11 +264,6 @@ namespace GameAssembly // Rt = Run Time
             TeamColorsLoaded = true;
         }
 
-        HashSet* AllHubs = ReferenceHub::GetAllHubs();
-        uint64_t Count = 0;
-        ReferenceHub** Hubs = AllHubs->GetValues<ReferenceHub*>(&Count);
-        ReferenceHub* LocalHub = ReferenceHub::GetLocalHub();
-
         if (!RenderTarget)
         {
             IDXGISurface* Surface = {};
@@ -289,15 +284,20 @@ namespace GameAssembly // Rt = Run Time
         RenderTarget->BeginDraw();
         RenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
 
-        IDWriteTextFormat* TextFormat = nullptr;
         Camera* CurrentCamera = RenderTarget->GetCamera();
-        if (!RenderTarget->CreateFormat(L"Verdana", 12, &TextFormat))
+        IDWriteTextFormat* NameTextFormat = nullptr;
+        if (!RenderTarget->CreateFormat(L"Verdana", 8, &NameTextFormat))
         {
             Interface::Log("Failed to create format");
             return;
         }
 
-        // initalize all players into vector
+        HashSet* AllHubs = ReferenceHub::GetAllHubs();
+        uint64_t Count = 0;
+        ReferenceHub** Hubs = AllHubs->GetValues<ReferenceHub*>(&Count);
+        ReferenceHub* LocalHub = ReferenceHub::GetLocalHub();
+
+        // render esp per player
         for (uint64_t i = 0; i < Count; i++)
         {
             ReferenceHub* CurrentHub = Hubs[i];
@@ -309,19 +309,24 @@ namespace GameAssembly // Rt = Run Time
             EspProfile.color = TeamColors[CurrentHub->GetTeam()];
             EspProfile.pos = CurrentHub->GetTransform()->GetPosition() + Vector3(0, 1, 0);
 
+            Vector3 LocalPosition = LocalHub->GetTransform()->GetPosition() + Vector3(0, 1, 0);
+            Vector3 Distance = (LocalPosition - EspProfile.pos);
+
             Vector3 ScreenPosition = CurrentCamera->W2S(EspProfile.pos);
             if (ScreenPosition.z < 0) continue;
 
-            uint64_t Width = 1;
-            uint64_t Height = 1;
-            ScreenPosition.y = Height - ScreenPosition.y;
+            D2D1_SIZE_F Size = RenderTarget->GetSize();
+            ScreenPosition.y = Size.height - ScreenPosition.y;
 
             Il2CppWrapString* PlayerName = EspProfile.name;
-            D2D1_RECT_F Box = D2D1::RectF(ScreenPosition.x, ScreenPosition.y, ScreenPosition.x + 100, ScreenPosition.y + 14);
+            D2D1_RECT_F NameBox = D2D1::RectF(ScreenPosition.x, ScreenPosition.y, ScreenPosition.x + 100, ScreenPosition.y + 14); // these parameters determine the position, not the size
 
             Color* TeamColor = EspProfile.color;
             if (!TeamColor) TeamColor = DefaultColor;
-            RenderTarget->DrawTextA(PlayerName->GetString(), PlayerName->len, TextFormat, &Box, TeamColor->GetBrush(RenderTarget));
+
+            std::wstring FullDisplay = PlayerName->GetString();
+            FullDisplay = FullDisplay + L"\nDistanceXYZ: " + std::to_wstring((uint64_t)round(abs(Distance.x))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.y))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.z))) + L"";
+            RenderTarget->DrawTextA(FullDisplay.c_str(), FullDisplay.size(), NameTextFormat, &NameBox, TeamColor->GetBrush(RenderTarget));
         }
 
         if (RenderTarget->EndDraw() == D2DERR_RECREATE_TARGET)
