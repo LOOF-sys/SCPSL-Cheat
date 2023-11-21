@@ -42,6 +42,7 @@ struct EspData
 };
 
 // typedefs
+using Il2CppConstructor_t = void(*)(PVOID This);
 using Il2CppFunction_t = PVOID(*)(PVOID This);
 using VelocityForState_t = float(*)(PVOID This, PVOID State, PVOID Crouch);
 using DealDamage_t = bool(*)(PVOID This, PVOID Unk1);
@@ -52,6 +53,8 @@ using KillLocalPlayer_t = void(*)(PVOID This, PVOID Handler);
 using GetAmbientLight_t = float(*)(Il2CppObject* This);
 using RecoilHandler_t = void(*)(Il2CppObject* This, PVOID Settings, Il2CppObject* Weapon, float Recoil);
 using CentralServerConstructor_t = void(*)(PVOID This);
+using StaminaStatsConstructor_t = void(*)(Il2CppObject* This);
+using ModifyStaminaValue_t = void(*)(Il2CppObject* This, float Value);
 
 // function pointers
 Il2CppFunction_t GetPosition;
@@ -64,6 +67,8 @@ KillLocalPlayer_t KillLocalPlayer;
 GetAmbientLight_t GetAmbientLight;
 RecoilHandler_t RecoilHandler;
 CentralServerConstructor_t CentralServerConstructor;
+StaminaStatsConstructor_t StaminaStatsConstructor;
+ModifyStaminaValue_t ModifyStaminaValue;
 
 /* (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name) */
 bool VelocityForStateHookEnabled = false;
@@ -126,6 +131,13 @@ void CentralServerConstructorHook(PVOID This)
     ++CentralServerConstructorHookCalls;
 }
 
+Il2CppObject* LocalStaminaStats = {};
+void StaminaStatsConstructorHook(Il2CppObject* This)
+{
+    StaminaStatsConstructor(This);
+    LocalStaminaStats = This;
+}
+
 /* globals */
 Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
@@ -139,6 +151,8 @@ Il2CppWrapClass* TeslaGate = {};
 Il2CppWrapClass* StandardRoleBase = {};
 Il2CppWrapClass* RecoilShake = {};
 Il2CppWrapClass* CentralServer = {};
+Il2CppWrapClass* StaminaStat = {};
+Il2CppWrapClass* ExhaustedEffect = {};
 std::map<ETeam, Color*> TeamColors = {};
 CustomRenderTarget* RenderTarget = {};
 Color32* DefaultColor = {};
@@ -181,12 +195,14 @@ namespace GameAssembly // Rt = Run Time
         StandardRoleBase = GameAssemblyModule->GetClass(i2cHashStr("PlayerRoles.FirstPersonControl"), i2cHashStr("FpcStandardRoleBase"));
         RecoilShake = GameAssemblyModule->GetClass(i2cHashStr("CameraShaking"), i2cHashStr("RecoilShake"));
         CentralServer = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("CentralServer"));
-        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !GReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake)
+        StaminaStat = GameAssemblyModule->GetClass(i2cHashStr("PlayerStatsSystem"), i2cHashStr("StaminaStat"));
+        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !GReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake || !StaminaStat)
         {
             std::cout << "FATAL ERROR, CORE CLASS COULD NOT BE LOCATED, LOGS:" << std::endl;
-            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << GReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << "\n" << RecoilShake << std::endl;
+            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << GReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << "\n" << RecoilShake << "\n" << StaminaStat << std::endl;
             return;
         }
+        ModifyStaminaValue = (ModifyStaminaValue_t)StaminaStat->GetMethod(i2cHashStr("ModifyAmount"), 1)->methodPtr;
 
         PVOID VelocityForStateAddress = FirstPersonMovementModule->GetMethod("VelocityForState", 2)->methodPtr;
         PVOID DealDamageAddress = PlayerStats->GetMethod("DealDamage", 1)->methodPtr;
@@ -194,12 +210,14 @@ namespace GameAssembly // Rt = Run Time
         PVOID TeslaGatePlayerInDamageRadiusAddress = TeslaGate->GetMethod("PlayerInHurtRange", 1)->methodPtr;
         PVOID RecoilHandlerAddress = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3)->methodPtr;
         PVOID CentralServerConstructorAddress = CentralServer->GetMethod(i2cHashStr(".ctor"), 0)->methodPtr;
+        PVOID StaminaStatsConstructorAddress = StaminaStat->GetMethod(i2cHashStr(".ctor"), 0)->methodPtr;
         if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
         if (!Functions::CreateHook(DealDamageAddress, DealDamageHook, (void**)&DealDamage)) return;
         if (!Functions::CreateHook(TeslaGatePlayerInDamageRadiusAddress, TeslaGatePlayerInDamageRadiusHook, (void**)&TeslaGatePlayerInDamageRadius)) return;
         if (!Functions::CreateHook(KillLocalPlayerAddress, KillLocalPlayerHook, (void**)&KillLocalPlayer)) return;
         if (!Functions::CreateHook(RecoilHandlerAddress, RecoilHandlerHook, (void**)&RecoilHandler)) return;
         if (!Functions::CreateHook(CentralServerConstructorAddress, CentralServerConstructorHook, (void**)&CentralServerConstructor)) return;
+        if (!Functions::CreateHook(StaminaStatsConstructorAddress, StaminaStatsConstructorHook, (void**)&StaminaStatsConstructor)) return;
         if (!Functions::EnableHooks()) return;
         std::cout << "Loaded (fixes crashing sometimes)" << std::endl;
         while (CentralServerConstructorHookEnabled) continue; // wait for the hook to be called to know that il2cpp has been fully loaded
@@ -226,7 +244,11 @@ namespace GameAssembly // Rt = Run Time
 
     void SetInfiniteStamina(bool Enabled)
     {
-        return;
+        if (!Enabled || !LocalStaminaStats) return;
+        MEMORY_BASIC_INFORMATION AddressInfo = {};
+        if (!VirtualQuery(LocalStaminaStats, &AddressInfo, sizeof(AddressInfo))) return;
+        if (AddressInfo.State == MEM_FREE || AddressInfo.Protect == PAGE_READONLY) return;
+        ModifyStaminaValue(LocalStaminaStats, 1);
     }
 
     void SetNoclipState(bool State)
@@ -302,6 +324,7 @@ namespace GameAssembly // Rt = Run Time
         {
             ReferenceHub* CurrentHub = Hubs[i];
             if (CurrentHub == LocalHub) continue;
+            if (CurrentHub->GetTeam() == LocalHub->GetTeam() && !EspSettings.TeamEsp) continue;
 
             EspData EspProfile = {};
             NicknameSync* Nickname = CurrentHub->GetNicknameSync();
@@ -325,7 +348,7 @@ namespace GameAssembly // Rt = Run Time
             if (!TeamColor) TeamColor = DefaultColor;
 
             std::wstring FullDisplay = PlayerName->GetString();
-            FullDisplay = FullDisplay + L"\nDistanceXYZ: " + std::to_wstring((uint64_t)round(abs(Distance.x))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.y))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.z))) + L"";
+            FullDisplay = FullDisplay + L"\nXYZ: " + std::to_wstring((uint64_t)round(abs(Distance.x))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.y))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.z))) + L"";
             RenderTarget->DrawTextA(FullDisplay.c_str(), FullDisplay.size(), NameTextFormat, &NameBox, TeamColor->GetBrush(RenderTarget));
         }
 

@@ -307,6 +307,7 @@ namespace Interface
         if (SilentAim) GameAssembly::SilentAimScan(AimFor, TeamKill);
         if (ESPEnabled) GameAssembly::RenderEsp(This, EspSettings);
         if (ExplorerEnabled) RenderTreeView();
+        if (InfiniteStamina) GameAssembly::SetInfiniteStamina(true); // sets the stamina every frame
 
         ImGui::EndFrame();
         ImGui::Render();
