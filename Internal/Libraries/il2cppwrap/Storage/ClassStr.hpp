@@ -1,3 +1,5 @@
+#pragma once
+
 class ClassStorage {
 public:
 	ClassStorage(Il2CppClass* klass);

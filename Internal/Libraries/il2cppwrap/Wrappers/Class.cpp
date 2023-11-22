@@ -3,28 +3,30 @@
 static int16_t m_iOffsetFromGeneric = -1;
 static il2cpp_class_instance_size getInstSize = nullptr;
 
-static std::map<Il2CppImage*, std::map<Il2CppClass*, ClassStorage*>> m_mImageClasses;
+static std::map<Il2CppImage*, std::map<uint64_t, ClassStorage*>> m_mImageClasses;
 static Il2CppImage* lastImage = nullptr;
-static std::map<Il2CppClass*, ClassStorage*> m_mClassData;
-static Il2CppClass* lastClass = nullptr;
+static std::map<uint64_t, ClassStorage*> m_mClassData;
+static uint64_t lastClass = 0;
 static ClassStorage* lastStr = nullptr;
 
 static il2cpp_type_get_object tGetObj = nullptr;
 static il2cpp_value_box vBox = nullptr;
 
 template<typename T>
-T* GetAlignedValue(Il2CppClass* klass, T* ptr)
-{
+T* GetAlignedValue(Il2CppClass* klass, T* ptr) {
 #ifndef _M_X64
 	return ptr;
 #endif
+
 	if (m_iOffsetFromGeneric != -1) {
 		// doing SUB is faster than CMP/TEST
 		return (T*)((uint64_t)ptr - m_iOffsetFromGeneric);
 		//return (T)*((char*)ptr - m_iOffsetFromGeneric);
 	}
 
-	if (!getInstSize) getInstSize = getExport(Il2CppContext::GetInstance(), il2cpp_class_instance_size);
+	if (!getInstSize)
+		getInstSize = getExport(Il2CppContext::GetInstance(), il2cpp_class_instance_size);
+
 	int32_t instSize = getInstSize(klass);
 	char* g_ptr = (char*)&klass->generic;
 
@@ -36,17 +38,31 @@ T* GetAlignedValue(Il2CppClass* klass, T* ptr)
 
 	// sizeof(void*) will be 8 :100:
 	if (*(uint32_t*)(g_ptr + sizeof(void*)) != instSize)
-		return (T*)0;
+		return nullptr;
 
 	m_iOffsetFromGeneric = 0;
 	return ptr;
 }
 
+// This should produce a unique ID for every class in the Assembly and collision should be very very unlikelly
+uint64_t GetClassID(Il2CppClass* klass) {
+	uint64_t nameHash = i2cHashStr(klass->name);
+	uint64_t nsHash = i2cHashStr(klass->namespaze);
+
+	uint32_t half = nameHash;
+	
+	uint64_t result = (half ^ (nameHash >> 32)) << 32;
+	result |= *GetAlignedValue<uint32_t>(klass, &klass->token);
+
+	return result ^ nsHash;
+}
 ClassStorage* GetStorage(Il2CppImage* img, Il2CppClass* klass, bool create = true) {
-	if (klass == lastClass)
+	uint64_t klassId = GetClassID(klass);
+
+	if (klassId == lastClass && img == lastImage)
 		return lastStr;
-		
-	std::map<Il2CppClass*, ClassStorage*> data;
+
+	std::map<uint64_t, ClassStorage*> data;
 	if (img == lastImage)
 		data = m_mClassData;
 	else if (m_mImageClasses.contains(img))
@@ -55,16 +71,18 @@ ClassStorage* GetStorage(Il2CppImage* img, Il2CppClass* klass, bool create = tru
 		return nullptr;
 
 	ClassStorage* str = nullptr;
-	if (!data.contains(klass)) {
+	if (!data.contains(klassId)) {
 		str = new ClassStorage(klass);
-		data[klass] = str;
+		data[klassId] = str;
 
 		m_mImageClasses[img] = data;
 	}
-	else str = data[klass];
+	else str = data[klassId];
 
 	lastImage = img;
-	lastClass = klass;
+	m_mClassData = data; // forgot to set this nigga bitch of a variable
+
+	lastClass = klassId;
 	return lastStr = str;
 }
 
@@ -231,23 +249,23 @@ Il2CppWrapArray* Il2CppWrapClass::NewSZArray(uintptr_t size) {
 
 void Il2CppWrapClass::Clear(bool clearStrs) {
 	if (clearStrs) {
-		for (std::map<Il2CppImage*, std::map<Il2CppClass*, ClassStorage*>>::iterator it = m_mImageClasses.begin(); it != m_mImageClasses.end(); it++) {
-			std::map<Il2CppClass*, ClassStorage*> classes = it->second;
-			for (std::map<Il2CppClass*, ClassStorage*>::iterator it2 = classes.begin(); it2 != classes.end(); it2++)
+		for (std::map<Il2CppImage*, std::map<uint64_t, ClassStorage*>>::iterator it = m_mImageClasses.begin(); it != m_mImageClasses.end(); it++) {
+			std::map<uint64_t, ClassStorage*> classes = it->second;
+			for (std::map<uint64_t, ClassStorage*>::iterator it2 = classes.begin(); it2 != classes.end(); it2++)
 				it2->second->Cleanup();
 		}
 	}
 
 	lastImage = nullptr;
-	lastClass = nullptr;
+	lastClass = 0;
 	lastStr = nullptr;
 }
 void Il2CppWrapClass::Dispose() {
 	Clear(false);
 
-	for (std::map<Il2CppImage*, std::map<Il2CppClass*, ClassStorage*>>::iterator it = m_mImageClasses.begin(); it != m_mImageClasses.end(); it++) {
-		std::map<Il2CppClass*, ClassStorage*> classes = it->second;
-		for (std::map<Il2CppClass*, ClassStorage*>::iterator it2 = classes.begin(); it2 != classes.end(); it2++)
+	for (std::map<Il2CppImage*, std::map<uint64_t, ClassStorage*>>::iterator it = m_mImageClasses.begin(); it != m_mImageClasses.end(); it++) {
+		std::map<uint64_t, ClassStorage*> classes = it->second;
+		for (std::map<uint64_t, ClassStorage*>::iterator it2 = classes.begin(); it2 != classes.end(); it2++)
 			it2->second->Dispose();
 	}
 
@@ -257,8 +275,8 @@ void Il2CppWrapClass::Dispose(Il2CppImage* img) {
 	if (!m_mImageClasses.contains(img))
 		return;
 
-	std::map<Il2CppClass*, ClassStorage*> classes = m_mImageClasses[img];
-	for (std::map<Il2CppClass*, ClassStorage*>::iterator it = classes.begin(); it != classes.end(); it++)
+	std::map<uint64_t, ClassStorage*> classes = m_mImageClasses[img];
+	for (std::map<uint64_t, ClassStorage*>::iterator it = classes.begin(); it != classes.end(); it++)
 		it->second->Dispose();
 
 	m_mImageClasses.erase(img);

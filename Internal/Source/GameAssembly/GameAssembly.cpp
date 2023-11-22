@@ -349,7 +349,7 @@ namespace GameAssembly // Rt = Run Time
 
         Camera* CurrentCamera = RenderTarget->GetCamera();
         IDWriteTextFormat* NameTextFormat = nullptr;
-        if (!RenderTarget->CreateFormat(L"Verdana", 8, &NameTextFormat))
+        if (!RenderTarget->CreateFormat(L"Verdana", 10, &NameTextFormat))
         {
             Interface::Log("Failed to create format");
             return;
@@ -374,7 +374,8 @@ namespace GameAssembly // Rt = Run Time
             EspProfile.pos = CurrentHub->GetTransform()->GetPosition() + Vector3(0, 1, 0);
 
             Vector3 LocalPosition = LocalHub->GetTransform()->GetPosition() + Vector3(0, 1, 0);
-            Vector3 Distance = (LocalPosition - EspProfile.pos);
+            Vector3 DistanceVector = (LocalPosition - EspProfile.pos);
+            double Distance = sqrt((DistanceVector.x * DistanceVector.x) + (DistanceVector.y * DistanceVector.y) + (DistanceVector.z * DistanceVector.z));
 
             Vector3 ScreenPosition = CurrentCamera->W2S(EspProfile.pos);
             if (ScreenPosition.z < 0) continue;
@@ -389,7 +390,7 @@ namespace GameAssembly // Rt = Run Time
             if (!TeamColor) TeamColor = DefaultColor;
 
             std::wstring FullDisplay = PlayerName->GetString();
-            FullDisplay = FullDisplay + L"\nXYZ: " + std::to_wstring((uint64_t)round(abs(Distance.x))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.y))) + L", " + std::to_wstring((uint64_t)round(abs(Distance.z))) + L"";
+            FullDisplay = FullDisplay + L"\n" + std::to_wstring((uint64_t)Distance) + L"m";
             RenderTarget->DrawTextA(FullDisplay.c_str(), FullDisplay.size(), NameTextFormat, &NameBox, TeamColor->GetBrush(RenderTarget));
         }
 

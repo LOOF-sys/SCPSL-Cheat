@@ -114,6 +114,7 @@ void MainFunction()
 
     /* overlay setup */
     while (!Functions::GetModuleHandleW(L"d3d11.dll")) continue; // wait for d3d to be loaded
+    Sleep(1); // idk fixes crashing sometimes
     kiero::init(kiero::RenderType::D3D11); // initalizes minhook aswell
     kiero::bind(8, (void**)&Present, (PVOID)PresentHook);
     /* overlay setup end */
