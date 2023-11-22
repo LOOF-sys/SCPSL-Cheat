@@ -349,7 +349,7 @@ namespace GameAssembly // Rt = Run Time
 
         Camera* CurrentCamera = RenderTarget->GetCamera();
         IDWriteTextFormat* NameTextFormat = nullptr;
-        if (!RenderTarget->CreateFormat(L"Verdana", 10, &NameTextFormat))
+        if (!RenderTarget->CreateFormat(L"Verdana", 12, &NameTextFormat))
         {
             Interface::Log("Failed to create format");
             return;
@@ -364,7 +364,7 @@ namespace GameAssembly // Rt = Run Time
         for (uint64_t i = 0; i < Count; i++)
         {
             ReferenceHub* CurrentHub = Hubs[i];
-            if (CurrentHub == LocalHub) continue;
+            if (CurrentHub == LocalHub || !CurrentHub->IsAlive()) continue;
             if (CurrentHub->GetTeam() == LocalHub->GetTeam() && !EspSettings.TeamEsp) continue;
 
             EspData EspProfile = {};
