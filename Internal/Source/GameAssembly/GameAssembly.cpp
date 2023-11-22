@@ -55,6 +55,10 @@ using RecoilHandler_t = void(*)(Il2CppObject* This, PVOID Settings, Il2CppObject
 using CentralServerConstructor_t = void(*)(PVOID This);
 using StaminaStatsConstructor_t = void(*)(Il2CppObject* This);
 using ModifyStaminaValue_t = void(*)(Il2CppObject* This, float Value);
+using GlobalBanUser_t = void(*)(PVOID This, PVOID Player, PVOID Sender);
+using ServerProcessRaycastHit_t = void(*)(Il2CppObject* This, Il2CppObject* Ray, Il2CppObject* RaycastHit);
+using FlashedConstructor_t = void(*)(PVOID This);
+using DeafenedConstructor_t = void(*)(PVOID This);
 
 // function pointers
 Il2CppFunction_t GetPosition;
@@ -69,6 +73,10 @@ RecoilHandler_t RecoilHandler;
 CentralServerConstructor_t CentralServerConstructor;
 StaminaStatsConstructor_t StaminaStatsConstructor;
 ModifyStaminaValue_t ModifyStaminaValue;
+GlobalBanUser_t GlobalBanUser;
+ServerProcessRaycastHit_t ServerProcessRaycastHit;
+FlashedConstructor_t FlashedConstructor;
+DeafenedConstructor_t DeafenedConstructor;
 
 /* (for clang dumbassism sake, rename all variables linked to a hook the name of the function + the variable name) */
 bool VelocityForStateHookEnabled = false;
@@ -138,6 +146,28 @@ void StaminaStatsConstructorHook(Il2CppObject* This)
     LocalStaminaStats = This;
 }
 
+void GlobalBanUserHook(PVOID This, PVOID Player, PVOID Sender)
+{
+    return;
+}
+
+bool ServerProcessRaycastHitHookEnabled = false;
+void ServerProcessRaycastHitHook(Il2CppObject* This, Il2CppObject* Ray, Il2CppObject* RaycastHit)
+{
+    if (!ServerProcessRaycastHitHookEnabled) return ServerProcessRaycastHit(This, Ray, RaycastHit);
+    return ServerProcessRaycastHit(This, Ray, RaycastHit);
+}
+
+void FlashedConstructorHook(PVOID This) // disable flashbangs
+{
+    return;
+}
+
+void DeafenedConstructorHook(PVOID This) // disable grenade deafening
+{
+    return;
+}
+
 /* globals */
 Il2CppContext* context;
 Il2CppWrapImage* GameAssemblyModule = {};
@@ -152,7 +182,9 @@ Il2CppWrapClass* StandardRoleBase = {};
 Il2CppWrapClass* RecoilShake = {};
 Il2CppWrapClass* CentralServer = {};
 Il2CppWrapClass* StaminaStat = {};
-Il2CppWrapClass* ExhaustedEffect = {};
+Il2CppWrapClass* BanPlayer = {};
+Il2CppWrapClass* Flashed = {};
+Il2CppWrapClass* Deafened = {};
 std::map<ETeam, Color*> TeamColors = {};
 CustomRenderTarget* RenderTarget = {};
 Color32* DefaultColor = {};
@@ -196,10 +228,13 @@ namespace GameAssembly // Rt = Run Time
         RecoilShake = GameAssemblyModule->GetClass(i2cHashStr("CameraShaking"), i2cHashStr("RecoilShake"));
         CentralServer = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("CentralServer"));
         StaminaStat = GameAssemblyModule->GetClass(i2cHashStr("PlayerStatsSystem"), i2cHashStr("StaminaStat"));
-        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !GReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake || !StaminaStat)
+        BanPlayer = GameAssemblyModule->GetClass(i2cHashStr(""), i2cHashStr("BanPlayer"));
+        Flashed = GameAssemblyModule->GetClass(i2cHashStr("CustomPlayerEffects"), i2cHashStr("Flashed"));
+        Deafened = GameAssemblyModule->GetClass(i2cHashStr("CustomPlayerEffects"), i2cHashStr("Deafened"));
+        if (!GameAssemblyModule || !FirstPersonMovementModule || !PlayerMovementState || !IMovementSpeedModifier || !GReferenceHub || !PlayerStats || !FpcNoclip || !TeslaGate || !StandardRoleBase || !RecoilShake || !StaminaStat || !BanPlayer || !Flashed || !Deafened)
         {
             std::cout << "FATAL ERROR, CORE CLASS COULD NOT BE LOCATED, LOGS:" << std::endl;
-            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << GReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << "\n" << RecoilShake << "\n" << StaminaStat << std::endl;
+            std::cout << GameAssemblyModule << "\n" << FirstPersonMovementModule << "\n" << PlayerMovementState << "\n" << IMovementSpeedModifier << "\n" << GReferenceHub << "\n" << PlayerStats << "\n" << FpcNoclip << "\n" << TeslaGate << "\n" << StandardRoleBase << "\n" << RecoilShake << "\n" << StaminaStat << "\n" << BanPlayer << "\n" << Flashed << "\n" << Deafened << std::endl;
             return;
         }
         ModifyStaminaValue = (ModifyStaminaValue_t)StaminaStat->GetMethod(i2cHashStr("ModifyAmount"), 1)->methodPtr;
@@ -211,6 +246,9 @@ namespace GameAssembly // Rt = Run Time
         PVOID RecoilHandlerAddress = RecoilShake->GetMethod(i2cHashStr(".ctor"), 3)->methodPtr;
         PVOID CentralServerConstructorAddress = CentralServer->GetMethod(i2cHashStr(".ctor"), 0)->methodPtr;
         PVOID StaminaStatsConstructorAddress = StaminaStat->GetMethod(i2cHashStr(".ctor"), 0)->methodPtr;
+        PVOID GlobalBanUserAddress = BanPlayer->GetMethod(i2cHashStr("GlobalBanUser"), 2)->methodPtr;
+        PVOID FlashedConstructorAddress = Flashed->GetMethod(i2cHashStr(".ctor"), 0)->methodPtr;
+        //PVOID DeafenedConstructorAddress = Deafened->GetMethod(i2cHashStr(".ctor"), 0)->methodPtr;
         if (!Functions::CreateHook(VelocityForStateAddress, VelocityForStateHook, (void**)&VelocityForState)) return;
         if (!Functions::CreateHook(DealDamageAddress, DealDamageHook, (void**)&DealDamage)) return;
         if (!Functions::CreateHook(TeslaGatePlayerInDamageRadiusAddress, TeslaGatePlayerInDamageRadiusHook, (void**)&TeslaGatePlayerInDamageRadius)) return;
@@ -218,6 +256,9 @@ namespace GameAssembly // Rt = Run Time
         if (!Functions::CreateHook(RecoilHandlerAddress, RecoilHandlerHook, (void**)&RecoilHandler)) return;
         if (!Functions::CreateHook(CentralServerConstructorAddress, CentralServerConstructorHook, (void**)&CentralServerConstructor)) return;
         if (!Functions::CreateHook(StaminaStatsConstructorAddress, StaminaStatsConstructorHook, (void**)&StaminaStatsConstructor)) return;
+        if (!Functions::CreateHook(GlobalBanUserAddress, GlobalBanUserHook, (void**)&GlobalBanUser)) return;
+        if (!Functions::CreateHook(FlashedConstructorAddress, FlashedConstructorHook, (void**)&FlashedConstructor)) return;
+        //if (!Functions::CreateHook(DeafenedConstructorAddress, DeafenedConstructorHook, (void**)&DeafenedConstructor)) return; somehow this crashes
         if (!Functions::EnableHooks()) return;
         std::cout << "Loaded (fixes crashing sometimes)" << std::endl;
         while (CentralServerConstructorHookEnabled) continue; // wait for the hook to be called to know that il2cpp has been fully loaded

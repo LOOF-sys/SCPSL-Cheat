@@ -45,7 +45,7 @@ T* GetAlignedValue(Il2CppClass* klass, T* ptr)
 ClassStorage* GetStorage(Il2CppImage* img, Il2CppClass* klass, bool create = true) {
 	if (klass == lastClass)
 		return lastStr;
-
+		
 	std::map<Il2CppClass*, ClassStorage*> data;
 	if (img == lastImage)
 		data = m_mClassData;

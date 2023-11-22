@@ -61,6 +61,7 @@ bool ClientGodmode = false;
 bool Noclip = false;
 bool InfiniteStamina = false;
 bool MovementSpeedHookEnabled = false;
+bool NoFlashbangEffect = false;
 float MovementSpeed = 0;
 
 // combat globals
@@ -220,13 +221,13 @@ namespace Interface
             }
             if (ClientSection) // client section
             {
-                if (ImGui::Checkbox("Full Bright", &FullBright)) GameAssembly::SetFullBright(FullBright);
+                if (ImGui::Checkbox("Full Bright", &FullBright)) GameAssembly::SetFullBright(FullBright); // finished
                 if (ImGui::Checkbox("Freecam", &FreeCam)) GameAssembly::SetFreeCamState(FreeCam);
-                if (ImGui::Checkbox("Client Godmode", &ClientGodmode)) GameAssembly::SetClientGodmode(ClientGodmode);
+                if (ImGui::Checkbox("Client Godmode", &ClientGodmode)) GameAssembly::SetClientGodmode(ClientGodmode); // finished
                 if (ImGui::Checkbox("Noclip", &Noclip)) GameAssembly::SetNoclipState(Noclip);
-                if (ImGui::Checkbox("Infinite Stamina", &InfiniteStamina)) GameAssembly::SetInfiniteStamina(InfiniteStamina);
-                if (ImGui::Checkbox("Movement Speed Enabled", &MovementSpeedHookEnabled)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
-                if (ImGui::SliderFloat("Movement Speed", &MovementSpeed, 0, 20)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed);
+                if (ImGui::Checkbox("Infinite Stamina", &InfiniteStamina)) GameAssembly::SetInfiniteStamina(InfiniteStamina); // finished
+                if (ImGui::Checkbox("Movement Speed Enabled", &MovementSpeedHookEnabled)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed); // finished
+                if (ImGui::SliderFloat("Movement Speed", &MovementSpeed, 0, 20)) GameAssembly::SetMovementSpeed(MovementSpeedHookEnabled, MovementSpeed); // linked to above feature
             }
             else if (CombatSection) // combat section
             {

@@ -117,7 +117,7 @@ namespace Functions // functions contains all essential functions that can be cr
 
 		if (MH_CreateHook(Target, Detour, OriginalFunction) != MH_OK)
 		{
-			std::cout << "Hook init failed " << Target << std::endl;
+			std::cout << "Hook init failed " << Target << " " << Detour << " " << OriginalFunction << std::endl;
 			ThrowDebugException("Hook init failed", (uintptr_t)Target);
 			return false;
 		}
