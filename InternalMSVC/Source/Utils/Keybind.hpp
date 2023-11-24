@@ -128,7 +128,7 @@ public:
 			ScrollLock = 145
 		};
 	};
-	enum KeybindState {
+	enum KeybindState : int {
 		KS_Hold,
 		KS_Toggle,
 		KS_Always
@@ -145,10 +145,16 @@ public:
 	static Keybind* CreateKeybind(const char* alias, int key, KeybindState state, bool defActivation = false);
 
 	static const char* KeyToStringStatic(int key); // Converts the Key enum to a name
-	const char* KeyToString(int key) { return Keybind::KeyToStringStatic(key); } // Does the same thing as the above
+	const char* KeyToString() { return Keybind::KeyToStringStatic(m_iKey); } // Does the same thing as the above
+	const char* StateToString();
 
 	void LinkTo(bool* target); // Links this keybind to a target bool
 	bool IsKeybindActive(); // Returns true if the keybind is active
+
+	bool IsRebinding = false;
+	bool IsStateWindowOpen = false;
+	KeybindState KeyState = KeybindState::KS_Hold; // The type the keybind uses
+
 private:
 	Keybind(const char* alias, int key, KeybindState state, bool defValue); // Creates a new keybind
 		
@@ -161,7 +167,6 @@ private:
 	const char* m_sAlias = nullptr; // Alias used for configs
 	int m_iKey = 0; // The key used in this keybind
 	int m_iPrevKey = 0; // The key used for this keybind before the latest change
-	KeybindState m_ksState = KeybindState::KS_Hold; // The type the keybind uses
 
 	bool* m_bpLinkTarget = nullptr; // The link target to use
 	bool m_bValue = false; // The current value of the keybind

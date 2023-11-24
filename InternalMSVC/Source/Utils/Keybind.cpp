@@ -291,7 +291,7 @@ const char* Keybind::KeyToStringStatic(int key) {
 Keybind::Keybind(const char* alias, int key, KeybindState state, bool defValue) {
 	m_sAlias = alias;
 	m_iKey = key;
-	m_ksState = state;
+	KeyState = state;
 
 	if (state == KS_Toggle) {
 		m_bValue = defValue;
@@ -300,23 +300,44 @@ Keybind::Keybind(const char* alias, int key, KeybindState state, bool defValue) 
 	m_bValue = false;
 }
 
+const char* Keybind::StateToString() {
+	switch (KeyState)
+	{
+	case Keybind::KS_Hold:
+		return "HOLD";
+	case Keybind::KS_Toggle:
+		return "TOGGLE";
+	case Keybind::KS_Always:
+		return "ALWAYS";
+	default:
+		return "UNKNOW";
+	}
+}
+
 // Keybind activation state
 void Keybind::LinkTo(bool* target) {
 	m_bpLinkTarget = target;
 	*target = IsKeybindActive();
 }
 bool Keybind::IsKeybindActive() {
-	if (m_ksState == KS_Always)
+	if (KeyState == KS_Always)
 		return true;
 
 	return m_bValue;
 }
 
 void Keybind::KeybindUpdate(int key, bool keyDown) {
+	if (IsRebinding) {
+		m_iKey = key;
+
+		IsRebinding = false;
+		return;
+	}
+
 	if (m_iKey != key)
 		return; // Skip the state checks as its not for this key
 
-	switch (m_ksState)
+	switch (KeyState)
 	{
 		case Keybind::KS_Hold: {
 			m_bValue = keyDown;
@@ -324,6 +345,9 @@ void Keybind::KeybindUpdate(int key, bool keyDown) {
 			break;
 		}
 		case Keybind::KS_Toggle: {
+			if (m_bpLinkTarget != nullptr)
+				m_bValue = *m_bpLinkTarget; // Get the current value of the target link
+
 			if (keyDown)
 				m_bValue = !m_bValue;
 

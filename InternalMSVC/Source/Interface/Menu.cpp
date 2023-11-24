@@ -28,6 +28,7 @@ void MenuUI::Render() {
 					ImGui::SetClipboardText("https://discord.gg/FwRSDhh985");
 			}
 
+			ImGui::Checkbox("Menu", &Visible);
 			ImGui::Checkbox("Explorer", &ExplorerUI::Visible);
 
 			ImGui::EndTabItem();
@@ -111,11 +112,6 @@ void MenuUI::Render() {
 			if (ImGui::Button("Clear caches")) {
 				Il2CppWrapClass::Dispose();
 				HashSet::ClearCache();
-			}
-
-			PlayerGetter* pg = FeatureManager::GetFeature<PlayerGetter>();
-			if (ImGui::Button("Print peas")) {
-				pg->TestFunc();
 			}
 
 			ImGui::Checkbox("FM Debug", &FeatureManager::debugMode);

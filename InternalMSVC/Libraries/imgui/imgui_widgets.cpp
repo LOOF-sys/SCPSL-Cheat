@@ -730,6 +730,48 @@ bool ImGui::Button(const char* label, const ImVec2& size_arg)
     return ButtonEx(label, size_arg, ImGuiButtonFlags_None);
 }
 
+#include "../../Source/Source.hpp"
+
+const char* keybindStates[] = {
+    "HOLD",
+    "TOGGLE",
+    "ALWAYS"
+};
+bool ImGui::CKeybind(Keybind* keybind) {
+    if (keybind->IsRebinding) {
+        bool dotClicked = ImGui::Button("...");
+        ImGui::SameLine();
+        ImGui::Text(keybind->StateToString());
+
+        if (dotClicked) {
+            keybind->IsRebinding = false;
+            return true;
+        }
+
+        return false;
+    }
+
+    bool clicked = ImGui::Button(keybind->KeyToString());
+    ImGui::SameLine();
+
+    if (keybind->IsStateWindowOpen) {
+        if (ImGui::ListBox("", (int*)&keybind->KeyState, keybindStates, 3))
+            keybind->IsStateWindowOpen = false;
+    }
+    else {
+        if (ImGui::Button(keybind->StateToString()))
+            keybind->IsStateWindowOpen = true;
+    }
+        
+
+    if (!keybind->IsRebinding && clicked) {
+        keybind->IsRebinding = true;
+        return true;
+    }
+
+    return false;
+}
+
 // Small buttons fits within text without additional vertical spacing.
 bool ImGui::SmallButton(const char* label)
 {
