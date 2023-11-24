@@ -15,12 +15,12 @@ public:
 };
 
 PlayerESP* myInst = nullptr;
-bool doingUpdate = false;
-std::map<ReferenceHub*, ESPData*> renderData;
+static std::map<ReferenceHub*, ESPData*> renderData;
 std::map<ETeam, Color*> teamToColor;
 
 void PlayerESP::Start() {
 	myInst = this;
+
 	CallUpdatePlrs = true;
 
 	teamToColor[ETeam_SCP] = new Color32(220, 0, 0);
@@ -38,8 +38,6 @@ void PlayerESP::UpdateWithPlr(ReferenceHub* rh, bool isLocal) {
 	if (isLocal || !rh->IsAlive())
 		return;
 
-	doingUpdate = true;
-
 	ESPData* data = renderData[rh];
 	if (!data) {
 		data = new ESPData();
@@ -53,16 +51,12 @@ void PlayerESP::UpdateWithPlr(ReferenceHub* rh, bool isLocal) {
 	data->pos = rh->GetTransform()->GetPosition() + Vector3(0, 1, 0);
 
 	renderData[rh] = data;
-	doingUpdate = false;
 }
 
 static IDWriteTextFormat* txtFormat = nullptr;
 void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 	if (!myInst->IsActive && !_g->IsConnected())
 		return;
-
-	/*while (doingUpdate)
-		continue;*/
 
 	Camera* cam = rt->GetCamera();
 	if (!cam) {
@@ -74,10 +68,18 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		return;
 	}
 
-	for (std::map<ReferenceHub*, ESPData*>::iterator it = renderData.begin(); it != renderData.end(); it++) {
+	std::map<ReferenceHub*, ESPData*> current = renderData;
+	for (std::map<ReferenceHub*, ESPData*>::iterator it = current.begin(); it != current.end(); it++) {
 		ESPData* data = it->second;
 
+		if (!data) 
+			continue;
+		
 		if (!data->updated) {
+			renderData.erase(it->first);
+
+			delete data;
+
 			continue;
 		}
 
@@ -96,7 +98,7 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		if (!col)
 			col = myInst->espColor;
 
-		rt->DrawTextW(plrName->GetString(), plrName->len, txtFormat, box, col->GetBrush(rt)); //data->color->GetBrush(rt)
+		rt->DrawTextW(plrName->GetString(), plrName->len, txtFormat, box, col->GetBrush(rt));
 	}
 }
 

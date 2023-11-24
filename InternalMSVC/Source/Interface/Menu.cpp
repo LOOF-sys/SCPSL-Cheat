@@ -108,6 +108,11 @@ void MenuUI::Render() {
 		}
 
 		if (ImGui::BeginTabItem("Debug")) {
+			if (ImGui::Button("Clear caches")) {
+				Il2CppWrapClass::Dispose();
+				HashSet::ClearCache();
+			}
+
 			PlayerGetter* pg = FeatureManager::GetFeature<PlayerGetter>();
 			if (ImGui::Button("Print peas")) {
 				pg->TestFunc();

@@ -48,8 +48,6 @@ void ShowLarryExits::Update() {
 	Il2CppWrapArray* arr = GameObject::FindObjectsOfType(pocketTele);
 	std::cout << "Got teles: " << arr->max_len << std::endl;
 
-	teleports = arr->GetArrayValues<PocketDimTele*>(&teleCnt);
-
 	m_bSwitch = true;
 }
 
