@@ -6,6 +6,7 @@ public:
 
 	static Camera* GetMain();
 	static Camera* GetCurrent();
+	static Il2CppWrapArray* GetAllCameras();
 
 	float GetFOV();
 	void SetFOV(float fov);

@@ -6,4 +6,8 @@ struct Vector2 {
 
 	Vector2() {}
 	Vector2(float x, float y) { this->x = x; this->y = y; }
+
+	float Magnitude() {
+		return sqrt(x * x + y * y);
+	}
 };

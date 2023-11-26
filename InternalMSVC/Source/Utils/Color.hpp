@@ -35,6 +35,10 @@ protected:
 
 class Color32 : public Color {
 public:
+	static Color* ToNormal(byte r, byte g, byte b, byte a = 255) {
+		return new Color(r / 255.f, g / 255.f, b / 255.f, a / 255.f);
+	}
+
 	Color32();
 	Color32(byte r, byte g, byte b);
 	Color32(byte r, byte g, byte b, byte a);

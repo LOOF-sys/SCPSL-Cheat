@@ -9,6 +9,9 @@ public:
 	virtual void OnEnable() {}
 	virtual void OnDisable() {}
 
+	virtual void OnConnect() {}
+	virtual void OnDisconnect() {}
+
 	void SetToggle(bool tgl) {
 		IsActive = tgl;
 		if (m_bptrInternal)

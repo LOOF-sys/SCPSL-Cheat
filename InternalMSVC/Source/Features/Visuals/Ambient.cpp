@@ -11,6 +11,9 @@ float __fastcall hkGetAmbientLight(Il2CppObject* self) {
 }
 
 void Ambient::Start() {
+	keybind = Keybind::CreateKeybind("Ambient", Keybind::Keys::L, Keybind::KS_Toggle);
+	keybind->LinkTo(&IsActive);
+
 	myInst = this;
 	
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
@@ -26,9 +29,12 @@ void Ambient::Start() {
 		return;
 
 	ptrMethod = (fGetAmbientLight)prop->get->methodPtr;
-	if (MH_CreateHook(ptrMethod, hkGetAmbientLight, (void**)oGetAmbient) != MH_OK) {
+	if (MH_CreateHook(ptrMethod, hkGetAmbientLight, (void**)&oGetAmbient) != MH_OK) {
 		logger->Error("[FpcAmbient]: Failed");
 	}
+	MH_STATUS status = MH_UNKNOWN;
+	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+		logger->Error((std::string("[FpcAmbient]: enb failed: ") + MH_StatusToString(status)).c_str());
 }
 
 void Ambient::OnEnable() {
@@ -40,14 +46,10 @@ void Ambient::OnEnable() {
 			return;
 		}
 	}
-
-	MH_STATUS status = MH_UNKNOWN;
-	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
-		logger->Error((std::string("[FpcAmbient]: enb failed: ") + MH_StatusToString(status)).c_str());
 }
 void Ambient::OnDisable() {
-	if (!ptrMethod)
+	/*if (!ptrMethod)
 		return;
 
-	MH_DisableHook(ptrMethod);
+	MH_DisableHook(ptrMethod);*/
 }

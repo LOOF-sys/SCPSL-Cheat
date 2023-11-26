@@ -170,10 +170,12 @@
     <ClCompile Include="Libraries\minhook\hook.c" />
     <ClCompile Include="Libraries\minhook\trampoline.c" />
     <ClCompile Include="Source\Features\Client\Electrician.cpp" />
+    <ClCompile Include="Source\Features\Combat\Aimbot.cpp" />
     <ClCompile Include="Source\Features\Combat\RecoilReducer.cpp" />
     <ClCompile Include="Source\Features\fDebug\PlayerGetter.cpp" />
     <ClCompile Include="Source\Features\FeatureManager.cpp" />
     <ClCompile Include="Source\Features\Visuals\Ambient.cpp" />
+    <ClCompile Include="Source\Features\Visuals\FOVChanger.cpp" />
     <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp" />
     <ClCompile Include="Source\Features\Visuals\ShowExits.cpp" />
     <ClCompile Include="Source\Hooks\DirectX.cpp" />
@@ -214,11 +216,13 @@
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Source\Features\Client\Electrician.hpp" />
+    <ClInclude Include="Source\Features\Combat\Aimbot.hpp" />
     <ClInclude Include="Source\Features\Combat\RecoilReducer.hpp" />
     <ClInclude Include="Source\Features\fDebug\PlayerGetter.hpp" />
     <ClInclude Include="Source\Features\Feature.hpp" />
     <ClInclude Include="Source\Features\FeatureManager.hpp" />
     <ClInclude Include="Source\Features\Visuals\Ambient.hpp" />
+    <ClInclude Include="Source\Features\Visuals\FOVChanger.hpp" />
     <ClInclude Include="Source\Features\Visuals\PlayerESP.hpp" />
     <ClInclude Include="Source\Features\Visuals\ShowExits.hpp" />
     <ClInclude Include="Source\Globals.hpp" />

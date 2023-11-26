@@ -6,4 +6,6 @@ public:
 
 	void OnEnable() override;
 	void OnDisable() override;
+
+	Keybind* keybind = nullptr;
 };

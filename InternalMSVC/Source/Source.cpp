@@ -11,6 +11,15 @@ public:
     HMODULE module = 0;
 };
 
+float Clamp(float val, float min, float max) {
+    if (val > max)
+        return max;
+    if (val < min)
+        return min;
+
+    return val;
+}
+
 DWORD WINAPI WaitForTrueThread(bool* val) {
     while (*val)
         Sleep(10);

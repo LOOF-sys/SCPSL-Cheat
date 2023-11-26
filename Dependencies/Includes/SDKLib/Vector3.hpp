@@ -15,6 +15,10 @@ public:
 		this->z = z;
 	}
 
+	__forceinline float GetSqrMagnitude() {
+		return x * x + y * y + z * z;
+	}
+
 	Vector3 operator+(Vector3 b) { return Vector3(x + b.x, y + b.y, z + b.z); }
 	Vector3 operator-(Vector3 b) { return Vector3(x - b.x, y - b.y, z - b.z); }
 	Vector3 operator-() { return Vector3(-x, -y, -z); }
@@ -23,6 +27,18 @@ public:
 
 	friend std::ostream& operator<<(std::ostream& os, const Vector3& v) {
 		return os << "Vector3(" << v.x << ", " << v.y << ", " << v.z << ")";
+	}
+
+	__forceinline static float Dot(Vector3 lhs, Vector3 rhs) {
+		return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+	}
+	static float Angle(Vector3 from, Vector3 to) {
+		double num = sqrt(from.GetSqrMagnitude() * to.GetSqrMagnitude());
+		if (num < 1E-15f)
+			return 0;
+
+		float num2 = Clamp(Dot(from, to) / num, -1.f, 1.f);
+		return acosf(num2) * Rad2Deg;
 	}
 	// Needs more functions
 };

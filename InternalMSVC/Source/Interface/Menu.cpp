@@ -74,12 +74,22 @@ void MenuUI::Render() {
 				ImGui::Checkbox("No Recoil", &recoil->noRecoil);
 			}
 
-			ImGui::Checkbox("Aimbot", &tmpBool);
+			static Aimbot* aimbot = FeatureManager::GetFeature<Aimbot>();
+			ImGui::Checkbox("Aimbot", &aimbot->IsActive);
 			ImGui::SameLine();
+			ImGui::CKeybind(aimbot->aimbotKey);
+
 			static int hitTmp = 0;
 			ImGui::Combo("Hitbox", &hitTmp, hitboxes, 3);
+			ImGui::SliderFloat("Point scale", &tmpFlt, 0, 1, "%.2f");
+
+			
 			ImGui::Checkbox("Silent aim", &tmpBool);
-			ImGui::SliderInt("FOV", &tmpInt, 0, 180);
+			ImGui::SliderInt("FOV", &aimbot->aimbotFOV, 0, 90);
+			ImGui::SameLine();
+			if (ImGui::ColorEdit3("##fov", &aimbot->fovColor->r, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel))
+				aimbot->fovColor->UpdateBrushes();
+
 			ImGui::Checkbox("Team kill", &tmpBool);
 			ImGui::Checkbox("Trigger bot", &tmpBool);
 			ImGui::Checkbox("Backtrack", &tmpBool);
@@ -92,6 +102,8 @@ void MenuUI::Render() {
 			static Ambient* amb = FeatureManager::GetFeature<Ambient>();
 			if (ImGui::Checkbox("Ambient", &amb->IsActive))
 				amb->SetToggle(amb->IsActive);
+			ImGui::SameLine();
+			ImGui::CKeybind(amb->keybind);
 
 			static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
 			if (ImGui::Checkbox("Show exits", &showle->IsActive))

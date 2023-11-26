@@ -27,6 +27,7 @@ void AddFeature() {
 
 bool m_bIsInLoop = false;
 bool m_bIsFirstUpdate = true;
+bool m_bIsConnected = false;
 void __fastcall OnUnityUpdate(void* npls) {
 	if (m_bIsInLoop) {
 		oExecPlrLoop(npls);
@@ -52,10 +53,26 @@ void __fastcall OnUnityUpdate(void* npls) {
 		// cause no more than one FOR of plr list will be needed
 		std::vector<Feature*> plrUpdates;
 
+		bool connected = _g->IsConnected();
+		bool changedConnection = false;
+		if (connected && !m_bIsConnected) {
+			changedConnection = true;
+			m_bIsConnected = true;
+		}
+		if (!connected && m_bIsConnected) {
+			changedConnection = true;
+			m_bIsConnected = false;
+		}
+
 		for (mapType::iterator it = features.begin(); it != features.end(); it++) {
 			auto ft = it->second;
 			if (!ft)
 				continue;
+
+			if (changedConnection)
+				if (connected)
+					ft->OnConnect();
+				else ft->OnDisconnect();
 
 			ft->Update();
 
@@ -63,7 +80,7 @@ void __fastcall OnUnityUpdate(void* npls) {
 				plrUpdates.push_back(ft);
 		}
 
-		if (_g->IsConnected()) {
+		if (connected) {
 			HashSet* allHubs = ReferenceHub::GetAllHubs();
 
 			size_t cnt = 0;
@@ -101,14 +118,15 @@ void FeatureManager::RegisterFeatures() {
 	// Combat
 	{
 		AddFeature<RecoilReducer>();
+		AddFeature<Aimbot>();
 	}
 
 	// Visuals
 	{
 		AddFeature<Ambient>();
 		AddFeature<ShowLarryExits>();
-
 		AddFeature<PlayerESP>();
+		//AddFeature<FOVChanger>();
 	}
 
 	// Audio

@@ -28,6 +28,10 @@ public:
 		set->GetAs<void(__fastcall*)(Transform*, Vector3)>()(this, vec);
 	}
 
+	Vector3 Forward() {
+		return GetPropValue<Vector3>(I2CHS("forward"));
+	}
+
 	Transform* GetParent() {
 		static Il2CppWrapMethod* get = nullptr;
 		if (!get) {

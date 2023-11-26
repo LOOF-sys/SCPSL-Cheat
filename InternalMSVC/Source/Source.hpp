@@ -17,6 +17,12 @@
 
 #include <ntdll.h>
 
+#define PI 3.14159265359
+#define Deg2Rad (PI/180)
+#define Rad2Deg (180/PI)
+
+float Clamp(float val, float min, float max);
+
 #pragma region Direct X
 
 #include <d3d11.h>
@@ -46,17 +52,17 @@
 
 #include <Il2Cpp/Il2CppWrapV2.h>
 
-#include <SDKLib/Vector3.hpp>
-#include <SDKLib/HashSet.hpp>
-#include <SDKLib/Component.hpp>
-#include <SDKLib/Transform.hpp>
-#include <SDKLib/GameObject.hpp>
-
 #define I2CHS(s) i2cHashStr(s)
 #define IMG_ASMCS "Assembly-CSharp.dll"
 #define IMG_UECore "UnityEngine.CoreModule.dll"
 #define NS_EMPTY i2cHashStr("")
 #define NS_UEngine i2cHashStr("UnityEngine")
+
+#include <SDKLib/Vector3.hpp>
+#include <SDKLib/HashSet.hpp>
+#include <SDKLib/Component.hpp>
+#include <SDKLib/Transform.hpp>
+#include <SDKLib/GameObject.hpp>
 
 // SDK extensions
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
@@ -96,10 +102,12 @@
 #include "Features/Client/Electrician.hpp"
 /// Combat
 #include "Features/Combat/RecoilReducer.hpp"
+#include "Features/Combat/Aimbot.hpp"
 /// Visuals
 #include "Features/Visuals/Ambient.hpp"
 #include "Features/Visuals/ShowExits.hpp"
 #include "Features/Visuals/PlayerESP.hpp"
+#include "Features/Visuals/FOVChanger.hpp"
 /// Debug
 #include "Features/fDebug/PlayerGetter.hpp"
 

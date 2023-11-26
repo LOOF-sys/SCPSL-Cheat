@@ -22,11 +22,13 @@ Camera* Camera::GetCurrent() {
 	static Il2CppWrapProperty* curr = GetClass()->GetProperty(I2CHS("current"));
 	return curr->GetValueAs<Camera*>(nullptr);
 }
+Il2CppWrapArray* Camera::GetAllCameras() {
+	static Il2CppWrapProperty* allCams = GetClass()->GetProperty(I2CHS("allCameras"));
+	return allCams->GetValueAs<Il2CppWrapArray*>(nullptr);
+}
 
 float Camera::GetFOV() {
-	// Biggest fucking work around i have ever made
-	float* flt = GetPropValue<float*>(I2CHS("fieldOfView"));
-	return *((float*)&flt);
+	return GetPropValue<float>(I2CHS("fieldOfView"));
 }
 void Camera::SetFOV(float fov) {
 	SetPropValue<float>(I2CHS("fieldOfView"), fov);
