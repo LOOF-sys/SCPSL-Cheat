@@ -344,10 +344,14 @@ public:
 	}
 	template<typename T>
 	__forceinline T GetValueAs(Il2CppObject* inst) {
-		size_t val = 0;
+		T val = 0;
 		GetValue(inst, &val);
 
-		return (T)val;
+		return val;
+		/*size_t val = 0;
+		GetValue(inst, &val);
+
+		return (T)val;*/
 	}
 };
 class Il2CppWrapProperty : public PropertyInfo {
@@ -439,8 +443,10 @@ public:
 	template<typename T>
 	T GetPropValue(uint64_t id) {
 		auto k = GetClass()->GetProperty(id);
-		if (k)
-			return k->GetValueAs<T>(this);
+		if (k) {
+			Il2CppWrapMethod* meth = (Il2CppWrapMethod*)k->get;
+			return meth->GetAs<T(__fastcall*)(Il2CppObject*)>()(this);
+		}
 	}
 	template<typename T>
 	__forceinline T GetPropValue(const char* name) {
