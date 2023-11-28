@@ -114,7 +114,8 @@ LONG VEHFunc(_EXCEPTION_POINTERS* ex) {
 
 	std::ostringstream ss;
 	ss << "Crash at: " << (m_bIsLocationSet ? m_strLocation : "Unknown") << std::endl;
-	ss << "RIP: 0x" << std::hex << ctx->Rip << " (" << crashPoint << ")" << std::endl;
+	ss << "RIP: " << crashPoint << "+0x" << std::hex << (ctx->Rip - (DWORD64)info.AllocationBase) << " [0x" << std::hex << ctx->Rip << "]" << std::endl;
+	//ss << "RIP: 0x" << std::hex << ctx->Rip << " (" << crashPoint << ")" << std::endl;
 	ss << "RSI: 0x" << std::hex << ctx->Rsi << std::endl;
 	ss << "RAX: 0x" << std::hex << ctx->Rax << std::endl;
 	ss << "RBX: 0x" << std::hex << ctx->Rbx << std::endl;

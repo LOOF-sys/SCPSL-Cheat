@@ -12,20 +12,20 @@ void Aimbot::Start() {
 
 	myInst = this;
 
-	CallUpdatePlrs = true;
+	//CallUpdatePlrs = true;
 }
-void Aimbot::Update() {
+/*void Aimbot::Update() {
 	if (!IsActive)
 		return;
 
 	closest = 1000;
-	targetPlayer = nullptr;
+	//targetPlayer = nullptr;
 }
 void Aimbot::UpdateWithPlr(ReferenceHub* hub, bool isLocal) {
 	if (!IsActive || !cam)
 		return;
 
-	if (isLocal || !hub->IsAlive())
+	if (isLocal)
 		return;
 
 	Vector3 pos = hub->GetTransform()->GetPosition() + Vector3(0, 0.5f, 0);
@@ -38,7 +38,7 @@ void Aimbot::UpdateWithPlr(ReferenceHub* hub, bool isLocal) {
 		closest = distFromCenter;
 		targetPlayer = hub;
 	}
-}
+}*/
 
 void Aimbot::OnConnect() {
 	cam = Camera::GetMain();
