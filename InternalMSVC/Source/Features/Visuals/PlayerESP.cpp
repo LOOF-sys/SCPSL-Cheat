@@ -31,37 +31,31 @@ void PlayerESP::Start() {
 	teamToColor[ETeam_Dead] = new Color32(100, 100, 100);
 	teamToColor[ETeam_OtherAlive] = new Color32(210, 20, 190);
 }
-void PlayerESP::UpdateWithPlr(ReferenceHub* rh, bool isLocal) {
-	if (!IsActive)
+void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
+	if (!IsActive || isLocal)
+		return;
+	if (!data.isAlive || !data.isVisible)
 		return;
 
-	if (isLocal || !rh->IsAlive())
-		return;
+	ESPData* esp = renderData[data.hub];
+	if (!esp) {
+		esp = new ESPData();
 
-	ESPData* data = renderData[rh];
-	if (!data) {
-		data = new ESPData();
-
-		NicknameSync* ns = rh->GetNicknameSync();
-		data->name = ns->GetDisplayName();
+		NicknameSync* ns = data.hub->GetNicknameSync();
+		esp->name = ns->GetDisplayName();
 	}
 
-	data->updated = true;
-	data->color = teamToColor[rh->GetTeam()];
-	data->pos = rh->GetTransform()->GetPosition() + Vector3(0, 1, 0);
+	esp->updated = true;
+	esp->color = teamToColor[data.team];
+	esp->pos = data.spos;
 
-	renderData[rh] = data;
+	renderData[data.hub] = esp;
 }
 
 static IDWriteTextFormat* txtFormat = nullptr;
 void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 	if (!myInst->IsActive && !_g->IsConnected())
 		return;
-
-	Camera* cam = rt->GetCamera();
-	if (!cam) {
-		return;
-	}
 
 	if (!rt->CreateFormat(L"Verdana", 12, &txtFormat)) {
 		logger->Error("PE: Failed to create format");
@@ -83,10 +77,7 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			continue;
 		}
 
-		Vector3 spos = cam->W2S(data->pos);
-		if (spos.z < 0)
-			continue;
-
+		Vector3 spos = data->pos;
 		spos.y = h - spos.y;
 
 		data->updated = false;

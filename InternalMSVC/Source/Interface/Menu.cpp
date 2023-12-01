@@ -131,8 +131,8 @@ void MenuUI::Render() {
 			static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
 			ImGui::Checkbox("ShowLE Debug", &showle->debugMode);
 
-			static PlayerESP* plresp = FeatureManager::GetFeature<PlayerESP>();
-			ImGui::Checkbox("PlrESP debug", &plresp->debugMode);
+			static Aimbot* plresp = FeatureManager::GetFeature<Aimbot>();
+			ImGui::Checkbox("Aim debug", &plresp->debugMode);
 
 			ImGui::EndTabItem();
 		}

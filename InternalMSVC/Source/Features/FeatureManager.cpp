@@ -89,17 +89,43 @@ void __fastcall OnUnityUpdate(void* npls) {
 			ReferenceHub** hubs = allHubs->GetValues<ReferenceHub*>(&cnt);
 			ReferenceHub* localRh = ReferenceHub::GetLocalHub();
 
+			Camera* cam = Camera::GetMain();
+			if (!cam) {
+				logger->Error("Camera not found");
+				goto UPDATE_EXIT;
+			}
+
 			Functions::SetVEHLocation("PlrUpdate");
 			for (size_t i = 0; i < cnt; i++) {
 				ReferenceHub* rh = hubs[i];
 				bool isLocal = rh == localRh;
 
+				FT_UpdateData data{ 0 };
+				data.hub = rh;
+				ETeam team = rh->GetTeam();
+
+				data.team = team;
+				data.isAlive = team != ETeam_Dead;
+
+				// Screen position stuff
+				{
+					Transform* tr = rh->GetTransform();
+					Vector3 position = tr->GetPosition();
+
+					Vector3 spos = cam->W2S(position);
+					if (spos.z >= 0)
+						data.isVisible = true;
+					data.spos = spos;
+				}
+
 				for (Feature* ft : plrUpdates)
-					ft->UpdateWithPlr(rh, isLocal);
+					ft->UpdateWithPlr(data, isLocal);
 			}
 			Functions::RemoveLastVEHLocation();
 		}
 	}
+
+	UPDATE_EXIT:
 
 	oExecPlrLoop(npls);
 	m_bIsInLoop = false;

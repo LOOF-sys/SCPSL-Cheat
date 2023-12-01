@@ -1,10 +1,20 @@
 #pragma once
 
+struct FT_UpdateData {
+public:
+	ReferenceHub* hub;
+	bool isAlive;
+	ETeam team;
+
+	Vector3 spos; // Position on screen
+	bool isVisible;
+};
+
 class Feature {
 public:
 	virtual void Start() = 0;
 	virtual void Update() {}
-	virtual void UpdateWithPlr(ReferenceHub* plr, bool isLocal) {}
+	virtual void UpdateWithPlr(FT_UpdateData plr, bool isLocal) {}
 
 	virtual void OnEnable() {}
 	virtual void OnDisable() {}
