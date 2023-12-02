@@ -68,7 +68,38 @@ HMODULE Functions::GetModuleHandleA(const char* mdl) {
 }
 
 void* Functions::GetProcAddress(HMODULE mdl, const char* procName) {
-	auto mdlBase = (BYTE*)mdl;
+	char* baseAddr = (char*)mdl;
+
+	IMAGE_DOS_HEADER* dosHeader = (IMAGE_DOS_HEADER*)mdl;
+	IMAGE_NT_HEADERS* ntHeaders = (IMAGE_NT_HEADERS*)(baseAddr + dosHeader->e_lfanew);
+	IMAGE_OPTIONAL_HEADER* optional = &ntHeaders->OptionalHeader;
+	IMAGE_DATA_DIRECTORY* dataDir = (IMAGE_DATA_DIRECTORY*)(&optional->DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT]);
+	IMAGE_EXPORT_DIRECTORY* exports = (IMAGE_EXPORT_DIRECTORY*)(baseAddr + dataDir->VirtualAddress);
+
+	void** functions = (void**)(baseAddr + exports->AddressOfFunctions);
+	WORD* ords = (WORD*)(baseAddr + exports->AddressOfNameOrdinals);
+	ULONG* names = (ULONG*)(baseAddr + exports->AddressOfNames);
+
+	if (((DWORD_PTR)procName >> 16) == 0) {
+		WORD ord = LOWORD(procName);
+		DWORD base = exports->Base;
+
+		if (ord < base || ord >= base + exports->NumberOfFunctions)
+			return nullptr;
+
+		return (void*)(baseAddr + (DWORD_PTR)functions[ord - base]);
+	}
+	else {
+		for (DWORD i = 0; i < exports->NumberOfNames; i++) {
+			char* name = (char*)(baseAddr + (DWORD_PTR)names[i]);
+			if (!strcmp(procName, name))
+				return (void*)(baseAddr + ((ULONG*)(baseAddr + exports->AddressOfFunctions))[ords[i]]);
+		}
+	}
+
+	return nullptr;
+
+	/*auto mdlBase = (BYTE*)mdl;
 	auto dosHeader = (IMAGE_DOS_HEADER*)mdlBase;
 	auto ntHeaders = (IMAGE_NT_HEADERS*)(mdlBase + dosHeader->e_lfanew);
 	auto exports = (IMAGE_EXPORT_DIRECTORY*)(mdlBase + (uintptr_t)ntHeaders->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress);
@@ -85,7 +116,7 @@ void* Functions::GetProcAddress(HMODULE mdl, const char* procName) {
 			return (void*)(mdlBase + funcTable[funcOrds[i]]);
 	}
 
-	return nullptr;
+	return nullptr;*/
 }
 
 const char* Functions::BoolToStr(BOOL b) {
