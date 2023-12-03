@@ -97,7 +97,10 @@ float Clamp(float val, float min, float max);
 
 // Features
 #include "Features/Feature.hpp"
+#include "Features/AudioFeature.hpp"
 #include "Features/FeatureManager.hpp"
+#include "Features/AudioManager.hpp"
+
 /// Client
 #include "Features/Client/Electrician.hpp"
 /// Combat
@@ -108,6 +111,9 @@ float Clamp(float val, float min, float max);
 #include "Features/Visuals/ShowExits.hpp"
 #include "Features/Visuals/PlayerESP.hpp"
 #include "Features/Visuals/FOVChanger.hpp"
+/// Audio
+#include "Features/Audio/MicrophoneFuckery.hpp"
+#include "Features/Audio/MicFakecrash.hpp"
 /// Debug
 #include "Features/fDebug/PlayerGetter.hpp"
 

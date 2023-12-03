@@ -117,6 +117,17 @@ void MenuUI::Render() {
 		}
 
 		if (ImGui::BeginTabItem("Audio")) {
+			static MicFakecrash* fakec = AudioManager::GetFeature<MicFakecrash>();
+			ImGui::Checkbox("Fake crash", &fakec->IsActive);
+			ImGui::SameLine();
+			ImGui::CKeybind(fakec->activateKey);
+
+			if (ImGui::SliderInt("Crash size", &fakec->buffer_len, 1, MAX_ENCODER_BUFFER)) {
+				fakec->changedSize = true;
+				delete[] fakec->buffer;
+				fakec->buffer = new float[fakec->buffer_len];
+			}
+
 			ImGui::EndTabItem();
 		}
 
@@ -127,9 +138,7 @@ void MenuUI::Render() {
 			}
 
 			ImGui::Checkbox("FM Debug", &FeatureManager::debugMode);
-
-			static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
-			ImGui::Checkbox("ShowLE Debug", &showle->debugMode);
+			ImGui::Checkbox("AM Debug", &AudioManager::debugMode);
 
 			static Aimbot* plresp = FeatureManager::GetFeature<Aimbot>();
 			ImGui::Checkbox("Aim debug", &plresp->debugMode);

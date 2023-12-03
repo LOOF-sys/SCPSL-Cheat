@@ -58,6 +58,8 @@ void __fastcall OnUnityUpdate(void* npls) {
 		if (connected && !m_bIsConnected) {
 			changedConnection = true;
 			m_bIsConnected = true;
+
+			AudioManager::InitManager(); // Call it now as libopus-0 was loaded
 		}
 		if (!connected && m_bIsConnected) {
 			changedConnection = true;
@@ -71,7 +73,7 @@ void __fastcall OnUnityUpdate(void* npls) {
 				continue;
 
 			if (changedConnection)
-				if (connected)
+				if (connected) 
 					ft->OnConnect();
 				else ft->OnDisconnect();
 

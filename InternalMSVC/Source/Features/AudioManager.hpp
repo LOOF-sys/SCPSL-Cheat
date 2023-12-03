@@ -1,0 +1,17 @@
+#pragma once
+
+namespace AudioManager {
+	extern bool debugMode;
+
+	void RegisterFeatures();
+	void InitManager();
+
+	void* GetFeature(IID uuid);
+	template<typename T>
+	T* GetFeature() {
+		return (T*)GetFeature(__uuidof(T));
+	}
+
+	int F2I(float f);
+	float I2F(int i);
+}

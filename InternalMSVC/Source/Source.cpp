@@ -78,7 +78,9 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     
     i2c_ctx->ResolveTypes(); // takes about 2000ms
 
+    AudioManager::RegisterFeatures();
     FeatureManager::RegisterFeatures();
+
     if (!FeatureManager::HookUnityEngine()) {
         // Maybe add a fallback? (call update in Present may lead to low FPS)
         RtlExitUserProcess(0);

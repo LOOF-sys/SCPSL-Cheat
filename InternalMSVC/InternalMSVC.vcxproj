@@ -169,6 +169,9 @@
     <ClCompile Include="Libraries\minhook\hde\hde64.c" />
     <ClCompile Include="Libraries\minhook\hook.c" />
     <ClCompile Include="Libraries\minhook\trampoline.c" />
+    <ClCompile Include="Source\Features\AudioManager.cpp" />
+    <ClCompile Include="Source\Features\Audio\MicFakecrash.cpp" />
+    <ClCompile Include="Source\Features\Audio\MicrophoneFuckery.cpp" />
     <ClCompile Include="Source\Features\Client\Electrician.cpp" />
     <ClCompile Include="Source\Features\Combat\Aimbot.cpp" />
     <ClCompile Include="Source\Features\Combat\RecoilReducer.cpp" />
@@ -215,6 +218,10 @@
     <ClInclude Include="Libraries\minhook\hde\table64.h" />
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
+    <ClInclude Include="Source\Features\AudioFeature.hpp" />
+    <ClInclude Include="Source\Features\AudioManager.hpp" />
+    <ClInclude Include="Source\Features\Audio\MicFakecrash.hpp" />
+    <ClInclude Include="Source\Features\Audio\MicrophoneFuckery.hpp" />
     <ClInclude Include="Source\Features\Client\Electrician.hpp" />
     <ClInclude Include="Source\Features\Combat\Aimbot.hpp" />
     <ClInclude Include="Source\Features\Combat\RecoilReducer.hpp" />
