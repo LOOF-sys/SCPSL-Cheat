@@ -194,7 +194,8 @@ class AudioFeature {
 public:
     virtual void Init() {}
 
-	virtual void OnVoice(float* frames, int fcnt, int channels) {}
+    // started might be implemented later
+	virtual void OnVoice(float* frames, int fcnt, int channels, bool started = false) {}
 
 	bool IsActive = false;
 };

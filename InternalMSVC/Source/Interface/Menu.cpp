@@ -122,10 +122,8 @@ void MenuUI::Render() {
 			ImGui::SameLine();
 			ImGui::CKeybind(fakec->activateKey);
 
-			if (ImGui::SliderInt("Crash size", &fakec->buffer_len, 1, MAX_ENCODER_BUFFER)) {
-				fakec->changedSize = true;
-				delete[] fakec->buffer;
-				fakec->buffer = new float[fakec->buffer_len];
+			if (ImGui::SliderInt("Buffer count", &fakec->buffersCnt, 1, 50)) {
+				fakec->Clear();
 			}
 
 			ImGui::EndTabItem();
