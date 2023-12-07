@@ -196,3 +196,17 @@ void* FeatureManager::GetFeature(IID uuid) {
 
 	return nullptr;
 }
+
+Feature** FeatureManager::GetFeatures(size_t* cnt) {
+	if (!cnt)
+		return nullptr;
+
+	*cnt = features.size();
+	Feature** result = new Feature*[*cnt];
+
+	size_t cntr = 0;
+	for (mapType::iterator it = features.begin(); it != features.end(); it++)
+		result[cntr++] = it->second; // bullshit warning
+
+	return result;
+}

@@ -11,8 +11,13 @@ struct guidcomparer
 #define mapType std::map<const IID, AudioFeature*, guidcomparer>
 
 typedef int(__stdcall* fOpusEncodeFloat)(OpusEncoder* ctx, const float* pcm, int frame_size, byte* data, int max_data_bytes);
+//typedef int(__stdcall* fDecodeFloat)(void* dec, const byte* data, int len, float* pcm, int frames, int decode_fec);
 
 static fOpusEncodeFloat oEncode = nullptr;
+//static fDecodeFloat oDecode = nullptr;
+
+static float* pcmBuffer = nullptr;
+
 static mapType features;
 bool AudioManager::debugMode = false;
 
@@ -26,7 +31,8 @@ void AddFeature() {
 int __stdcall OnOpusEncodeFloat(OpusEncoder* ctx, const float* pcm, int frame_size, byte* data, int data_byte_size) {
 	int channels = ctx->channels;
 
-	std::cout << "First Sample Val Before: " << pcm[0] << std::endl;
+	if (AudioManager::debugMode)
+		std::cout << "First Sample Val Before: " << pcm[0] << std::endl;
 	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
 		auto ft = it->second;
 		if (!ft)
@@ -36,10 +42,20 @@ int __stdcall OnOpusEncodeFloat(OpusEncoder* ctx, const float* pcm, int frame_si
 
 		ft->OnVoice((float*)pcm, frame_size, channels);
 	}
-	std::cout << "First Sample Val After: " << pcm[0] << std::endl;
+	if (AudioManager::debugMode)
+		std::cout << "First Sample Val After: " << pcm[0] << std::endl;
 
 	return oEncode(ctx, pcm, frame_size, data, data_byte_size);
 }
+/*int __stdcall OnOpusDecodeFloat(void* ctx, const byte* data, int len, float* pcm, int frames, int decode_fec) {
+	if (AudioManager::debugMode) {
+		std::cout << "Data len: " << std::dec << len << std::endl; // data size
+		std::cout << "Frames: " << std::dec << frames << std::endl; // 24000
+		std::cout << "Fec: " << std::dec << decode_fec << std::endl; // 0
+	}
+
+	return oDecode(ctx, data, len, pcm, frames, decode_fec);
+}*/
 
 void AudioManager::RegisterFeatures() {
 	AddFeature<MPFuckery>(); // MicrophoneFuckery
@@ -51,11 +67,15 @@ void AudioManager::InitManager() {
 	if (isInited)
 		return;
 
+	pcmBuffer = new float[24000];
+
 	HMODULE opus = Functions::GetModuleHandleW(L"libopus-0.dll");
 	void* encodeFloat = Functions::GetProcAddress(opus, "opus_encode_float");
+	//void* decodeFloat = Functions::GetProcAddress(opus, "opus_decode_float");
 
 	std::cout << "Opus: 0x" << std::hex << opus << std::endl;
 	std::cout << "EncodeFloat: 0x" << std::hex << encodeFloat << std::endl;
+	//std::cout << "DecodeFloat: 0x" << std::hex << decodeFloat << std::endl;
 
 	if (!encodeFloat) {
 		logger->Error("Failed to find OEF");
@@ -71,6 +91,15 @@ void AudioManager::InitManager() {
 		return;
 	}
 
+	/*if (MH_CreateHook(decodeFloat, OnOpusDecodeFloat, (void**)&oDecode) != MH_OK) {
+		logger->Error("Faield to create ODF");
+		return;
+	}
+	if (MH_EnableHook(decodeFloat) != MH_OK) {
+		logger->Error("Failed to enable ODF");
+		return;
+	}*/
+
 	logger->Info("AudioManager Inited");
 
 	isInited = true;
@@ -84,17 +113,13 @@ void* AudioManager::GetFeature(IID uuid) {
 }
 
 int AudioManager::F2I(float f) {
-	if (f > 0)
-		return f * 0x7FFF;
-
-	return f * 0x8000;
+	f = f * 32768.f;
+	f = MAX(f, -32768);
+	f = MIN(f, 32767);
+	return (int)f;
 }
 float AudioManager::I2F(int i) {
-	// Just a lil protection
-	if (i == 0)
-		return 0.f;
-	if (i > 0)
-		return i / 0x7FFF;
-
-	return i / 0x8000;
+	i = MAX(i, -32768);
+	i = MIN(i, 32767);
+	return (1.f / 32768.f) * i;
 }

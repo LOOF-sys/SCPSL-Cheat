@@ -62,8 +62,6 @@ void MenuUI::Render() {
 			if (ImGui::Checkbox("Recoil reducer", &recoil->IsActive))
 				recoil->SetToggle(recoil->IsActive);
 			if (recoil->IsActive) {
-				
-
 				if (recoil->noRecoil)
 					ImGui::BeginDisabled();
 				ImGui::SliderFloat("Reduction", &recoil->reduction, 1.f, 10.f);
@@ -83,7 +81,6 @@ void MenuUI::Render() {
 			ImGui::Combo("Hitbox", &hitTmp, hitboxes, 3);
 			ImGui::SliderFloat("Point scale", &tmpFlt, 0, 1, "%.2f");
 
-			
 			ImGui::Checkbox("Silent aim", &tmpBool);
 			ImGui::SliderInt("FOV", &aimbot->aimbotFOV, 0, 90);
 			ImGui::SameLine();
@@ -113,16 +110,22 @@ void MenuUI::Render() {
 			if (ImGui::Checkbox("Player ESP", &plrESP->IsActive))
 				plrESP->SetToggle(plrESP->IsActive);
 
+			ImGui::Checkbox("Feature View", &FeatureView::Visible);
+
 			ImGui::EndTabItem();
 		}
 
 		if (ImGui::BeginTabItem("Audio")) {
+			static MPFuckery* fuckery = AudioManager::GetFeature<MPFuckery>();
+			ImGui::Checkbox("Mic Distortion", &fuckery->IsActive);
+			ImGui::SliderFloat("Distortion", &fuckery->Multiplier, 1, 20);
+
 			static MicFakecrash* fakec = AudioManager::GetFeature<MicFakecrash>();
 			ImGui::Checkbox("Fake crash", &fakec->IsActive);
 			ImGui::SameLine();
 			ImGui::CKeybind(fakec->activateKey);
 
-			if (ImGui::SliderInt("Buffer count", &fakec->buffersCnt, 1, 50)) {
+			if (ImGui::SliderInt("Buffer count", &fakec->buffersCnt, 1, 100)) {
 				fakec->Clear();
 			}
 

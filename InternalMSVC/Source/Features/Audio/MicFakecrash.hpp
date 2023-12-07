@@ -5,6 +5,7 @@ public:
 	void Init() override;
 
 	void OnVoice(float* frames, int fcnt, int channels, bool started) override;
+	static void Render(CustomRenderTarget* rt, UINT w, UINT h);
 
 	void Clear();
 

@@ -110,6 +110,7 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 	return hr;
 }
 
+bool initedRenders = false;
 void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	static IDXGISurface* surface = nullptr;
 	if (!surface) {
@@ -133,12 +134,20 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	int W = static_cast<int>(size.width);
 	int H = static_cast<int>(size.height);
 
+	if (!initedRenders) {
+		FeatureView::Init(m_d2dRenderTarget, W, H);
+
+		initedRenders = true;
+	}
+
 	//TODO: Call d2d renders
 	ShowLarryExits::Render(m_d2dRenderTarget, W, H);
 	PlayerESP::Render(m_d2dRenderTarget, W, H);
-	Functions::SetVEHLocation("Render");
 	Aimbot::Render(m_d2dRenderTarget, W, H);
-	Functions::RemoveLastVEHLocation();
+
+	MicFakecrash::Render(m_d2dRenderTarget, W, H);
+
+	FeatureView::Render(m_d2dRenderTarget, W, H); // Render the HUD as the last item so its on top
 
 	HRESULT hr = m_d2dRenderTarget->EndDraw();
 
@@ -154,6 +163,9 @@ bool D2DUtils::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	return false;
 }
 
+ID2D1Factory* D2DUtils::GetFactory() {
+	return m_d2dFactory;
+}
 IDWriteFactory* D2DUtils::GetWriteFactory() {
 	if (m_d2dWriteFactory)
 		return m_d2dWriteFactory;

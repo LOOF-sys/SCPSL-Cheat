@@ -2,6 +2,10 @@
 
 class __declspec(uuid("a39c98d5-6214-475f-bf35-93ff023339cd")) ShowLarryExits : public Feature {
 public:
+	const wchar_t* Name() override {
+		return L"ShowExits";
+	}
+
 	void Start() override;
 	void Update() override;
 

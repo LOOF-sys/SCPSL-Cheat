@@ -11,4 +11,6 @@ namespace FeatureManager {
 	T* GetFeature() {
 		return (T*)GetFeature(__uuidof(T));
 	}
+
+	Feature** GetFeatures(size_t* cnt);
 }

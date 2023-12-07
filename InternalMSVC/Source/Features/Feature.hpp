@@ -12,6 +12,10 @@ public:
 
 class Feature {
 public:
+	virtual const wchar_t* Name() = 0;
+	virtual const wchar_t* Status(bool* hasStatus) { *hasStatus = false; return nullptr; }
+	virtual bool StatusUpdated() { return false; }
+
 	virtual void Start() = 0;
 	virtual void Update() {}
 	virtual void UpdateWithPlr(FT_UpdateData plr, bool isLocal) {}

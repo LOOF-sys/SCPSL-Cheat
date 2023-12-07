@@ -2,10 +2,15 @@
 
 #define mapType std::map<int, float*>
 
+static MicFakecrash* myInst = nullptr;
+static Color32* txtColor = nullptr;
 static mapType buffers;
 
 void MicFakecrash::Init() {
 	activateKey = Keybind::CreateKeybind("fakecrash", Keybind::Keys::C, Keybind::KS_Hold);
+	txtColor = new Color32(170, 80, 230);
+
+	myInst = this;
 }
 
 static bool isInside = false;
@@ -34,16 +39,28 @@ void MicFakecrash::OnVoice(float* frames, int fcnt, int channels, bool started) 
 	}
 
 	isInside = false;
+}
 
-	/*
-	if (!changedSize && activateKey->IsKeybindActive()) {
-		memcpy(frames, buffer, buffer_len * sizeof(float));
+static IDWriteTextFormat* txtFormat = nullptr;
+void MicFakecrash::Render(CustomRenderTarget* rt, UINT w, UINT h) {
+	if (!myInst)
+		return;
+	if (!myInst->IsActive)
+		return;
+	if (!myInst->activateKey->IsKeybindActive())
+		return;
+
+	if (!rt->CreateFormat(L"Verdana", 16, &txtFormat)) {
+		logger->Error("MFC: Failed to create format");
+		return;
 	}
-	else {
-		memcpy(buffer, frames, buffer_len * sizeof(float));
-		if (changedSize)
-			changedSize = false;
-	}*/
+
+	wchar_t txt[] = L"Fakecrash!!!";
+
+	float startY = h - (h / 4);
+	D2D1_RECT_F box = D2D1::RectF((w / 2) - (6 * 16), startY, w, startY + 18);
+
+	rt->DrawTextW(txt, 13, txtFormat, box, txtColor->GetBrush(rt));
 }
 
 void MicFakecrash::Clear() {

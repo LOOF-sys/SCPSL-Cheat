@@ -29,6 +29,14 @@ void __fastcall hkCtor(Il2CppObject* self, RecoilSettings settings, Il2CppObject
 	oCtor(self, settings, weapon, scale);
 }
 
+bool valLastPull = false;
+bool RecoilReducer::StatusUpdated() {
+	bool val = valLastPull;
+	valLastPull = noRecoil;
+
+	return val != noRecoil;
+}
+
 void RecoilReducer::Start() {
 	myInst = this;
 

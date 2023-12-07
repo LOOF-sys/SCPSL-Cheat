@@ -20,6 +20,7 @@ namespace D2DUtils {
 	void Present(IDXGISwapChain*, UINT, UINT);
 	bool WndProc(HWND, UINT, WPARAM, LPARAM);
 
+	ID2D1Factory* GetFactory();
 	IDWriteFactory* GetWriteFactory();
 	CustomRenderTarget* GetRenderTarget();
 }

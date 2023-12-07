@@ -184,6 +184,7 @@
     <ClCompile Include="Source\Hooks\DirectX.cpp" />
     <ClCompile Include="Source\Hooks\Misc.cpp" />
     <ClCompile Include="Source\Interface\Explorer.cpp" />
+    <ClCompile Include="Source\Interface\FeatureView.cpp" />
     <ClCompile Include="Source\Interface\Menu.cpp" />
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\PlayerRoleBase.cpp" />
@@ -236,6 +237,7 @@
     <ClInclude Include="Source\Hooks\DirectX.hpp" />
     <ClInclude Include="Source\Hooks\Misc.hpp" />
     <ClInclude Include="Source\Interface\Explorer.hpp" />
+    <ClInclude Include="Source\Interface\FeatureView.hpp" />
     <ClInclude Include="Source\Interface\Menu.hpp" />
     <ClInclude Include="Source\Logger.hpp" />
     <ClInclude Include="Source\SDK\Mirror\NetworkClient.hpp" />

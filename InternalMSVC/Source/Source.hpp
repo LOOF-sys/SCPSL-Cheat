@@ -120,5 +120,6 @@ float Clamp(float val, float min, float max);
 // UI
 #include "Interface/Menu.hpp"
 #include "Interface/Explorer.hpp"
+#include "Interface/FeatureView.hpp"
 
 extern Il2CppContext* i2c_ctx;
