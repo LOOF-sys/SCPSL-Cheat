@@ -115,7 +115,7 @@ HRESULT WINAPI Hooks::hkResizeBuffers(IDXGISwapChain* swap, UINT cnt, UINT w, UI
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
 LRESULT WINAPI Hooks::hkWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
-	if (MenuUI::Visible && ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
+	if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
 		return TRUE;
 
 	if (D2DUtils::WndProc(hWnd, msg, wParam, lParam))

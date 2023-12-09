@@ -12,6 +12,8 @@ namespace AudioManager {
 		return (T*)GetFeature(__uuidof(T));
 	}
 
+	AudioFeature** GetFeatures(size_t* cnt);
+
 	int F2I(float f);
 	float I2F(int i);
 }

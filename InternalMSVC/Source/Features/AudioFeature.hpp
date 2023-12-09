@@ -192,6 +192,10 @@ struct OpusEncoder {
 
 class AudioFeature {
 public:
+    virtual const wchar_t* Name() = 0;
+    virtual bool IncludeInAllFeatures() { return true; }
+    virtual bool Active() { return IsActive; }
+
     virtual void Init() {}
 
     // started might be implemented later

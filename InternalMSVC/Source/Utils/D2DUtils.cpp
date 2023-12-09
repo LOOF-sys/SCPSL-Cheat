@@ -91,7 +91,7 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 
 		D2D1_RENDER_TARGET_PROPERTIES props = D2D1::RenderTargetProperties(
 			D2D1_RENDER_TARGET_TYPE_DEFAULT,
-			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED),
+			D2D1::PixelFormat(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, D2D1_ALPHA_MODE_PREMULTIPLIED),
 			dpiX,
 			dpiY
 		);
@@ -122,8 +122,9 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 		}
 	}
 
-	if (FAILED(CreateFactoryAndRenderTarget(surface)))
+	if (FAILED(CreateFactoryAndRenderTarget(surface))) {
 		return;
+	}
 
 	D2D1_SIZE_F size = m_d2dRenderTarget->GetSize();
 
@@ -144,8 +145,6 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	ShowLarryExits::Render(m_d2dRenderTarget, W, H);
 	PlayerESP::Render(m_d2dRenderTarget, W, H);
 	Aimbot::Render(m_d2dRenderTarget, W, H);
-
-	MicFakecrash::Render(m_d2dRenderTarget, W, H);
 
 	FeatureView::Render(m_d2dRenderTarget, W, H); // Render the HUD as the last item so its on top
 

@@ -111,6 +111,7 @@ void MenuUI::Render() {
 				plrESP->SetToggle(plrESP->IsActive);
 
 			ImGui::Checkbox("Feature View", &FeatureView::Visible);
+			ImGui::Checkbox("Show audio features", &FeatureView::ShowAudio);
 
 			ImGui::EndTabItem();
 		}

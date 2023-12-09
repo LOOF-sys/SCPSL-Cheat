@@ -112,6 +112,33 @@ void* AudioManager::GetFeature(IID uuid) {
 	return nullptr;
 }
 
+AudioFeature** AudioManager::GetFeatures(size_t* cnt) {
+	if (!cnt)
+		return nullptr;
+
+	size_t fcnt = 0;
+	std::vector<AudioFeature*> ft;
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		AudioFeature* f = it->second;
+		if (!f->IncludeInAllFeatures())
+			continue;
+
+		fcnt++;
+		ft.push_back(f);
+	}
+
+	if (fcnt == 0)
+		return nullptr;
+
+	AudioFeature** result = new AudioFeature*[*cnt = fcnt];
+	size_t cntr = 0;
+
+	for (AudioFeature* f : ft)
+		result[cntr++] = f;
+
+	return result;
+}
+
 int AudioManager::F2I(float f) {
 	f = f * 32768.f;
 	f = MAX(f, -32768);
