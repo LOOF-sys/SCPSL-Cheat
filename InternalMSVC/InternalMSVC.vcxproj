@@ -177,8 +177,9 @@
     <ClCompile Include="Source\Features\Combat\RecoilReducer.cpp" />
     <ClCompile Include="Source\Features\fDebug\PlayerGetter.cpp" />
     <ClCompile Include="Source\Features\FeatureManager.cpp" />
+    <ClCompile Include="Source\Features\Movement\Noclip.cpp" />
     <ClCompile Include="Source\Features\Visuals\Ambient.cpp" />
-    <ClCompile Include="Source\Features\Visuals\FOVChanger.cpp" />
+    <ClCompile Include="Source\Features\Visuals\NoFog.cpp" />
     <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp" />
     <ClCompile Include="Source\Features\Visuals\ShowExits.cpp" />
     <ClCompile Include="Source\Hooks\DirectX.cpp" />
@@ -229,8 +230,9 @@
     <ClInclude Include="Source\Features\fDebug\PlayerGetter.hpp" />
     <ClInclude Include="Source\Features\Feature.hpp" />
     <ClInclude Include="Source\Features\FeatureManager.hpp" />
+    <ClInclude Include="Source\Features\Movement\Noclip.hpp" />
     <ClInclude Include="Source\Features\Visuals\Ambient.hpp" />
-    <ClInclude Include="Source\Features\Visuals\FOVChanger.hpp" />
+    <ClInclude Include="Source\Features\Visuals\NoFog.hpp" />
     <ClInclude Include="Source\Features\Visuals\PlayerESP.hpp" />
     <ClInclude Include="Source\Features\Visuals\ShowExits.hpp" />
     <ClInclude Include="Source\Globals.hpp" />
@@ -259,6 +261,9 @@
   </ItemGroup>
   <ItemGroup>
     <MASM Include="Source\Utils\Functions_asm.asm" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Notes.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

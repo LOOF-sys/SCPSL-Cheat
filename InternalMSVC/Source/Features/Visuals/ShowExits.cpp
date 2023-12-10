@@ -29,7 +29,7 @@ void ShowLarryExits::Start() {
 }
 bool m_bSwitch = false;
 void ShowLarryExits::Update() {
-	if (!IsActive || !_g->IsConnected()) {
+	/*if (!IsActive) {
 		if (m_bSwitch) {
 			logger->Warn("Jsi kokot");
 
@@ -48,7 +48,7 @@ void ShowLarryExits::Update() {
 	Il2CppWrapArray* arr = GameObject::FindObjectsOfType(pocketTele);
 	std::cout << "Got teles: " << arr->max_len << std::endl;
 
-	m_bSwitch = true;
+	m_bSwitch = true;*/
 }
 
 static IDWriteTextFormat* txtFormat = nullptr;

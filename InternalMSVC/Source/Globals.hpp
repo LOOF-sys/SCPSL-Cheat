@@ -11,9 +11,7 @@ public:
 	ID3D11DeviceContext* context;
 	ID3D11RenderTargetView* renderTarget;
 
-	bool IsConnected() {
-		return ReferenceHub::GetLocalHub() != 0 && NetworkClient::IsActive();
-	}
+	bool IsConnected = false;
 };
 
 extern Globals* _g;

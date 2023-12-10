@@ -53,17 +53,20 @@ void __fastcall OnUnityUpdate(void* npls) {
 		// cause no more than one FOR of plr list will be needed
 		std::vector<Feature*> plrUpdates;
 
-		bool connected = _g->IsConnected();
+		bool connected = ReferenceHub::GetLocalHub() != 0 && NetworkClient::IsActive();
 		bool changedConnection = false;
 		if (connected && !m_bIsConnected) {
 			changedConnection = true;
 			m_bIsConnected = true;
 
+			_g->IsConnected = true;
 			AudioManager::InitManager(); // Call it now as libopus-0 was loaded
 		}
 		if (!connected && m_bIsConnected) {
 			changedConnection = true;
 			m_bIsConnected = false;
+
+			_g->IsConnected = false;
 		}
 
 		Functions::SetVEHLocation("Update");
@@ -141,7 +144,7 @@ void FeatureManager::RegisterFeatures() {
 
 	// Movement
 	{
-
+		AddFeature<Noclip>();
 	}
 
 	// Combat
@@ -155,17 +158,12 @@ void FeatureManager::RegisterFeatures() {
 		AddFeature<Ambient>();
 		AddFeature<ShowLarryExits>();
 		AddFeature<PlayerESP>();
-		//AddFeature<FOVChanger>();
-	}
-
-	// Audio
-	{
-
+		AddFeature<NoFog>();
 	}
 
 	// Debug
 	{
-		AddFeature<PlayerGetter>();
+		//AddFeature<PlayerGetter>();
 	}
 }
 bool FeatureManager::HookUnityEngine() {

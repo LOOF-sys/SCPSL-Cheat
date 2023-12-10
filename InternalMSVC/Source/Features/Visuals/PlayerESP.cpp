@@ -54,7 +54,7 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 
 static IDWriteTextFormat* txtFormat = nullptr;
 void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
-	if (!myInst->IsActive && !_g->IsConnected())
+	if (!myInst->IsActive && !_g->IsConnected)
 		return;
 
 	if (!rt->CreateFormat(L"Verdana", 12, &txtFormat)) {

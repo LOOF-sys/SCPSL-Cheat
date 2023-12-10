@@ -70,6 +70,22 @@ public:
 		return GetPropValue<Transform*>(i2cHashStr("transform"));
 	}
 
+	bool GetActive() {
+		return GetPropValue<bool>(i2cHashStr("activeSelf"));
+	}
+	void SetActive(bool v) {
+		static Il2CppWrapMethod* sa = nullptr;
+		if (!sa) {
+			auto k = GetClass()->GetMethod(i2cHashStr("SetActive"), 1);
+			if (!k)
+				return;
+
+			sa = k;
+		}
+
+		sa->GetAs<void(__fastcall*)(GameObject*, bool)>()(this, v);
+	}
+
 	Il2CppWrapString* ToString() {
 		static Il2CppWrapMethod* ts = nullptr;
 		if (!ts) {

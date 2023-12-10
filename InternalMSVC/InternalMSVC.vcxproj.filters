@@ -135,9 +135,6 @@
     <ClCompile Include="Source\Features\Combat\Aimbot.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Features\Visuals\FOVChanger.cpp">
-      <Filter>Zdrojové soubory</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Features\AudioManager.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
@@ -148,6 +145,12 @@
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
     <ClCompile Include="Source\Interface\FeatureView.cpp">
+      <Filter>Zdrojové soubory</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Features\Movement\Noclip.cpp">
+      <Filter>Zdrojové soubory</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Features\Visuals\NoFog.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
   </ItemGroup>
@@ -299,9 +302,6 @@
     <ClInclude Include="Source\Features\Combat\Aimbot.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Features\Visuals\FOVChanger.hpp">
-      <Filter>Hlavičkové soubory</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Features\AudioManager.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
@@ -317,10 +317,19 @@
     <ClInclude Include="Source\Interface\FeatureView.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Features\Movement\Noclip.hpp">
+      <Filter>Hlavičkové soubory</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Features\Visuals\NoFog.hpp">
+      <Filter>Hlavičkové soubory</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <MASM Include="Source\Utils\Functions_asm.asm">
       <Filter>Zdrojové soubory</Filter>
     </MASM>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Notes.txt" />
   </ItemGroup>
 </Project>

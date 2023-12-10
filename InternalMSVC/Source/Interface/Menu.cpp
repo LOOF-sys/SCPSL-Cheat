@@ -102,6 +102,10 @@ void MenuUI::Render() {
 			ImGui::SameLine();
 			ImGui::CKeybind(amb->keybind);
 
+			static NoFog* fog = FeatureManager::GetFeature<NoFog>();
+			if (ImGui::Checkbox("No Fog", &fog->IsActive))
+				fog->SetToggle(fog->IsActive);
+
 			static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
 			if (ImGui::Checkbox("Show exits", &showle->IsActive))
 				showle->SetToggle(showle->IsActive);

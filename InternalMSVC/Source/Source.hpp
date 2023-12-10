@@ -103,6 +103,8 @@ float Clamp(float val, float min, float max);
 
 /// Client
 #include "Features/Client/Electrician.hpp"
+/// Movement
+#include "Features/Movement/Noclip.hpp"
 /// Combat
 #include "Features/Combat/RecoilReducer.hpp"
 #include "Features/Combat/Aimbot.hpp"
@@ -110,7 +112,7 @@ float Clamp(float val, float min, float max);
 #include "Features/Visuals/Ambient.hpp"
 #include "Features/Visuals/ShowExits.hpp"
 #include "Features/Visuals/PlayerESP.hpp"
-#include "Features/Visuals/FOVChanger.hpp"
+#include "Features/Visuals/NoFog.hpp"
 /// Audio
 #include "Features/Audio/MicrophoneFuckery.hpp"
 #include "Features/Audio/MicFakecrash.hpp"
