@@ -75,6 +75,7 @@ float Clamp(float val, float min, float max);
 #include "SDK/UnityEngine/Bounds.hpp"
 #include "SDK/UnityEngine/Camera.hpp"
 #include "SDK/UnityEngine/Renderer.hpp"
+#include "SDK/UnityEngine/Quaternion.hpp"
 
 #include "SDK/Mirror/NetworkClient.hpp"
 

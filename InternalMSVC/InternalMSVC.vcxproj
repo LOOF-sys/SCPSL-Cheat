@@ -192,6 +192,7 @@
     <ClCompile Include="Source\SDK\PlayerRoles\PlayerRoleBase.cpp" />
     <ClCompile Include="Source\SDK\ReferenceHub.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Camera.cpp" />
+    <ClCompile Include="Source\SDK\UnityEngine\Quaternion.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Renderer.cpp" />
     <ClCompile Include="Source\Source.cpp" />
     <ClCompile Include="Source\Utils\Color.cpp" />
@@ -250,6 +251,7 @@
     <ClInclude Include="Source\SDK\ReferenceHub.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Bounds.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Camera.hpp" />
+    <ClInclude Include="Source\SDK\UnityEngine\Quaternion.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Renderer.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Vector2.hpp" />
     <ClInclude Include="Source\Source.hpp" />

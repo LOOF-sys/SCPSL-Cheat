@@ -33,12 +33,28 @@ public:
 		return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
 	}
 	static float Angle(Vector3 from, Vector3 to) {
-		double num = sqrt(from.GetSqrMagnitude() * to.GetSqrMagnitude());
+		float a = sqrtf(from.GetSqrMagnitude());
+		float b = sqrtf(to.GetSqrMagnitude());
+
+		return acosf(Clamp(Dot(from, to) / (a * b), -1.f, 1.f)) * Rad2Deg;
+
+		/*double num = sqrt(from.GetSqrMagnitude() * to.GetSqrMagnitude());
 		if (num < 1E-15f)
 			return 0;
 
 		float num2 = Clamp(Dot(from, to) / num, -1.f, 1.f);
-		return acosf(num2) * Rad2Deg;
+		return (acosf(num2) * Rad2Deg);*/
 	}
+	__forceinline static Vector3 Cross(Vector3 lhs, Vector3 rhs) {
+		return Vector3(lhs.y * rhs.z - lhs.z * rhs.y, lhs.z * rhs.x - lhs.x * rhs.z, lhs.x * rhs.y - lhs.y * rhs.x);
+	}
+	static Vector3 Normalize(Vector3 vec) {
+		float mag = sqrtf(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
+		if (mag > 1e-05f)
+			return vec / mag;
+
+		return Vector3(0, 0, 0);
+	}
+
 	// Needs more functions
 };

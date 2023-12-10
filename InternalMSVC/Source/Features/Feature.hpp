@@ -6,6 +6,7 @@ public:
 	bool isAlive;
 	ETeam team;
 
+	Vector3 pos; // Position in world space
 	Vector3 spos; // Position on screen
 	bool isVisible;
 };

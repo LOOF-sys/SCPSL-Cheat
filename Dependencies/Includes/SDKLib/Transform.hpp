@@ -31,6 +31,9 @@ public:
 	Vector3 Forward() {
 		return GetPropValue<Vector3>(I2CHS("forward"));
 	}
+	Vector3 Up() {
+		return GetPropValue<Vector3>(I2CHS("up"));
+	}
 
 	Transform* GetParent() {
 		static Il2CppWrapMethod* get = nullptr;

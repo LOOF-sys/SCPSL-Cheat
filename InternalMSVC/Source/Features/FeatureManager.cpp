@@ -116,6 +116,7 @@ void __fastcall OnUnityUpdate(void* npls) {
 				{
 					Transform* tr = rh->GetTransform();
 					Vector3 position = tr->GetPosition();
+					data.pos = position;
 
 					Vector3 spos = cam->W2S(position);
 					if (spos.z >= 0)
