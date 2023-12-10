@@ -176,6 +176,7 @@
     <ClCompile Include="Source\Features\Combat\Aimbot.cpp" />
     <ClCompile Include="Source\Features\Combat\RecoilReducer.cpp" />
     <ClCompile Include="Source\Features\fDebug\PlayerGetter.cpp" />
+    <ClCompile Include="Source\Features\Feature.cpp" />
     <ClCompile Include="Source\Features\FeatureManager.cpp" />
     <ClCompile Include="Source\Features\Movement\Noclip.cpp" />
     <ClCompile Include="Source\Features\Visuals\Ambient.cpp" />

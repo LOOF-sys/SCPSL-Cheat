@@ -16,20 +16,11 @@ public:
 
 PlayerESP* myInst = nullptr;
 static std::map<ReferenceHub*, ESPData*> renderData;
-std::map<ETeam, Color*> teamToColor;
 
 void PlayerESP::Start() {
 	myInst = this;
 
 	CallUpdatePlrs = true;
-
-	teamToColor[ETeam_SCP] = new Color32(220, 0, 0);
-	teamToColor[ETeam_FoundationForces] = new Color32(20, 80, 220);
-	teamToColor[ETeam_ChaosInsurgency] = new Color32(0, 120, 30);
-	teamToColor[ETeam_Scientists] = new Color32(220, 190, 60);
-	teamToColor[ETeam_ClassD] = new Color32(230, 110, 20);
-	teamToColor[ETeam_Dead] = new Color32(100, 100, 100);
-	teamToColor[ETeam_OtherAlive] = new Color32(210, 20, 190);
 }
 void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 	if (!IsActive || isLocal)
@@ -46,7 +37,7 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 	}
 
 	esp->updated = true;
-	esp->color = teamToColor[data.team];
+	esp->color = TeamToColor(data.team);
 	esp->pos = data.spos;
 
 	renderData[data.hub] = esp;

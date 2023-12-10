@@ -43,6 +43,8 @@ public:
 	bool CallUpdatePlrs = false;
 
 protected:
+	static Color* TeamToColor(ETeam t);
+
 	// This should be used for faster <IsActive> access
 	bool* m_bptrInternal = nullptr;
 };
