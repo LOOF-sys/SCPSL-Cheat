@@ -65,20 +65,22 @@ float Clamp(float val, float min, float max);
 #include <SDKLib/GameObject.hpp>
 
 // SDK extensions
+#include "SDK/UnityEngine/Vector2.hpp"
+#include "SDK/UnityEngine/Bounds.hpp"
+#include "SDK/UnityEngine/Camera.hpp"
+#include "SDK/UnityEngine/Renderer.hpp"
+#include "SDK/UnityEngine/Quaternion.hpp"
+
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
 #include "SDK/PlayerRoles/PlayerRoleManager.hpp"
 
 #include "SDK/RelPos/WaypointBase.hpp"
 #include "SDK/RelPos/RelativePosition.hpp"
 
+#include "SDK/InvSys/Msgs/ShotMessage.hpp"
+
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
-
-#include "SDK/UnityEngine/Vector2.hpp"
-#include "SDK/UnityEngine/Bounds.hpp"
-#include "SDK/UnityEngine/Camera.hpp"
-#include "SDK/UnityEngine/Renderer.hpp"
-#include "SDK/UnityEngine/Quaternion.hpp"
 
 #include "SDK/Mirror/NetworkClient.hpp"
 

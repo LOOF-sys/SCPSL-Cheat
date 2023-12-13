@@ -248,6 +248,7 @@
     <ClInclude Include="Source\Interface\FeatureView.hpp" />
     <ClInclude Include="Source\Interface\Menu.hpp" />
     <ClInclude Include="Source\Logger.hpp" />
+    <ClInclude Include="Source\SDK\InvSys\Msgs\ShotMessage.hpp" />
     <ClInclude Include="Source\SDK\Mirror\NetworkClient.hpp" />
     <ClInclude Include="Source\SDK\NicknameSync.hpp" />
     <ClInclude Include="Source\SDK\PlayerRoles\PlayerRoleBase.hpp" />

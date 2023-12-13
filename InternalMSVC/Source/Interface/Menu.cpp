@@ -139,9 +139,9 @@ void MenuUI::Render() {
 				fakec->Clear();
 			}
 
-			static ShitMic* smic = AudioManager::GetFeature<ShitMic>();
+			/*static ShitMic* smic = AudioManager::GetFeature<ShitMic>();
 			ImGui::Checkbox("Shit Mic", &smic->IsActive);
-			ImGui::SliderInt("Bits", &smic->bits, 1, 16);
+			ImGui::SliderInt("Bits", &smic->bits, 1, 16);*/
 
 			ImGui::EndTabItem();
 		}

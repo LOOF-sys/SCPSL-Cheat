@@ -17,7 +17,7 @@ bool __fastcall hkHasFlag(Il2CppObject* self, int flag) {
 }
 
 void Noclip::Start() {
-	keybind = Keybind::CreateKeybind("Noclip", Keybind::Keys::V, Keybind::KS_Toggle);
+	keybind = Keybind::CreateKeybind("Noclip", Keybind::Keys::B, Keybind::KS_Toggle);
 	keybind->LinkTo(&IsActive);
 
 	myInst = this;

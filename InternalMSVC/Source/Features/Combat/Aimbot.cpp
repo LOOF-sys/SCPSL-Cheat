@@ -10,10 +10,23 @@ public:
 };
 
 #define CAMERA_FOV 70.f
+typedef bool(__fastcall* fClientCalcHit)(Il2CppObject* self, ShotMessage* message, void* vmeth);
 
 Aimbot* myInst = nullptr;
 Vector2* lastCenter = nullptr;
 ClosestData* closest = nullptr;
+
+fClientCalcHit ptrMethod = nullptr;
+fClientCalcHit oCCH = nullptr;
+
+bool __fastcall hkClientCalcHit(Il2CppObject* self, ShotMessage* msg, void* vm) {
+	std::cout << "Shot a bullet" << std::endl;
+
+	if (!myInst || !myInst->IsActive)
+		return oCCH(self, msg, vm);
+
+	return oCCH(self, msg, vm);
+}
 
 float CalculateDistance(float x1, float x2, float y1, float y2) {
 	float x = abs(x1 - x2);
@@ -31,6 +44,27 @@ void Aimbot::Start() {
 	closest = new ClosestData();
 
 	CallUpdatePlrs = true;
+
+	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
+	if (!img)
+		return;
+
+	Il2CppWrapClass* k = img->GetClass(I2CHS("InventorySystem.Items.Firearms.Modules"), I2CHS("StandardHitregBase"));
+	if (!k)
+		return;
+
+	Il2CppWrapMethod* m = k->GetMethod(I2CHS("ClientCalculateHit"), 1);
+	if (!m)
+		return;
+
+	ptrMethod = m->GetAs<fClientCalcHit>();
+	if (MH_CreateHook(ptrMethod, hkClientCalcHit, (void**)&oCCH) != MH_OK) {
+		logger->Error("[CCH]: Failed");
+		return;
+	}
+	MH_STATUS status = MH_UNKNOWN;
+	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+		logger->Error((std::string("[CCH]: enb failed: ") + MH_StatusToString(status)).c_str());
 }
 void Aimbot::Update() {
 	if (!IsActive)
