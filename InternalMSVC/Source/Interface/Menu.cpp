@@ -54,6 +54,11 @@ void MenuUI::Render() {
 			ImGui::Checkbox("Enable Speed", &tmpBool);
 			ImGui::SliderFloat("Speed", &tmpFlt, 0, 20);
 
+			static Noclip* noclip = FeatureManager::GetFeature<Noclip>();
+			ImGui::Checkbox("Noclip", &noclip->IsActive);
+			ImGui::SameLine();
+			ImGui::CKeybind(noclip->keybind);
+
 			ImGui::EndTabItem();
 		}
 
@@ -133,6 +138,10 @@ void MenuUI::Render() {
 			if (ImGui::SliderInt("Buffer count", &fakec->buffersCnt, 1, 100)) {
 				fakec->Clear();
 			}
+
+			static ShitMic* smic = AudioManager::GetFeature<ShitMic>();
+			ImGui::Checkbox("Shit Mic", &smic->IsActive);
+			ImGui::SliderInt("Bits", &smic->bits, 1, 16);
 
 			ImGui::EndTabItem();
 		}

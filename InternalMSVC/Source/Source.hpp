@@ -68,6 +68,9 @@ float Clamp(float val, float min, float max);
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
 #include "SDK/PlayerRoles/PlayerRoleManager.hpp"
 
+#include "SDK/RelPos/WaypointBase.hpp"
+#include "SDK/RelPos/RelativePosition.hpp"
+
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
 
@@ -117,6 +120,7 @@ float Clamp(float val, float min, float max);
 /// Audio
 #include "Features/Audio/MicrophoneFuckery.hpp"
 #include "Features/Audio/MicFakecrash.hpp"
+#include "Features/Audio/ShitMic.hpp"
 /// Debug
 #include "Features/fDebug/PlayerGetter.hpp"
 

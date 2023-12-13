@@ -172,6 +172,7 @@
     <ClCompile Include="Source\Features\AudioManager.cpp" />
     <ClCompile Include="Source\Features\Audio\MicFakecrash.cpp" />
     <ClCompile Include="Source\Features\Audio\MicrophoneFuckery.cpp" />
+    <ClCompile Include="Source\Features\Audio\ShitMic.cpp" />
     <ClCompile Include="Source\Features\Client\Electrician.cpp" />
     <ClCompile Include="Source\Features\Combat\Aimbot.cpp" />
     <ClCompile Include="Source\Features\Combat\RecoilReducer.cpp" />
@@ -226,6 +227,7 @@
     <ClInclude Include="Source\Features\AudioManager.hpp" />
     <ClInclude Include="Source\Features\Audio\MicFakecrash.hpp" />
     <ClInclude Include="Source\Features\Audio\MicrophoneFuckery.hpp" />
+    <ClInclude Include="Source\Features\Audio\ShitMic.hpp" />
     <ClInclude Include="Source\Features\Client\Electrician.hpp" />
     <ClInclude Include="Source\Features\Combat\Aimbot.hpp" />
     <ClInclude Include="Source\Features\Combat\RecoilReducer.hpp" />

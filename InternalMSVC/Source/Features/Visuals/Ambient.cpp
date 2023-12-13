@@ -31,6 +31,7 @@ void Ambient::Start() {
 	ptrMethod = (fGetAmbientLight)prop->get->methodPtr;
 	if (MH_CreateHook(ptrMethod, hkGetAmbientLight, (void**)&oGetAmbient) != MH_OK) {
 		logger->Error("[FpcAmbient]: Failed");
+		return;
 	}
 	MH_STATUS status = MH_UNKNOWN;
 	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)

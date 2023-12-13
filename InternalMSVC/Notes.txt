@@ -1,1 +1,2 @@
 PlayerRoles.Visibility.VisibilityController - Limits player render distance
+InventorySystem.Items.Firearms.Firearm::StaminaUsageMultiplier - Maybe remove stamina usage
