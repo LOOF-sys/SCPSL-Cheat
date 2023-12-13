@@ -192,6 +192,8 @@
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\PlayerRoleBase.cpp" />
     <ClCompile Include="Source\SDK\ReferenceHub.cpp" />
+    <ClCompile Include="Source\SDK\RelPos\RelativePosition.cpp" />
+    <ClCompile Include="Source\SDK\RelPos\WaypointBase.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Camera.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Quaternion.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Renderer.cpp" />
@@ -251,6 +253,8 @@
     <ClInclude Include="Source\SDK\PlayerRoles\PlayerRoleBase.hpp" />
     <ClInclude Include="Source\SDK\PlayerRoles\PlayerRoleManager.hpp" />
     <ClInclude Include="Source\SDK\ReferenceHub.hpp" />
+    <ClInclude Include="Source\SDK\RelPos\RelativePosition.hpp" />
+    <ClInclude Include="Source\SDK\RelPos\WaypointBase.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Bounds.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Camera.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Quaternion.hpp" />
