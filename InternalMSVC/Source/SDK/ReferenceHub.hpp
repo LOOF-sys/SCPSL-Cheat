@@ -28,5 +28,7 @@ public:
 	ETeam GetTeam();
 	bool IsAlive();
 
+	Transform* GetCamRef();
+
 	Il2CppWrapString* ToString();
 };

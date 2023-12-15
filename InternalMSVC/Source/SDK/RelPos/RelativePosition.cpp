@@ -48,22 +48,22 @@ Vector3 RelativePosition::GetPosition(Vector3 ret) {
 	if (!gp) {
 		auto k = GetClass()->GetProperty(I2CHS("Position"));
 		if (!k)
-			return { 0, 0, 0 };
+			return ret;
 
-		gp = (Il2CppWrapMethod*)k->set;
+		gp = (Il2CppWrapMethod*)k->get;
 	}
 
-	return *gp->GetAs<Vector3*(__fastcall*)(Vector3*, RelativePosition)>()(&ret, *this);
+	return *gp->GetAs<Vector3*(__stdcall*)(Vector3*, RelativePosition*)>()(&ret, this);
 }
 Vector3 RelativePosition::GetRelative(Vector3 ret) {
 	static Il2CppWrapMethod* gr = nullptr;
 	if (!gr) {
 		auto k = GetClass()->GetProperty(I2CHS("Relative"));
 		if (!k)
-			return { 0, 0, 0 };
+			return ret;
 
-		gr = (Il2CppWrapMethod*)k->set;
+		gr = (Il2CppWrapMethod*)k->get;
 	}
 
-	return *gr->GetAs<Vector3* (__fastcall*)(Vector3*, RelativePosition)>()(&ret, *this);
+	return *gr->GetAs<Vector3* (__stdcall*)(Vector3*, RelativePosition*)>()(&ret, this);
 }

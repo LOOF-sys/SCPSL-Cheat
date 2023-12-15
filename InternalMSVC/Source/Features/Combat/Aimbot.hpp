@@ -18,4 +18,5 @@ public:
 	Keybind* aimbotKey = nullptr;
 
 	bool debugMode = false;
+	float angleLen = 1.f;
 };

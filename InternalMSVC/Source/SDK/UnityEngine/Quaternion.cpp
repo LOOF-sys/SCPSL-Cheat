@@ -14,15 +14,17 @@ Il2CppWrapClass* Quaternion::GetClass() {
 	return m_cKlass;
 }
 
-Quaternion Quaternion::LookRotation(Vector3 vec) {
+Quaternion Quaternion::LookRotation(Quaternion ret, Vector3 vec) {
 	static Il2CppWrapMethod* lr = nullptr;
 	if (!lr) {
 		Il2CppWrapMethod* m = GetClass()->GetMethod(I2CHS("LookRotation"), 1);
-		if (!m)
-			return { 0, 0, 0, 0 };
+		if (!m) {
+			logger->Warn("Failed to find 'LookRotation'");
+			return ret;
+		}
 
 		lr = m;
 	}
 
-	return lr->GetAs<Quaternion(__fastcall*)(Vector3)>()(vec);
+	return *lr->GetAs<Quaternion*(__fastcall*)(Quaternion*, Vector3*)>()(&ret, &vec);
 }

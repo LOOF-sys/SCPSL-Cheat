@@ -157,6 +157,7 @@ void MenuUI::Render() {
 
 			static Aimbot* plresp = FeatureManager::GetFeature<Aimbot>();
 			ImGui::Checkbox("Aim debug", &plresp->debugMode);
+			ImGui::SliderFloat("Len", &plresp->angleLen, 1, 50);
 
 			ImGui::EndTabItem();
 		}

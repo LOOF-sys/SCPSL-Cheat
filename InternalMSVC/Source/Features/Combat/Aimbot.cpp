@@ -8,24 +8,78 @@ public:
 	float dist;
 	float z;
 };
+struct DebugPoint {
+public:
+	Vector3 wpos;
+	Vector3 spos;
+};
 
 #define CAMERA_FOV 70.f
-typedef bool(__fastcall* fClientCalcHit)(Il2CppObject* self, ShotMessage* message, void* vmeth);
+typedef bool(__stdcall* fClientCalcHit)(Il2CppObject* self, ShotMessage* message, void* vmeth);
+typedef Quaternion* (__stdcall* fGetRot)(Quaternion*, Transform*);
 
 Aimbot* myInst = nullptr;
+float lastRadius = 0.f;
 Vector2* lastCenter = nullptr;
 ClosestData* closest = nullptr;
 
 fClientCalcHit ptrMethod = nullptr;
 fClientCalcHit oCCH = nullptr;
 
-bool __fastcall hkClientCalcHit(Il2CppObject* self, ShotMessage* msg, void* vm) {
-	std::cout << "Shot a bullet" << std::endl;
+fGetRot fptrMethod = nullptr;
+fGetRot oRot = nullptr;
 
+Color* startCol = nullptr;
+Color* angleCol = nullptr;
+Color* endCol = nullptr;
+DebugPoint* start = new DebugPoint();
+DebugPoint* angle = new DebugPoint();
+DebugPoint* end = new DebugPoint();
+
+bool modifyRot = false;
+Transform* targetTransform = nullptr;
+bool __stdcall hkClientCalcHit(Il2CppObject* self, ShotMessage* msg, void* vm) {
 	if (!myInst || !myInst->IsActive)
 		return oCCH(self, msg, vm);
 
-	return oCCH(self, msg, vm);
+	targetTransform = ReferenceHub::GetLocalHub()->GetCamRef();
+	modifyRot = true;
+	bool res = oCCH(self, msg, vm);
+	Vector3 forward = targetTransform->Forward();
+	modifyRot = false;
+
+	start->wpos = msg->ShooterPosition.GetPosition(start->wpos);
+	angle->wpos = targetTransform->GetPosition() + (msg->ShooterCamRot * Vector3(0, 0, myInst->angleLen));
+	Vector3 rp2 = msg->TargetPosition.GetPosition(Vector3());
+	if ((rp2.x + rp2.y + rp2.z) <= 0) {
+		end->wpos = forward + targetTransform->GetPosition();
+	}
+	else {
+		end->wpos = rp2;
+	}
+
+	return res;
+}
+Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
+	if (t == targetTransform && modifyRot) {
+		if (!closest || !closest->hub) {
+			logger->Error("No hub selected");
+			return oRot(ret, t);
+		}
+
+		logger->Warn("Overriding");
+		Transform* target = closest->hub->GetTransform();
+		Quaternion rot = Quaternion::LookRotation(Quaternion(), target->GetPosition() - targetTransform->GetPosition());
+		
+		ret->x = rot.x;
+		ret->y = rot.y;
+		ret->z = rot.z;
+		ret->w = rot.w;
+		
+		return ret;
+	}
+
+	return oRot(ret, t);
 }
 
 float CalculateDistance(float x1, float x2, float y1, float y2) {
@@ -45,6 +99,38 @@ void Aimbot::Start() {
 
 	CallUpdatePlrs = true;
 
+	startCol = Color32::ToNormal(255, 0, 0);
+	angleCol = Color32::ToNormal(0, 255, 0);
+	endCol = Color32::ToNormal(0, 0, 255);
+
+#pragma region Hooking Transform::forward
+
+	Il2CppWrapImage* eu = i2c_ctx->GetImage(I2CHS(IMG_UECore));
+	if (!eu)
+		return;
+
+	Il2CppWrapClass* transform = eu->GetClass(I2CHS("UnityEngine"), I2CHS("Transform"));
+	if (!transform)
+		return;
+
+	Il2CppWrapProperty* rot = transform->GetProperty(I2CHS("rotation"));
+	if (!rot)
+		return;
+
+	Il2CppWrapMethod* getRot = (Il2CppWrapMethod*)rot->get;
+	fptrMethod = getRot->GetAs<fGetRot>();
+	if (MH_CreateHook(fptrMethod, hkGetRot, (void**)&oRot) != MH_OK) {
+		logger->Error("[CCHR]: Failed");
+		return;
+	}
+	MH_STATUS status = MH_UNKNOWN;
+	if ((status = MH_EnableHook(fptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+		logger->Error((std::string("[CCHR]: enb failed: ") + MH_StatusToString(status)).c_str());
+
+#pragma endregion
+
+#pragma region Hooking client calc hit
+
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)
 		return;
@@ -62,13 +148,21 @@ void Aimbot::Start() {
 		logger->Error("[CCH]: Failed");
 		return;
 	}
-	MH_STATUS status = MH_UNKNOWN;
 	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
 		logger->Error((std::string("[CCH]: enb failed: ") + MH_StatusToString(status)).c_str());
+
+#pragma endregion
 }
 void Aimbot::Update() {
 	if (!IsActive)
 		return;
+
+	if (_g->IsConnected) {
+		Camera* cam = Camera::GetMain();
+		start->spos = cam->W2S(start->wpos);
+		angle->spos = cam->W2S(angle->wpos);
+		end->spos = cam->W2S(end->wpos);
+	}
 
 	closest->hub = nullptr;
 	closest->nick = nullptr;
@@ -84,6 +178,9 @@ void Aimbot::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 
 	Vector3 spos = data.spos;
 	float dist = CalculateDistance(spos.x, lastCenter->x, spos.y, lastCenter->y);
+	if (dist > lastRadius)
+		return;
+
 	if ((closest->dist + closest->z) > (dist + spos.z)) {
 		closest->dist = dist;
 		closest->z = spos.z;
@@ -103,18 +200,57 @@ void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		return;
 	}
 
-	float radius = tanf((myInst->aimbotFOV * Deg2Rad) / 2) / tanf((CAMERA_FOV * Deg2Rad) / 2) * (w / 2);
+	lastRadius = tanf((myInst->aimbotFOV * Deg2Rad) / 2) / tanf((CAMERA_FOV * Deg2Rad) / 2) * (w / 2);
 
 	D2D1_POINT_2F center = D2D1::Point2F(lastCenter->x = (w / 2), lastCenter->y = (h / 2));
 	ID2D1SolidColorBrush* brush = myInst->fovColor->GetBrush(rt);
 
-	D2D1_ELLIPSE ell = D2D1::Ellipse(center, radius, radius);
+	D2D1_ELLIPSE ell = D2D1::Ellipse(center, lastRadius, lastRadius);
 	rt->DrawEllipse(ell, brush);
 
-	if (!myInst->debugMode)
-		return;
+	if (myInst->debugMode) {
+#define DEBUG_SIZE 15.f
+		Vector3 s = start->spos;
+		Vector3 e = end->spos;
+		Vector3 a = angle->spos;
+		if (s.z < 0 && e.z < 0)
+			goto DRAW_TEXT;
 
-	if (!closest || closest->dist > radius)
+		if (s.z < 0) {
+			s.x = w - s.x;
+			s.y = h - s.y;
+		}
+		if (e.z < 0) {
+			e.x = w - e.x;
+			e.y = h - e.y;
+		}
+
+		D2D1_POINT_2F p = D2D1::Point2F(s.x, h - s.y);
+		D2D1_POINT_2F p2 = D2D1::Point2F(e.x, h - e.y);
+		D2D1_POINT_2F p3 = D2D1::Point2F(a.x, h - a.y);
+
+		rt->DrawLine(p, p2, brush, 2);
+		if (s.z > e.z) {
+			if (s.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
+			if (e.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
+		}
+		else {
+			if (e.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
+			if (s.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
+		}
+
+		if (a.z > 0) {
+			rt->DrawLine(p, p3, angleCol->GetBrush(rt));
+			rt->DrawEllipse(D2D1::Ellipse(p3, DEBUG_SIZE, DEBUG_SIZE), angleCol->GetBrush(rt), 3);
+		}
+	}
+	DRAW_TEXT:
+
+	if (!closest)
 		return;
 	if (!closest->hub || !closest->nick)
 		return;

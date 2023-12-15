@@ -353,6 +353,9 @@
     <ClInclude Include="Source\SDK\InvSys\Msgs\ShotMessage.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
+    <ClInclude Include="Source\SDK\PlayerRoles\Msgs\FpcSyncData.hpp">
+      <Filter>Hlavičkové soubory</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <MASM Include="Source\Utils\Functions_asm.asm">

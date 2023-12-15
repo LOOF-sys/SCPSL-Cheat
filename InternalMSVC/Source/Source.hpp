@@ -78,6 +78,7 @@ float Clamp(float val, float min, float max);
 #include "SDK/RelPos/RelativePosition.hpp"
 
 #include "SDK/InvSys/Msgs/ShotMessage.hpp"
+#include "SDK/PlayerRoles/Msgs/FpcSyncData.hpp"
 
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"

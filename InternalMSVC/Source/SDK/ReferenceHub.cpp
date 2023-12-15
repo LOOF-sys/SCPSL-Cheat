@@ -72,6 +72,10 @@ bool ReferenceHub::IsAlive() {
 	return GetTeam() != ETeam_Dead;
 }
 
+Transform* ReferenceHub::GetCamRef() {
+	return GetFieldValue<Transform*>(I2CHS("PlayerCameraReference"));
+}
+
 Il2CppWrapString* ReferenceHub::ToString() {
 	static Il2CppWrapMethod* ts = GetClass()->GetMethod(I2CHS("ToString"), 0);
 	return ts->GetAs<Il2CppWrapString* (__fastcall*)(ReferenceHub*)>()(this);
