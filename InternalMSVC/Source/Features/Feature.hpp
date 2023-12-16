@@ -45,6 +45,7 @@ public:
 
 protected:
 	static Color* TeamToColor(ETeam t);
+	static bool IsFriendly(ETeam myTeam, ETeam pTeam);
 
 	// This should be used for faster <IsActive> access
 	bool* m_bptrInternal = nullptr;

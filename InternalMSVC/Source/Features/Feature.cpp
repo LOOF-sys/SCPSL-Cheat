@@ -18,3 +18,23 @@ Color* Feature::TeamToColor(ETeam t) {
 
 	return c;
 }
+bool Feature::IsFriendly(ETeam myTeam, ETeam pTeam) {
+	if (myTeam == pTeam)
+		if ((myTeam == ETeam_OtherAlive || pTeam == ETeam_OtherAlive) || (myTeam == ETeam_ClassD || pTeam == ETeam_ClassD))
+			return false;
+		else return true;
+
+	if (myTeam == ETeam_Dead || pTeam == ETeam_Dead)
+		return true;
+
+	if (pTeam == ETeam_FoundationForces && myTeam == ETeam_Scientists)
+		return true;
+	if (pTeam == ETeam_ChaosInsurgency && myTeam == ETeam_ClassD)
+		return true;
+	if (pTeam == ETeam_Scientists && myTeam == ETeam_FoundationForces)
+		return true;
+	if (pTeam == ETeam_ClassD && myTeam == ETeam_ChaosInsurgency)
+		return true;
+
+	return false;
+}

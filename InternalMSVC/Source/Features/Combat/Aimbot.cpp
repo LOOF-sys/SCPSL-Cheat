@@ -4,6 +4,7 @@ struct ClosestData {
 public:
 	ReferenceHub* hub;
 	Il2CppWrapString* nick;
+	ETeam team;
 
 	float dist;
 	float z;
@@ -36,38 +37,46 @@ DebugPoint* start = new DebugPoint();
 DebugPoint* angle = new DebugPoint();
 DebugPoint* end = new DebugPoint();
 
+ReferenceHub* myReferenceHub = nullptr;
 bool modifyRot = false;
 Transform* targetTransform = nullptr;
 bool __stdcall hkClientCalcHit(Il2CppObject* self, ShotMessage* msg, void* vm) {
 	if (!myInst || !myInst->IsActive)
 		return oCCH(self, msg, vm);
 
-	targetTransform = ReferenceHub::GetLocalHub()->GetCamRef();
+	targetTransform = myReferenceHub->GetCamRef();
 	modifyRot = true;
 	bool res = oCCH(self, msg, vm);
-	Vector3 forward = targetTransform->Forward();
+	Vector3 forward = targetTransform->Forward(); // Debug thing
 	modifyRot = false;
 
-	start->wpos = msg->ShooterPosition.GetPosition(start->wpos);
-	angle->wpos = targetTransform->GetPosition() + (msg->ShooterCamRot * Vector3(0, 0, myInst->angleLen));
-	Vector3 rp2 = msg->TargetPosition.GetPosition(Vector3());
-	if ((rp2.x + rp2.y + rp2.z) <= 0) {
-		end->wpos = forward + targetTransform->GetPosition();
+#pragma region Debug stuff
+
+	if (myInst->debugMode) {
+		start->wpos = msg->ShooterPosition.GetPosition(start->wpos);
+		angle->wpos = targetTransform->GetPosition() + (msg->ShooterCamRot * Vector3(0, 0, myInst->angleLen));
+		Vector3 rp2 = msg->TargetPosition.GetPosition(Vector3());
+		if ((rp2.x + rp2.y + rp2.z) <= 0) {
+			end->wpos = forward + targetTransform->GetPosition();
+		}
+		else {
+			end->wpos = rp2;
+		}
 	}
-	else {
-		end->wpos = rp2;
-	}
+
+#pragma endregion
 
 	return res;
 }
 Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
 	if (t == targetTransform && modifyRot) {
 		if (!closest || !closest->hub) {
-			logger->Error("No hub selected");
+			if (myInst && myInst->debugMode)
+				logger->Error("No hub selected");
+
 			return oRot(ret, t);
 		}
 
-		logger->Warn("Overriding");
 		Transform* target = closest->hub->GetTransform();
 		Quaternion rot = Quaternion::LookRotation(Quaternion(), target->GetPosition() - targetTransform->GetPosition());
 		
@@ -89,6 +98,7 @@ float CalculateDistance(float x1, float x2, float y1, float y2) {
 	return sqrtf(x * x + y * y);
 }
 
+ETeam myTeamThisUpdate = ETeam_Dead;
 void Aimbot::Start() {
 	aimbotKey = Keybind::CreateKeybind("Aimbot", Keybind::Keys::K, Keybind::KS_Toggle);
 	aimbotKey->LinkTo(&IsActive);
@@ -154,26 +164,33 @@ void Aimbot::Start() {
 #pragma endregion
 }
 void Aimbot::Update() {
-	if (!IsActive)
+	if (!IsActive || !_g->IsConnected)
 		return;
 
-	if (_g->IsConnected) {
+	if (debugMode) {
 		Camera* cam = Camera::GetMain();
 		start->spos = cam->W2S(start->wpos);
 		angle->spos = cam->W2S(angle->wpos);
 		end->spos = cam->W2S(end->wpos);
 	}
 
+	myTeamThisUpdate = myReferenceHub->GetTeam();
+
 	closest->hub = nullptr;
 	closest->nick = nullptr;
 	closest->dist = INFINITE;
 	closest->z = INFINITE;
+	closest->team = ETeam_Dead;
 }
 void Aimbot::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 	if (!IsActive)
 		return;
 
 	if (isLocal || !data.isAlive || !data.isVisible)
+		return;
+
+	ETeam team = data.team;
+	if (!friendlyFire && Feature::IsFriendly(myTeamThisUpdate, team))
 		return;
 
 	Vector3 spos = data.spos;
@@ -187,7 +204,11 @@ void Aimbot::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 		closest->hub = data.hub;
 
 		closest->nick = data.hub->GetNicknameSync()->GetDisplayName();
+		closest->team = team;
 	}
+}
+void Aimbot::OnConnect() {
+	myReferenceHub = ReferenceHub::GetLocalHub();
 }
 
 static IDWriteTextFormat* txtFormat = nullptr;
@@ -256,5 +277,5 @@ void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		return;
 
 	Il2CppWrapString* nick = closest->nick;
-	rt->DrawTextW(nick->GetString(), nick->len, txtFormat, D2D1::RectF((w / 2) - ((nick->len * 15) / 2), h - 200, w, h), brush);
+	rt->DrawTextW(nick->GetString(), nick->len, txtFormat, D2D1::RectF((w / 2) - ((nick->len * 15) / 2), h - 200, w, h), Feature::TeamToColor(closest->team)->GetBrush(rt));
 }

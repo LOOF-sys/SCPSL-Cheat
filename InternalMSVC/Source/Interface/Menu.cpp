@@ -85,17 +85,22 @@ void MenuUI::Render() {
 			static int hitTmp = 0;
 			ImGui::Combo("Hitbox", &hitTmp, hitboxes, 3);
 			ImGui::SliderFloat("Point scale", &tmpFlt, 0, 1, "%.2f");
+			ImGui::Checkbox("Team kill", &aimbot->friendlyFire);
 
+			ImGui::BeginDisabled();
 			ImGui::Checkbox("Silent aim", &tmpBool);
+			ImGui::EndDisabled();
+
 			ImGui::SliderInt("FOV", &aimbot->aimbotFOV, 0, 90);
 			ImGui::SameLine();
 			if (ImGui::ColorEdit3("##fov", &aimbot->fovColor->r, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel))
 				aimbot->fovColor->UpdateBrushes();
 
-			ImGui::Checkbox("Team kill", &tmpBool);
-			ImGui::Checkbox("Trigger bot", &tmpBool);
+			/* Commented out until we actually add it
+			* Reason: when we publish the video we dont want NW to find out we found it
 			ImGui::Checkbox("Backtrack", &tmpBool);
 			ImGui::SliderFloat("Backtrack", &tmpFlt, 0, 2, "%.3fms");
+			*/
 
 			ImGui::EndTabItem();
 		}
