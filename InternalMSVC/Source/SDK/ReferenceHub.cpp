@@ -65,6 +65,15 @@ void* ReferenceHub::GetServerRoles() {
 	return GetFieldValue<void*>(I2CHS("serverRoles"));
 }
 
+FPMModule* ReferenceHub::GetFPM() {
+	// Doing it like this so we dont call GetClass multiple times (make it faster)
+	static Il2CppWrapClass* fpmm = nullptr;
+	if (!fpmm)
+		fpmm = FPMModule::GetClass();
+
+	return (FPMModule*)GetGameObject()->GetComponent(fpmm);
+}
+
 ETeam ReferenceHub::GetTeam() {
 	return GetRoleManager()->GetRole()->GetTeam();
 }

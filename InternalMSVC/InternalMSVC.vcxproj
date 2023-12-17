@@ -189,7 +189,9 @@
     <ClCompile Include="Source\Interface\Explorer.cpp" />
     <ClCompile Include="Source\Interface\FeatureView.cpp" />
     <ClCompile Include="Source\Interface\Menu.cpp" />
+    <ClCompile Include="Source\SDK\HitboxIdent.cpp" />
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp" />
+    <ClCompile Include="Source\SDK\PlayerRoles\FPC\FPMM.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\PlayerRoleBase.cpp" />
     <ClCompile Include="Source\SDK\ReferenceHub.cpp" />
     <ClCompile Include="Source\SDK\RelPos\RelativePosition.cpp" />
@@ -248,9 +250,12 @@
     <ClInclude Include="Source\Interface\FeatureView.hpp" />
     <ClInclude Include="Source\Interface\Menu.hpp" />
     <ClInclude Include="Source\Logger.hpp" />
+    <ClInclude Include="Source\SDK\HitboxIdent.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Msgs\ShotMessage.hpp" />
+    <ClInclude Include="Source\SDK\Mirror\NetworkBehaviour.hpp" />
     <ClInclude Include="Source\SDK\Mirror\NetworkClient.hpp" />
     <ClInclude Include="Source\SDK\NicknameSync.hpp" />
+    <ClInclude Include="Source\SDK\PlayerRoles\FPC\FPMM.hpp" />
     <ClInclude Include="Source\SDK\PlayerRoles\Msgs\FpcSyncData.hpp" />
     <ClInclude Include="Source\SDK\PlayerRoles\PlayerRoleBase.hpp" />
     <ClInclude Include="Source\SDK\PlayerRoles\PlayerRoleManager.hpp" />

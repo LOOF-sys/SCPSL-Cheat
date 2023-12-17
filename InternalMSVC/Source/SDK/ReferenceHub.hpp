@@ -1,6 +1,6 @@
 #pragma once
 
-class ReferenceHub : public Component {
+class ReferenceHub : public NetworkBehaviour {
 public:
 	static Il2CppWrapClass* GetClass();
 
@@ -24,6 +24,8 @@ public:
 	PlayerRoleManager* GetRoleManager();
 	void* GetPickupCoord();
 	void* GetServerRoles();
+
+	FPMModule* GetFPM();
 
 	ETeam GetTeam();
 	bool IsAlive();

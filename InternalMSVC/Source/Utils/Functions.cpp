@@ -153,6 +153,7 @@ LONG VEHFunc(_EXCEPTION_POINTERS* ex) {
 	ss << "RCX: 0x" << std::hex << ctx->Rcx << std::endl;
 	ss << "RDX: 0x" << std::hex << ctx->Rdx << std::endl;
 	ss << "RSP: 0x" << std::hex << ctx->Rsp << std::endl;
+	ss << "RDI: 0x" << std::hex << ctx->Rdi << std::endl;
 
 	logger->Error(ss.str().c_str());
 

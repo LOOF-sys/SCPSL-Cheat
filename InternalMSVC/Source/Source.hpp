@@ -74,16 +74,20 @@ float Clamp(float val, float min, float max);
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
 #include "SDK/PlayerRoles/PlayerRoleManager.hpp"
 
+#include "SDK/PlayerRoles/FPC/FPMM.hpp"
+
 #include "SDK/RelPos/WaypointBase.hpp"
 #include "SDK/RelPos/RelativePosition.hpp"
 
 #include "SDK/InvSys/Msgs/ShotMessage.hpp"
 #include "SDK/PlayerRoles/Msgs/FpcSyncData.hpp"
 
+#include "SDK/Mirror/NetworkClient.hpp"
+#include "SDK/Mirror/NetworkBehaviour.hpp"
+
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
-
-#include "SDK/Mirror/NetworkClient.hpp"
+#include "SDK/HitboxIdent.hpp"
 
 #pragma endregion
 

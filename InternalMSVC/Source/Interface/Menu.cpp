@@ -2,7 +2,7 @@
 
 Keybind* menuKey = nullptr;
 bool MenuUI::Visible = true;
-const char* hitboxes[] = { "Head", "Torso", "Legs" };
+const char* hitboxes[] = { "Body", "Limb", "Head" };
 
 void MenuUI::Init() {
 	menuKey = Keybind::CreateKeybind("MenuKey", Keybind::Keys::Insert, Keybind::KS_Toggle, true);
@@ -82,8 +82,7 @@ void MenuUI::Render() {
 			ImGui::SameLine();
 			ImGui::CKeybind(aimbot->aimbotKey);
 
-			static int hitTmp = 0;
-			ImGui::Combo("Hitbox", &hitTmp, hitboxes, 3);
+			ImGui::Combo("Hitbox", (int*)&aimbot->hitbox, hitboxes, 3);
 			ImGui::SliderFloat("Point scale", &tmpFlt, 0, 1, "%.2f");
 			ImGui::Checkbox("Team kill", &aimbot->friendlyFire);
 

@@ -46,8 +46,8 @@ public:
 		}
 
 		auto k2 = (Il2CppWrapClass*)klass;
-		typedef Il2CppWrapArray* (__fastcall* fGetComponents)(GameObject*, Il2CppObject*, bool, bool, bool, Il2CppObject*);
-		return gc->GetAs<fGetComponents>()(this, k2->GetTypeObject(), false, true, inactive, nullptr);
+		typedef Il2CppWrapArray* (__fastcall* fGetComponents)(GameObject*, Il2CppObject*, bool staart, bool rec, bool include, bool rev, Il2CppObject*);
+		return gc->GetAs<fGetComponents>()(this, k2->GetTypeObject(), false, true, inactive, false, nullptr);
 	}
 	Il2CppWrapArray* GetAllComponents(bool inactive = false) {
 		static Il2CppWrapClass* k_comp = nullptr;

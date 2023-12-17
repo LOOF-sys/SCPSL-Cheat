@@ -1,0 +1,15 @@
+#include "../Source.hpp"
+
+static Il2CppWrapClass* m_cKlass = nullptr;
+
+Il2CppWrapClass* HitboxIdentity::GetClass() {
+	if (m_cKlass)
+		return m_cKlass;
+
+	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
+	if (!img)
+		return nullptr;
+
+	m_cKlass = img->GetClass(NS_EMPTY, I2CHS("HitboxIdentity"));
+	return m_cKlass;
+}

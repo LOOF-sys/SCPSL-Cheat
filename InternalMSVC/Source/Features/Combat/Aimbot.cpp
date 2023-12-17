@@ -68,7 +68,30 @@ bool __stdcall hkClientCalcHit(Il2CppObject* self, ShotMessage* msg, void* vm) {
 
 	return res;
 }
+Vector3 GetHitboxOf(ReferenceHub* hub) {
+	HitboxType hitbox = myInst->hitbox;
+	if (hitbox == HitboxType_Body)
+		return hub->GetTransform()->GetPosition();
+
+	Il2CppWrapArray* hitboxes = hub->GetGameObject()->GetComponents(HitboxIdentity::GetClass());
+	if (!hitboxes)
+		return hub->GetTransform()->GetPosition();
+
+	for (size_t i = 0; i < hitboxes->max_len; i++) {
+		HitboxIdentity* hb = hitboxes->GetValue<HitboxIdentity*>(i, nullptr);
+		if (!hb)
+			continue;
+
+		if (hb->GetType() == hitbox)
+			return hb->GetPosition();
+	}
+
+	return hub->GetTransform()->GetPosition();
+}
 Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
+	if (!myInst || !myInst->IsActive)
+		return oRot(ret, t);
+
 	if (t == targetTransform && modifyRot) {
 		if (!closest || !closest->hub) {
 			if (myInst && myInst->debugMode)
@@ -77,8 +100,9 @@ Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
 			return oRot(ret, t);
 		}
 
-		Transform* target = closest->hub->GetTransform();
-		Quaternion rot = Quaternion::LookRotation(Quaternion(), target->GetPosition() - targetTransform->GetPosition());
+		/*Transform* target = closest->hub->GetTransform();
+		Quaternion rot = Quaternion::LookRotation(Quaternion(), target->GetPosition() - targetTransform->GetPosition());*/
+		Quaternion rot = Quaternion::LookRotation(Quaternion(), GetHitboxOf(closest->hub) - targetTransform->GetPosition());
 		
 		ret->x = rot.x;
 		ret->y = rot.y;
