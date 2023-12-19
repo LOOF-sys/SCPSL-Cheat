@@ -28,19 +28,20 @@ void PlayerList::Update() {
 
 		for (size_t i = 0; i < cnt; i++) {
 			ReferenceHub* hub = hubs[i];
+			NicknameSync* sync = hub->GetNicknameSync();
 
 			Entry* ent = entries[hub];
 			if (!ent) {
-				NicknameSync* sync = hub->GetNicknameSync();
-
 				ent = new Entry();
 				ent->updated = true;
-				ent->nick = sync->GetDisplayName();
+				ent->nick = nullptr;
+
+				if (sync->IsNickSet())
+					ent->nick = sync->GetDisplayName();
 			}
-			else if (ent->nick->GetString() == L"(null)") {
-				NicknameSync* sync = hub->GetNicknameSync();
+			else if (!ent->nick && sync->IsNickSet()) 
 				ent->nick = sync->GetDisplayName();
-			}
+
 			ent->team = hub->GetTeam();
 
 			entries[hub] = ent;
@@ -72,10 +73,12 @@ void PlayerList::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 	float ypos = 5;
 	for (std::map<ReferenceHub*, Entry*>::iterator it = entries.begin(); it != entries.end(); it++) {
 		Entry* ent = it->second;
-		if (!ent)
+		if (!ent || !ent->nick)
 			continue;
 		if (!ent->updated) {
+			entries[it->first] = nullptr;
 			entries.erase(it->first);
+
 			delete ent;
 			continue;
 		}
