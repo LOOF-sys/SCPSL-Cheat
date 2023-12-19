@@ -38,6 +38,8 @@ DebugPoint* angle = new DebugPoint();
 DebugPoint* end = new DebugPoint();
 
 ReferenceHub* myReferenceHub = nullptr;
+RoundSummary* summary = nullptr;
+
 bool modifyRot = false;
 Transform* targetTransform = nullptr;
 bool __stdcall hkClientCalcHit(Il2CppObject* self, ShotMessage* msg, void* vm) {
@@ -214,8 +216,9 @@ void Aimbot::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 		return;
 
 	ETeam team = data.team;
-	if (!friendlyFire && Feature::IsFriendly(myTeamThisUpdate, team))
-		return;
+	if (!summary->IsRoundEnd())
+		if (!friendlyFire && Feature::IsFriendly(myTeamThisUpdate, team))
+			return;
 
 	Vector3 spos = data.spos;
 	float dist = CalculateDistance(spos.x, lastCenter->x, spos.y, lastCenter->y);
@@ -233,6 +236,7 @@ void Aimbot::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 }
 void Aimbot::OnConnect() {
 	myReferenceHub = ReferenceHub::GetLocalHub();
+	summary = RoundSummary::GetSingleton();
 }
 
 static IDWriteTextFormat* txtFormat = nullptr;

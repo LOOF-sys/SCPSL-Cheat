@@ -88,6 +88,7 @@ float Clamp(float val, float min, float max);
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
 #include "SDK/HitboxIdent.hpp"
+#include "SDK/RoundSummary.hpp"
 
 #pragma endregion
 
