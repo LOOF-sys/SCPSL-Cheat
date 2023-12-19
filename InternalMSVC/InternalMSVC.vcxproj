@@ -183,6 +183,7 @@
     <ClCompile Include="Source\Features\Visuals\Ambient.cpp" />
     <ClCompile Include="Source\Features\Visuals\NoFog.cpp" />
     <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp" />
+    <ClCompile Include="Source\Features\Visuals\PlayerList.cpp" />
     <ClCompile Include="Source\Features\Visuals\ShowExits.cpp" />
     <ClCompile Include="Source\Hooks\DirectX.cpp" />
     <ClCompile Include="Source\Hooks\Misc.cpp" />
@@ -243,6 +244,7 @@
     <ClInclude Include="Source\Features\Visuals\Ambient.hpp" />
     <ClInclude Include="Source\Features\Visuals\NoFog.hpp" />
     <ClInclude Include="Source\Features\Visuals\PlayerESP.hpp" />
+    <ClInclude Include="Source\Features\Visuals\PlayerList.hpp" />
     <ClInclude Include="Source\Features\Visuals\ShowExits.hpp" />
     <ClInclude Include="Source\Globals.hpp" />
     <ClInclude Include="Source\Hooks\DirectX.hpp" />

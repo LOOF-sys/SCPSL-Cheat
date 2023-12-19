@@ -145,6 +145,7 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	ShowLarryExits::Render(m_d2dRenderTarget, W, H);
 	PlayerESP::Render(m_d2dRenderTarget, W, H);
 	Aimbot::Render(m_d2dRenderTarget, W, H);
+	PlayerList::Render(m_d2dRenderTarget, W, H);
 
 	FeatureView::Render(m_d2dRenderTarget, W, H); // Render the HUD as the last item so its on top
 

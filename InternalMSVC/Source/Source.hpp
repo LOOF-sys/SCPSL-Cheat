@@ -125,6 +125,7 @@ float Clamp(float val, float min, float max);
 #include "Features/Visuals/ShowExits.hpp"
 #include "Features/Visuals/PlayerESP.hpp"
 #include "Features/Visuals/NoFog.hpp"
+#include "Features/Visuals/PlayerList.hpp"
 /// Audio
 #include "Features/Audio/MicrophoneFuckery.hpp"
 #include "Features/Audio/MicFakecrash.hpp"

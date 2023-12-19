@@ -123,6 +123,9 @@ void MenuUI::Render() {
 			if (ImGui::Checkbox("Player ESP", &plrESP->IsActive))
 				plrESP->SetToggle(plrESP->IsActive);
 
+			static PlayerList* plrList = FeatureManager::GetFeature<PlayerList>();
+			ImGui::Checkbox("Player list", &plrList->IsActive);
+
 			ImGui::Checkbox("Feature View", &FeatureView::Visible);
 			ImGui::Checkbox("Show audio features", &FeatureView::ShowAudio);
 

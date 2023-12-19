@@ -3,7 +3,7 @@
 class __declspec(uuid("92c18e89-8eae-4e52-b6b0-edbffabfb74a")) PlayerESP : public Feature {
 public:
 	const wchar_t* Name() override {
-		return L"PlayerESP";
+		return L"Player ESP";
 	}
 
 	void Start() override;

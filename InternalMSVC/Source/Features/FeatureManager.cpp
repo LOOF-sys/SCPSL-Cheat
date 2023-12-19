@@ -160,6 +160,7 @@ void FeatureManager::RegisterFeatures() {
 		AddFeature<ShowLarryExits>();
 		AddFeature<PlayerESP>();
 		AddFeature<NoFog>();
+		AddFeature<PlayerList>();
 	}
 
 	// Debug
