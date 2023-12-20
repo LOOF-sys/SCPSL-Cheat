@@ -46,6 +46,9 @@ float Clamp(float val, float min, float max);
 #include "../Libraries/imgui/imgui_impl_dx11.h"
 #include "../Libraries/imgui/imgui_impl_win32.h"
 
+#include <FileBundler.hpp>
+#include "Bundled/FileBundlerOutput.h"
+
 #pragma endregion
 
 #pragma region Il2Cpp
@@ -139,4 +142,5 @@ float Clamp(float val, float min, float max);
 #include "Interface/Explorer.hpp"
 #include "Interface/FeatureView.hpp"
 
+extern FileBundler* bundler;
 extern Il2CppContext* i2c_ctx;

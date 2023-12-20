@@ -141,6 +141,7 @@ void FeatureManager::RegisterFeatures() {
 	// Client
 	{
 		AddFeature<Electrician>();
+		AddFeature<HitSound>();
 	}
 
 	// Movement

@@ -39,10 +39,13 @@ void MenuUI::Render() {
 		static int tmpInt = 0;
 
 		if (ImGui::BeginTabItem("Client")) {
-			Electrician* elec = FeatureManager::GetFeature<Electrician>();
+			static Electrician* elec = FeatureManager::GetFeature<Electrician>();
 			if (ImGui::Checkbox("Electrician", &elec->IsActive)) {
 				elec->SetToggle(elec->IsActive);
 			}
+
+			static HitSound* hs = FeatureManager::GetFeature<HitSound>();
+			ImGui::Checkbox("Hit sound", &hs->IsActive);
 
 			ImGui::EndTabItem();
 		}

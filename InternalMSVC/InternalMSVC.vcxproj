@@ -128,8 +128,11 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PreBuildEvent>
+      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header</Command>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -150,8 +153,11 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PreBuildEvent>
+      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header</Command>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Libraries\imgui\imgui.cpp" />
@@ -169,6 +175,7 @@
     <ClCompile Include="Libraries\minhook\hde\hde64.c" />
     <ClCompile Include="Libraries\minhook\hook.c" />
     <ClCompile Include="Libraries\minhook\trampoline.c" />
+    <ClCompile Include="Source\Bundled\FileBundlerData.cpp" />
     <ClCompile Include="Source\Features\AudioManager.cpp" />
     <ClCompile Include="Source\Features\Audio\MicFakecrash.cpp" />
     <ClCompile Include="Source\Features\Audio\MicrophoneFuckery.cpp" />
@@ -230,6 +237,7 @@
     <ClInclude Include="Libraries\minhook\hde\table64.h" />
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
+    <ClInclude Include="Source\Bundled\FileBundlerOutput.h" />
     <ClInclude Include="Source\Features\AudioFeature.hpp" />
     <ClInclude Include="Source\Features\AudioManager.hpp" />
     <ClInclude Include="Source\Features\Audio\MicFakecrash.hpp" />

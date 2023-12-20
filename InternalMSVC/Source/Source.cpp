@@ -2,6 +2,7 @@
 
 Globals* _g;
 Logger* logger;
+FileBundler* bundler;
 Il2CppContext* i2c_ctx;
 
 struct ThreadData {
@@ -60,7 +61,7 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     while (!Functions::GetModuleHandleW(L"GameAssembly.dll"))
         Sleep(10);
 
-    Sleep(100); // Maybe fixes the "Collecting from unknown thread"
+    bundler = new FileBundler(FileBundlerData::BundledFile);
 
     int sCode = 0;
     i2c_ctx = Il2CppContext::CreateContext(&sCode, Functions::GetModuleHandleA);
