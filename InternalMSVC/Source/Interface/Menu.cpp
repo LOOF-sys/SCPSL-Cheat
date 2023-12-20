@@ -39,8 +39,6 @@ void MenuUI::Render() {
 		static int tmpInt = 0;
 
 		if (ImGui::BeginTabItem("Client")) {
-			ImGui::Checkbox("Freecam", &tmpBool);
-
 			Electrician* elec = FeatureManager::GetFeature<Electrician>();
 			if (ImGui::Checkbox("Electrician", &elec->IsActive)) {
 				elec->SetToggle(elec->IsActive);

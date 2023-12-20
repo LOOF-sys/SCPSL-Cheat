@@ -115,6 +115,7 @@ float Clamp(float val, float min, float max);
 
 /// Client
 #include "Features/Client/Electrician.hpp"
+#include "Features/Client/HitSound.hpp"
 /// Movement
 #include "Features/Movement/Noclip.hpp"
 /// Combat
