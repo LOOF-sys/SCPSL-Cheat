@@ -34,13 +34,13 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 
 		NicknameSync* ns = data.hub->GetNicknameSync();
 		esp->name = ns->GetDisplayName();
+
+		renderData[data.hub] = esp;
 	}
 
 	esp->updated = true;
 	esp->color = TeamToColor(data.team);
 	esp->pos = data.spos;
-
-	renderData[data.hub] = esp;
 }
 
 static IDWriteTextFormat* txtFormat = nullptr;
