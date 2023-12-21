@@ -62,6 +62,11 @@ DWORD WINAPI MainThread(ThreadData* thData) {
         Sleep(10);
 
     bundler = new FileBundler(FileBundlerData::BundledFile);
+    if (!XAudioUtils::Init()) {
+        logger->Error("Failed to create audio engine");
+        RtlExitUserProcess(0);
+        return TRUE;
+    }
 
     int sCode = 0;
     i2c_ctx = Il2CppContext::CreateContext(&sCode, Functions::GetModuleHandleA);

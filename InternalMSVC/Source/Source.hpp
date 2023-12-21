@@ -36,6 +36,8 @@ float Clamp(float val, float min, float max);
 #include <wincodec.h>
 #include <dwrite.h>
 
+#include <xaudio2.h>
+
 #pragma endregion
 
 #pragma region Libraries
@@ -105,6 +107,7 @@ float Clamp(float val, float min, float max);
 #include "Utils/Mouse.hpp"
 #include "Utils/Keybind.hpp"
 #include "Utils/Color.hpp"
+#include "Utils/XAudioUtils.hpp"
 
 // Hooks
 #include "Hooks/Misc.hpp"
