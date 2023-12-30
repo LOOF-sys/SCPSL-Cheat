@@ -75,6 +75,9 @@ void FeatureView::Init(CustomRenderTarget* rt, UINT w, UINT h) {
 
 	for (size_t i = 0; i < ftcnt; i++) {
 		Feature* ft = fts[i];
+		if (!ft->ShowInList())
+			continue;
+
 		ViewEntry* entry = new ViewEntry();
 		features[ft] = entry;
 

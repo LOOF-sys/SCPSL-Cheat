@@ -21,6 +21,7 @@ __forceinline void InitImGui() {
 	ImGui_ImplDX11_Init(_g->device, _g->context);
 }
 
+Keybind* Hooks::panic = nullptr;
 fPresent Hooks::oPresent = nullptr;
 fResizeBuffers Hooks::oResizeBuffers = nullptr;
 fWNDPROC Hooks::oWNDPROC = nullptr;
@@ -61,6 +62,12 @@ HRESULT WINAPI Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 		}
 		else return oPresent(swap, sync, flags);
 	}
+
+	// If enabled all rendering will be skipped
+	if (!panic)
+		panic = Keybind::CreateKeybind("Panic", Keybind::Keys::O, Keybind::KS_Toggle);
+	if (panic->IsKeybindActive())
+		return oPresent(swap, sync, flags);
 
 	_g->context->OMSetRenderTargets(1, &_g->renderTarget, 0);
 

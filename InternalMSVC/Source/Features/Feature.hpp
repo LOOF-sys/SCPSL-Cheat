@@ -15,6 +15,7 @@ class Feature {
 public:
 	virtual const wchar_t* Name() = 0;
 	virtual const wchar_t* Status(bool* hasStatus) { *hasStatus = false; return nullptr; }
+	virtual bool ShowInList() { return true; }
 	virtual bool StatusUpdated() { return false; }
 
 	virtual void Start() = 0;

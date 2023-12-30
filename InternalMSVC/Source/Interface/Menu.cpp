@@ -106,6 +106,10 @@ void MenuUI::Render() {
 		}
 
 		if (ImGui::BeginTabItem("Visuals")) {
+			ImGui::LabelText("##panic", "Panic Button");
+			ImGui::SameLine();
+			ImGui::CKeybind(Hooks::panic);
+
 			static Ambient* amb = FeatureManager::GetFeature<Ambient>();
 			if (ImGui::Checkbox("Ambient", &amb->IsActive))
 				amb->SetToggle(amb->IsActive);
@@ -150,6 +154,12 @@ void MenuUI::Render() {
 			/*static ShitMic* smic = AudioManager::GetFeature<ShitMic>();
 			ImGui::Checkbox("Shit Mic", &smic->IsActive);
 			ImGui::SliderInt("Bits", &smic->bits, 1, 16);*/
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Players")) {
+
 
 			ImGui::EndTabItem();
 		}

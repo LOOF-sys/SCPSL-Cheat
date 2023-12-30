@@ -22,7 +22,7 @@ bool FeatureManager::debugMode = false;
 
 template<typename T>
 void AddFeature() {
-	features[__uuidof(T)] = new T();
+	features[__uuidof(T)] = new T(); 
 }
 
 bool m_bIsInLoop = false;
@@ -138,6 +138,11 @@ void __fastcall OnUnityUpdate(void* npls) {
 }
 
 void FeatureManager::RegisterFeatures() {
+	// Internal
+	{
+		AddFeature<PlayerSettings>();
+	}
+
 	// Client
 	{
 		AddFeature<Electrician>();

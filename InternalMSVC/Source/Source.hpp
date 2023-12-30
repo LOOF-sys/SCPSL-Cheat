@@ -119,6 +119,8 @@ float Clamp(float val, float min, float max);
 #include "Features/FeatureManager.hpp"
 #include "Features/AudioManager.hpp"
 
+///Internal
+#include "Features/Internal/PlayerSettings.hpp"
 /// Client
 #include "Features/Client/Electrician.hpp"
 #include "Features/Client/HitSound.hpp"

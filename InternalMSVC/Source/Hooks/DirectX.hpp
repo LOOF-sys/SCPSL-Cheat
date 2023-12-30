@@ -5,6 +5,8 @@ typedef LRESULT(WINAPI* fWNDPROC)(HWND, UINT, WPARAM, LPARAM);
 typedef HRESULT(WINAPI* fResizeBuffers)(IDXGISwapChain*, UINT, UINT, UINT, DXGI_FORMAT, UINT);
 
 namespace Hooks {
+	extern Keybind* panic;
+
 	extern fPresent oPresent;
 	extern fResizeBuffers oResizeBuffers;
 	extern fWNDPROC oWNDPROC;
