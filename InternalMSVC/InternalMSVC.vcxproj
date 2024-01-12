@@ -73,11 +73,11 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <IncludePath>$(SolutionDir)Dependencies\Includes;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)Dependencies\Lib\Il2CppWrap;$(SolutionDir)Dependencies\Lib\SDKLib;$(SolutionDir)Dependencies\Lib\Themida;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(SolutionDir)Dependencies\Lib\Il2CppWrap;$(SolutionDir)Dependencies\Lib\SDKLib;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <IncludePath>$(SolutionDir)Dependencies\Includes;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)Dependencies\Lib\Il2CppWrap;$(SolutionDir)Dependencies\Lib\SDKLib;$(SolutionDir)Dependencies\Lib\Themida;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(SolutionDir)Dependencies\Lib\Il2CppWrap;$(SolutionDir)Dependencies\Lib\SDKLib;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
