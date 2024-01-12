@@ -9,12 +9,22 @@ IXAudio2* XAudioUtils::GetXAudio() {
 
 	HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
 	if (FAILED(hr)) {
+#if !PRODUCTION
 		logger->Error("[XAU]: CoInit failed");
+#else
+		logger->Error("[0x5]: 0x1");
+#endif // !PRODUCTION
+
 		return nullptr;
 	}
 
 	if (FAILED(hr = XAudio2Create(&m_xaudio, 0, XAUDIO2_DEFAULT_PROCESSOR))) {
+#if !PRODUCTION
 		logger->Error("[XAU]: XA2C failed");
+#else
+		logger->Error("[0x5]: 0x2");
+#endif // !PRODUCTION
+
 		return nullptr;
 	}
 
@@ -29,7 +39,12 @@ IXAudio2MasteringVoice* XAudioUtils::GetMaster() {
 		return m_master;
 
 	if (FAILED(xa->CreateMasteringVoice(&m_master))) {
+#if !PRODUCTION
 		logger->Error("[XAU]: Failed to create master");
+#else
+		logger->Error("[0x5]: 0x3");
+#endif // !PRODUCTION
+
 		return nullptr;
 	}
 
@@ -54,10 +69,18 @@ bool XAudioUtils::Init() {
 		return false;
 
 	if (FAILED(xa->StartEngine())) {
+#if !PRODUCTION
 		logger->Error("[XAU]: Engine start failed");
+#else
+		logger->Error("[0x5]: 0x4");
+#endif // !PRODUCTION
+
 		return false;
 	}
 
+#if !PRODUCTION
 	logger->Warn("Started engine");
+#endif // !PRODUCTION
+
 	return true;
 }

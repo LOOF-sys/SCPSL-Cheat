@@ -135,19 +135,34 @@ LRESULT WINAPI Hooks::hkWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 
 void Hooks::HookDX() {
 	if (D3DUtils::Init() != D3DUtils::Success) {
+#if !PRODUCTION
 		logger->Error("Failed to init D3D");
+#else
+		logger->Error("[0x3]: 0x1");
+#endif // !PRODUCTION
+
 		RtlExitUserProcess(0); // Nothing we can do about this
 		return;
 	}
 
 	if (D3DUtils::Bind(8, hkPresent, (void**)&oPresent) != D3DUtils::Success) {
+#if !PRODUCTION
 		logger->Error("Failed to hook present");
+#else
+		logger->Error("[0x3]: 0x2");
+#endif // !PRODUCTION
+
 		RtlExitUserProcess(0);
 		return;
 	}
 
 	if (D3DUtils::Bind(13, hkResizeBuffers, (void**)&oResizeBuffers) != D3DUtils::Success) {
+#if !PRODUCTION
 		logger->Error("Failed to hook resize");
+#else
+		logger->Error("[0x3]: 0x3");
+#endif // !PRODUCTION
+
 		RtlExitUserProcess(0); // We might not need to exit because of resize
 		// but we do it anyway
 		return;

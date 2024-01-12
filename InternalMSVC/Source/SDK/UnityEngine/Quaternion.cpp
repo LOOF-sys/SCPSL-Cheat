@@ -19,7 +19,12 @@ Quaternion Quaternion::LookRotation(Quaternion ret, Vector3 vec) {
 	if (!lr) {
 		Il2CppWrapMethod* m = GetClass()->GetMethod(I2CHS("LookRotation"), 1);
 		if (!m) {
+#if !PRODUCTION
 			logger->Warn("Failed to find 'LookRotation'");
+#else
+			logger->Error("[0x4_1]: 0x1");
+#endif // !PRODUCTION
+
 			return ret;
 		}
 

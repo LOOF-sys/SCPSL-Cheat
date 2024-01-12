@@ -27,7 +27,12 @@ void Electrician::Start() {
 
 	ptrMethod = meth->GetAs<fPlayerInHurtRange>();
 	if (MH_CreateHook(ptrMethod, hkPlayerInHurtRange, (void**)&oPIHR) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("[PIHR]: Failed");
+#else
+		logger->Error("[0x2_0]: 0x1");
+#endif // !PRODUCTION
+
 	}
 }
 
@@ -36,14 +41,24 @@ void Electrician::OnEnable() {
 		Start();
 
 		if (!ptrMethod) {
+#if !PRODUCTION
 			logger->Error("[PIHR]: Prob doesn't exist");
+#else
+			logger->Error("[0x2_0]: 0x2");
+#endif // !PRODUCTION
+
 			return;
 		}
 	}
 
 	MH_STATUS status = MH_UNKNOWN;
 	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+#if !PRODUCTION
 		logger->Error((std::string("[PIHR]: enb failed: ") + MH_StatusToString(status)).c_str());
+#else
+		logger->Error((std::string("[0x2_0]: 0x3 - ") + MH_StatusToString(status)).c_str());
+#endif // !PRODUCTION
+
 }
 void Electrician::OnDisable() {
 	if (!ptrMethod)

@@ -49,7 +49,12 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		return;
 
 	if (!rt->CreateFormat(L"Verdana", 12, &txtFormat)) {
+#if !PRODUCTION
 		logger->Error("PE: Failed to create format");
+#else
+		logger->Error("[0x3_1]: 0x1");
+#endif // !PRODUCTION
+
 		return;
 	}
 

@@ -6,6 +6,9 @@
 #define MAX_ADDRESS_SPACE 0xFFFFFFFF
 #endif
 
+#define PRODUCTION 1
+#define PROTECTED 1
+
 #include <Windows.h>
 #include <assert.h>
 #include <iostream>
@@ -41,6 +44,10 @@ float Clamp(float val, float min, float max);
 #pragma endregion
 
 #pragma region Libraries
+
+#if PROTECTED
+#include <Themida/ThemidaSDK.h>
+#endif
 
 #include "../Libraries/minhook/MinHook.h"
 

@@ -59,20 +59,32 @@ void AudioManager::InitManager() {
 	HMODULE opus = Functions::GetModuleHandleW(L"libopus-0.dll");
 	void* encodeFloat = Functions::GetProcAddress(opus, "opus_encode_float");
 
-	std::cout << "Opus: 0x" << std::hex << opus << std::endl;
-	std::cout << "EncodeFloat: 0x" << std::hex << encodeFloat << std::endl;
+	/*std::cout << "Opus: 0x" << std::hex << opus << std::endl;
+	std::cout << "EncodeFloat: 0x" << std::hex << encodeFloat << std::endl;*/
 
 	if (!encodeFloat) {
+#if !PRODUCTION
 		logger->Error("Failed to find OEF");
+#else
+		logger->Error("[0x1]: 0x1");
+#endif // !PRODUCTION
 		return;
 	}
 
 	if (MH_CreateHook(encodeFloat, OnOpusEncodeFloat, (void**)&oEncode) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("Faield to create OEF");
+#else
+		logger->Error("[0x1]: 0x2");
+#endif
 		return;
 	}
 	if (MH_EnableHook(encodeFloat) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("Failed to enable OEF");
+#else
+		logger->Error("[0x1]: 0x3");
+#endif // !PRODUCTION
 		return;
 	}
 
@@ -91,7 +103,9 @@ void AudioManager::InitManager() {
 		playbackVoice = nullptr;
 	}*/
 
+#if !PRODUCTION
 	logger->Info("AudioManager Inited");
+#endif // !PRODUCTION
 
 	isInited = true;
 }

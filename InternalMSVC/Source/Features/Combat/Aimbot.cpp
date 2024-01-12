@@ -96,14 +96,15 @@ Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
 
 	if (t == targetTransform && modifyRot) {
 		if (!closest || !closest->hub) {
+#if !PRODUCTION
 			if (myInst && myInst->debugMode)
 				logger->Error("No hub selected");
+#endif // !PRODUCTION
+
 
 			return oRot(ret, t);
 		}
 
-		/*Transform* target = closest->hub->GetTransform();
-		Quaternion rot = Quaternion::LookRotation(Quaternion(), target->GetPosition() - targetTransform->GetPosition());*/
 		Quaternion rot = Quaternion::LookRotation(Quaternion(), GetHitboxOf(closest->hub) - targetTransform->GetPosition());
 		
 		ret->x = rot.x;
@@ -156,12 +157,22 @@ void Aimbot::Start() {
 	Il2CppWrapMethod* getRot = (Il2CppWrapMethod*)rot->get;
 	fptrMethod = getRot->GetAs<fGetRot>();
 	if (MH_CreateHook(fptrMethod, hkGetRot, (void**)&oRot) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("[CCHR]: Failed");
+#else
+		logger->Error("[0x2_2]: 0x1");
+#endif // !PRODUCTION
+
 		return;
 	}
 	MH_STATUS status = MH_UNKNOWN;
 	if ((status = MH_EnableHook(fptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+#if !PRODUCTION
 		logger->Error((std::string("[CCHR]: enb failed: ") + MH_StatusToString(status)).c_str());
+#else
+		logger->Error((std::string("[0x2_2]: 0x2 - ") + MH_StatusToString(status)).c_str());
+#endif // !PRODUCTION
+
 
 #pragma endregion
 
@@ -181,11 +192,21 @@ void Aimbot::Start() {
 
 	ptrMethod = m->GetAs<fClientCalcHit>();
 	if (MH_CreateHook(ptrMethod, hkClientCalcHit, (void**)&oCCH) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("[CCH]: Failed");
+#else
+		logger->Error("[0x2_2]: 0x3");
+#endif // !PRODUCTION
+
 		return;
 	}
 	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+#if !PRODUCTION
 		logger->Error((std::string("[CCH]: enb failed: ") + MH_StatusToString(status)).c_str());
+#else
+		logger->Error((std::string("[0x2_2]: 0x4 - ") + MH_StatusToString(status)).c_str());
+#endif // !PRODUCTION
+
 
 #pragma endregion
 }

@@ -120,9 +120,9 @@ void MenuUI::Render() {
 			if (ImGui::Checkbox("No Fog", &fog->IsActive))
 				fog->SetToggle(fog->IsActive);
 
-			static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
+			/*static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
 			if (ImGui::Checkbox("Show exits", &showle->IsActive))
-				showle->SetToggle(showle->IsActive);
+				showle->SetToggle(showle->IsActive);*/
 
 			static PlayerESP* plrESP = FeatureManager::GetFeature<PlayerESP>();
 			if (ImGui::Checkbox("Player ESP", &plrESP->IsActive))
@@ -164,6 +164,7 @@ void MenuUI::Render() {
 			ImGui::EndTabItem();
 		}
 
+#if !PRODUCTION
 		if (ImGui::BeginTabItem("Debug")) {
 			if (ImGui::Button("Clear caches")) {
 				Il2CppWrapClass::Dispose();
@@ -179,6 +180,7 @@ void MenuUI::Render() {
 
 			ImGui::EndTabItem();
 		}
+#endif // !PRODUCTION
 
 		ImGui::EndTabBar();
 	}

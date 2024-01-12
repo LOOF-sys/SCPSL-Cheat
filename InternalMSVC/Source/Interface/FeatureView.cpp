@@ -48,7 +48,12 @@ void FeatureView::Init(CustomRenderTarget* rt, UINT w, UINT h) {
 
 	IDWriteFactory* fac = D2DUtils::GetWriteFactory();
 	if (!fac) {
+#if !PRODUCTION
 		logger->Error("[FV]: Factory does not exist!");
+#else
+		logger->Error("[0x3]: 0x4");
+#endif // !PRODUCTION
+
 		return;
 	}
 
@@ -65,7 +70,12 @@ void FeatureView::Init(CustomRenderTarget* rt, UINT w, UINT h) {
 			&txtFormat
 		);
 		if (FAILED(hr)) {
+#if !PRODUCTION
 			logger->Error("[FV]: CTF failed");
+#else
+			logger->Error("[0x3]: 0x5");
+#endif // !PRODUCTION
+
 			return;
 		}
 	}
@@ -86,7 +96,12 @@ void FeatureView::Init(CustomRenderTarget* rt, UINT w, UINT h) {
 			wchar_t* name = (wchar_t*)ft->Name();
 			HRESULT hr = fac->CreateTextLayout(name, Functions::wstrlen(name, 64), txtFormat, w, h, &entry->Name);
 			if (FAILED(hr)) {
+#if !PRODUCTION
 				logger->Error("[FV]: CTL failed");
+#else
+				logger->Error("[0x3]: 0x6");
+#endif // !PRODUCTION
+
 				entry->Name = nullptr;
 				return; // Return cause CTL didn't work
 			}

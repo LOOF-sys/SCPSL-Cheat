@@ -3,7 +3,10 @@
 void PlayerGetter::Start() {}
 void PlayerGetter::TestFunc() {
 	if (!i2c_ctx->Attach()) {
+#if !PRODUCTION
 		logger->Error("Attach failed");
+#endif // !PRODUCTION
+
 		return;
 	}
 

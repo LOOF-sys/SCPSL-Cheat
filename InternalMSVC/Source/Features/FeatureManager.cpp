@@ -96,7 +96,10 @@ void __fastcall OnUnityUpdate(void* npls) {
 
 			Camera* cam = Camera::GetMain();
 			if (!cam) {
+#if !PRODUCTION
 				logger->Error("Camera not found");
+#endif // !PRODUCTION
+
 				goto UPDATE_EXIT;
 			}
 
@@ -163,7 +166,7 @@ void FeatureManager::RegisterFeatures() {
 	// Visuals
 	{
 		AddFeature<Ambient>();
-		AddFeature<ShowLarryExits>();
+		//AddFeature<ShowLarryExits>();
 		AddFeature<PlayerESP>();
 		AddFeature<NoFog>();
 		AddFeature<PlayerList>();
@@ -180,16 +183,31 @@ bool FeatureManager::HookUnityEngine() {
 	// Points to ExecuteMainPlayerLoop/ExecutePlayerLoop
 	void* ptr = (void*)Memory::ScanForPattern(up, "48 89 5C 24 ? 55 56 57 48 81 EC ? ? ? ? 48 8B E9");
 	if (!ptr) {
+#if !PRODUCTION
 		logger->Error("Failed to find EPL");
+#else
+		logger->Error("[0x2]: 0x1");
+#endif // !PRODUCTION
+
 		return false;
 	}
 
 	if (MH_CreateHook(ptr, OnUnityUpdate, (void**)&oExecPlrLoop) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("EPL failed to create");
+#else
+		logger->Error("[0x2]: 0x2");
+#endif // !PRODUCTION
+
 		return false;
 	}
 	if (MH_EnableHook(ptr) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("EPL failed to enable");
+#else
+		logger->Error("[0x2]: 0x3");
+#endif // !PRODUCTION
+
 		return false;
 	}
 

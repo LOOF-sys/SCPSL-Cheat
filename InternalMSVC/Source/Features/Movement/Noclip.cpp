@@ -36,12 +36,22 @@ void Noclip::Start() {
 
 	ptrMethod = meth->GetAs<fHasFlag>();
 	if (MH_CreateHook(ptrMethod, hkHasFlag, (void**)&oHasFlag) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("[AFSHasFlag]: Failed");
+#else
+		logger->Error("[0x2_4]: 0x1");
+#endif // !PRODUCTION
+
 		return;
 	}
 	MH_STATUS status = MH_UNKNOWN;
 	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+#if !PRODUCTION
 		logger->Error((std::string("[AFSHasFlag]: enb failed: ") + MH_StatusToString(status)).c_str());
+#else
+		logger->Error((std::string("[0x2_4]: 0x2 - ") + MH_StatusToString(status)).c_str());
+#endif // !PRODUCTION
+
 }
 
 void Noclip::OnEnable() {
@@ -49,7 +59,12 @@ void Noclip::OnEnable() {
 		Start();
 
 		if (!ptrMethod) {
+#if !PRODUCTION
 			logger->Error("[AFSHasFlag]: Prob doesn't exist");
+#else
+			logger->Error("[0x2_4]: 0x3");
+#endif // !PRODUCTION
+
 			return;
 		}
 	}

@@ -46,8 +46,10 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
     logger = &Logger::GetInstance();
     logger->CreateConsole("chlapik-cheetos.pop");
+#if !PRODUCTION
     std::cout << "HM: 0x" << std::hex << _g->myModule << std::endl;
     std::cout << "TH_ID: 0x" << std::hex << thID << std::endl;
+#endif // !PRODUCTION
 
     if (MH_Initialize() != MH_OK) {
         RtlExitUserProcess(0);
@@ -55,7 +57,11 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     }
 
     if (!Hooks::HookMisc()) {
+#if !PRODUCTION
         logger->Error("[Misc]: Failed");
+#else
+        logger->Error("Err: 0x3");
+#endif // !PRODUCTION
     }
 
     while (!Functions::GetModuleHandleW(L"GameAssembly.dll"))
@@ -63,7 +69,12 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
     bundler = new FileBundler(FileBundlerData::BundledFile);
     if (!XAudioUtils::Init()) {
+#if !PRODUCTION
         logger->Error("Failed to create audio engine");
+#else
+        logger->Error("Err: 0x4");
+#endif // !PRODUCTION
+
         RtlExitUserProcess(0);
         return TRUE;
     }
@@ -77,7 +88,12 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
         _itoa(sCode, ecode, 10);
 
+#if !PRODUCTION
         logger->Error((std::string("[I2CWrap]: failed with: ") + ecode).c_str());
+#else
+        logger->Error((std::string("Err: 0x5 - ") + ecode).c_str());
+#endif // !PRODUCTION
+
         RtlExitUserProcess(0);
         return TRUE;
     }

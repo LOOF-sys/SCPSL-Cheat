@@ -94,7 +94,12 @@ void PlayerList::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		return;
 
 	if (!rt->CreateFormat(L"Verdana", FONT_SIZE, &txtFormat)) {
+#if !PRODUCTION
 		logger->Error("PL: Failed to create format");
+#else
+		logger->Error("[0x3_2]: 0x1");
+#endif // !PRODUCTION
+
 		return;
 	}
 

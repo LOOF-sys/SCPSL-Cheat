@@ -30,12 +30,22 @@ void Ambient::Start() {
 
 	ptrMethod = (fGetAmbientLight)prop->get->methodPtr;
 	if (MH_CreateHook(ptrMethod, hkGetAmbientLight, (void**)&oGetAmbient) != MH_OK) {
+#if !PRODUCTION
 		logger->Error("[FpcAmbient]: Failed");
+#else
+		logger->Error("[0x2_5]: 0x1");
+#endif // !PRODUCTION
+
 		return;
 	}
 	MH_STATUS status = MH_UNKNOWN;
 	if ((status = MH_EnableHook(ptrMethod)) != MH_OK && status != MH_ERROR_ENABLED)
+#if !PRODUCTION
 		logger->Error((std::string("[FpcAmbient]: enb failed: ") + MH_StatusToString(status)).c_str());
+#else
+		logger->Error((std::string("[0x2_5]: 0x2 - ") + MH_StatusToString(status)).c_str());
+#endif // !PRODUCTION
+
 }
 
 void Ambient::OnEnable() {
@@ -43,7 +53,12 @@ void Ambient::OnEnable() {
 		Start();
 
 		if (!ptrMethod) {
+#if !PRODUCTION
 			logger->Error("[FpcAmbient]: Prob doesn't exist");
+#else
+			logger->Error("[0x2_5]: 0x3");
+#endif // !PRODUCTION
+
 			return;
 		}
 	}

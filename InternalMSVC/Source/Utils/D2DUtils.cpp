@@ -76,7 +76,12 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 	if (!m_d2dFactory) {
 		hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &m_d2dFactory);
 		if (FAILED(hr)) {
+#if !PRODUCTION
 			logger->Error("Failed to create d2d factory");
+#else
+			logger->Error("[0x3]: 0x7");
+#endif // !PRODUCTION
+
 			return -1;
 		}
 	}
@@ -117,7 +122,12 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 		HRESULT res = swap->GetBuffer(0, IID_PPV_ARGS(&surface));
 
 		if (FAILED(res)) {
+#if !PRODUCTION
 			logger->Error("Failed to get surface");
+#else
+			logger->Error("[0x3]: 0x8");
+#endif // !PRODUCTION
+
 			return;
 		}
 	}
