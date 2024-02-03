@@ -4,8 +4,12 @@ struct Entry {
 public:
 	bool updated;
 
-	ETeam team;
-	ERoleType role;
+	ETeam team; // Current team
+	ETeam validTeam; // The team that should be used
+
+	ERoleType prevRole = ERoleType_None; // Used for anti film-maker detection
+	//ERoleType role; // Current role
+	ERoleType validRole; // The role that should be used
 
 	wchar_t* text;
 	size_t len;
@@ -39,7 +43,8 @@ void PlayerList::Update() {
 	if (updateHubs) {
 		HashSet* set = ReferenceHub::GetAllHubs();
 		size_t cnt = 0;
-		ReferenceHub** hubs = set->GetValues<ReferenceHub*>(&cnt);
+		// This call should use already queried hubs
+		ReferenceHub** hubs = set->GetValues<ReferenceHub*>(&cnt); 
 
 		for (size_t i = 0; i < cnt; i++) {
 			ReferenceHub* hub = hubs[i];
@@ -55,9 +60,27 @@ void PlayerList::Update() {
 			}
 
 			PlayerRoleBase* role = hub->GetRoleManager()->GetRole();
-			ERoleType r = role->GetRoleType();
-			if (r != ent->role) {
-				ent->role = r;
+			ERoleType currRole = role->GetRoleType();
+			ETeam team = role->GetTeam();
+
+			if (antiFilmMaker) {
+				if (currRole == ERoleType_Spectator || currRole == ERoleType_Overwatch) {
+					ent->prevRole = ERoleType_None;
+					goto EXIT_FILMMAKER;
+				}
+
+				if (currRole == ERoleType_Filmmaker && ent->prevRole != ERoleType_None) {
+					currRole = ent->prevRole;
+					team = ent->team;
+				}
+				
+				if (ent->prevRole != currRole && currRole != ERoleType_Filmmaker)
+					ent->prevRole = currRole;
+			}
+			EXIT_FILMMAKER:
+			if (currRole != ent->validRole) {
+				ent->validRole = currRole;
+				ent->validTeam = team;
 
 				if (ent->text) {
 					delete[] ent->text;
@@ -66,7 +89,6 @@ void PlayerList::Update() {
 			}
 
 			ent->updated = true;
-			ent->team = role->GetTeam();
 			if (!ent->text)
 				ent->text = CreateNick(sync->GetDisplayName(), role->GetRoleName(), &ent->len);
 		}
@@ -120,7 +142,7 @@ void PlayerList::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		if (!ent->text)
 			continue;
 
-		rt->DrawTextW(ent->text, ent->len, txtFormat, D2D1::RectF(5, ypos, w, h), TeamToColor(ent->team)->GetBrush(rt));
+		rt->DrawTextW(ent->text, ent->len, txtFormat, D2D1::RectF(5, ypos, w, h), TeamToColor(ent->validTeam)->GetBrush(rt));
 		ypos += (FONT_SIZE + 5);
 
 		ent->updated = false;

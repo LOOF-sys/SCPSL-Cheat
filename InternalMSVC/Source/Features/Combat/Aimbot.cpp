@@ -270,10 +270,23 @@ void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		return;
 	}
 
+	Il2CppWrapString* nick = nullptr;
+	ID2D1SolidColorBrush* brush = myInst->fovColor->GetBrush(rt);
+
+	if (!closest)
+		goto DrawCircle;
+	if (!closest->hub || !closest->nick)
+		goto DrawCircle;
+
+	nick = closest->nick;
+	rt->DrawTextW(nick->GetString(), nick->len, txtFormat, D2D1::RectF((w / 2) - ((nick->len * 15) / 2), h - 200, w, h), Feature::TeamToColor(closest->team)->GetBrush(rt));
+
+	brush = myInst->fovSelectedColor->GetBrush(rt);
+
+	DrawCircle:
 	lastRadius = tanf((myInst->aimbotFOV * Deg2Rad) / 2) / tanf((CAMERA_FOV * Deg2Rad) / 2) * (w / 2);
 
 	D2D1_POINT_2F center = D2D1::Point2F(lastCenter->x = (w / 2), lastCenter->y = (h / 2));
-	ID2D1SolidColorBrush* brush = myInst->fovColor->GetBrush(rt);
 
 	D2D1_ELLIPSE ell = D2D1::Ellipse(center, lastRadius, lastRadius);
 	rt->DrawEllipse(ell, brush);
@@ -284,7 +297,7 @@ void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		Vector3 e = end->spos;
 		Vector3 a = angle->spos;
 		if (s.z < 0 && e.z < 0)
-			goto DRAW_TEXT;
+			return;
 
 		if (s.z < 0) {
 			s.x = w - s.x;
@@ -318,13 +331,4 @@ void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			rt->DrawEllipse(D2D1::Ellipse(p3, DEBUG_SIZE, DEBUG_SIZE), angleCol->GetBrush(rt), 3);
 		}
 	}
-	DRAW_TEXT:
-
-	if (!closest)
-		return;
-	if (!closest->hub || !closest->nick)
-		return;
-
-	Il2CppWrapString* nick = closest->nick;
-	rt->DrawTextW(nick->GetString(), nick->len, txtFormat, D2D1::RectF((w / 2) - ((nick->len * 15) / 2), h - 200, w, h), Feature::TeamToColor(closest->team)->GetBrush(rt));
 }

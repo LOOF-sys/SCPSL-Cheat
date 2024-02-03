@@ -18,6 +18,7 @@ public:
 	bool friendlyFire = false;
 	HitboxType hitbox = HitboxType_Body;
 	Color* fovColor = Color32::ToNormal(240, 20, 230);
+	Color* fovSelectedColor = Color32::ToNormal(255, 255, 255);
 
 	Keybind* aimbotKey = nullptr;
 

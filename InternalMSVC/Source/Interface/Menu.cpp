@@ -95,6 +95,9 @@ void MenuUI::Render() {
 			ImGui::SameLine();
 			if (ImGui::ColorEdit3("##fov", &aimbot->fovColor->r, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel))
 				aimbot->fovColor->UpdateBrushes();
+			ImGui::SameLine();
+			if (ImGui::ColorEdit3("##fovselected", &aimbot->fovSelectedColor->r, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel))
+				aimbot->fovSelectedColor->UpdateBrushes();
 
 			/* Commented out until we actually add it
 			* Reason: when we publish the video we dont want NW to find out we found it
@@ -130,6 +133,10 @@ void MenuUI::Render() {
 
 			static PlayerList* plrList = FeatureManager::GetFeature<PlayerList>();
 			ImGui::Checkbox("Player list", &plrList->IsActive);
+			if (plrList->IsActive) {
+				ImGui::Spacing();
+				ImGui::Checkbox("Anti-FilmMaker", &plrList->antiFilmMaker);
+			}
 
 			ImGui::Checkbox("Feature View", &FeatureView::Visible);
 			ImGui::Checkbox("Show audio features", &FeatureView::ShowAudio);

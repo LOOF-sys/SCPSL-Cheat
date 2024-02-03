@@ -12,4 +12,6 @@ public:
 	void OnDisconnect() override;
 
 	static void Render(CustomRenderTarget* rt, UINT w, UINT h);
+
+	bool antiFilmMaker = false;
 };

@@ -415,5 +415,6 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="Notes.txt" />
+    <Text Include="Source\Features\Visuals\PlayerList_old.txt" />
   </ItemGroup>
 </Project>

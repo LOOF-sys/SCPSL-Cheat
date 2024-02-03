@@ -9,7 +9,7 @@ fPlayHitmark oPH = nullptr;
 
 void __fastcall hkPlayHitmark(float size) {
 	if (myInst && myInst->IsActive) {
-		PlaySoundA((LPCSTR)tempSound->Data, 0, SND_MEMORY | SND_ASYNC | SND_NOWAIT);
+		PlaySoundA((LPCSTR)tempSound->Data, 0, SND_MEMORY | SND_ASYNC);
 	}
 
 	oPH(size);

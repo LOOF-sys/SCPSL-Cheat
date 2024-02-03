@@ -22,10 +22,9 @@ enum ERoleType : int8_t {
 	ERoleType_CustomRole,
 	ERoleType_ChaosRifleman,
 	ERoleType_ChaosMaruder,
-	ERoleType_ChaosReúressor,
+	ERoleType_ChaosRepressor,
 	ERoleType_Overwatch,
-	ERoleType_Filmmaker,
-	ERoleType_SCP3114
+	ERoleType_Filmmaker
 };
 enum ETeam : uint8_t {
 	ETeam_SCP,
