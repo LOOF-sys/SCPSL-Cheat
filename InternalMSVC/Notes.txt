@@ -1,2 +1,3 @@
 PlayerRoles.Visibility.VisibilityController - Limits player render distance
 InventorySystem.Items.Firearms.Firearm::StaminaUsageMultiplier - Maybe remove stamina usage
+InventorySystem.Items.Firearms.BasicMessages.RequestMessgae - Gun interactions (zoom in/out, reload, unload, etc...)

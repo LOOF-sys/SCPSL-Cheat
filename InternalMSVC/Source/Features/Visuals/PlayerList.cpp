@@ -21,7 +21,7 @@ bool updateHubs = true;
 std::map<ReferenceHub*, Entry*> entries;
 
 wchar_t* CreateNick(Il2CppWrapString* name, Il2CppWrapString* role, size_t* len) {
-	size_t nlen = min(name->len, 32);
+	size_t nlen = min(name->len, 64);
 	size_t full = nlen + 3 + role->len;
 	*len = full;
 
