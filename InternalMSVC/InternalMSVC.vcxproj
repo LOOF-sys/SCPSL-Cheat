@@ -211,6 +211,7 @@
     <ClCompile Include="Source\SDK\UnityEngine\Quaternion.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Renderer.cpp" />
     <ClCompile Include="Source\Source.cpp" />
+    <ClCompile Include="Source\Spoofer\Spoofer.cpp" />
     <ClCompile Include="Source\Utils\Color.cpp" />
     <ClCompile Include="Source\Utils\D2DUtils.cpp" />
     <ClCompile Include="Source\Utils\D3DUtils.cpp" />
@@ -285,6 +286,8 @@
     <ClInclude Include="Source\SDK\UnityEngine\Renderer.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Vector2.hpp" />
     <ClInclude Include="Source\Source.hpp" />
+    <ClInclude Include="Source\Spoofer\Spoofer.hpp" />
+    <ClInclude Include="Source\Spoofer\SpoofHelper.hpp" />
     <ClInclude Include="Source\Utils\Color.hpp" />
     <ClInclude Include="Source\Utils\DXUtils.hpp" />
     <ClInclude Include="Source\Utils\Functions.hpp" />

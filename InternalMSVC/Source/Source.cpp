@@ -105,6 +105,7 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
     if (!FeatureManager::HookUnityEngine()) {
         // Maybe add a fallback? (call update in Present may lead to low FPS)
+        // This will also be a bad idea cause it will cause alot of crashes due to different contexts
         RtlExitUserProcess(0);
         return TRUE;
     }
@@ -115,6 +116,7 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     // Maybe init D2D before hook?
     Hooks::HookDX();
 
+    //Spoofer::Test();
     Functions::RegisterVEH();
 
     return TRUE;

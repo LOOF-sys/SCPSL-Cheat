@@ -238,7 +238,7 @@ void Aimbot::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 
 	ETeam team = data.team;
 	if (!summary->IsRoundEnd())
-		if (!friendlyFire && Feature::IsFriendly(myTeamThisUpdate, team))
+		if (!friendlyFire && Feature::IsFriendly(myTeamThisUpdate, team, dclassAsTeammate))
 			return;
 
 	Vector3 spos = data.spos;

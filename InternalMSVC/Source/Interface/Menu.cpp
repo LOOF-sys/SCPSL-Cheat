@@ -85,10 +85,11 @@ void MenuUI::Render() {
 
 			ImGui::Combo("Hitbox", (int*)&aimbot->hitbox, hitboxes, 3);
 			ImGui::SliderFloat("Point scale", &tmpFlt, 0, 1, "%.2f");
+			ImGui::Checkbox("D-Class as team", &aimbot->dclassAsTeammate);
 			ImGui::Checkbox("Team kill", &aimbot->friendlyFire);
 
 			ImGui::BeginDisabled();
-			ImGui::Checkbox("Silent aim", &tmpBool);
+			ImGui::Checkbox("Silent aim", &aimbot->silentAim);
 			ImGui::EndDisabled();
 
 			ImGui::SliderInt("FOV", &aimbot->aimbotFOV, 0, 90);

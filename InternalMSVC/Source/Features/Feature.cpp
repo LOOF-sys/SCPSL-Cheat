@@ -18,9 +18,9 @@ Color* Feature::TeamToColor(ETeam t) {
 
 	return c;
 }
-bool Feature::IsFriendly(ETeam myTeam, ETeam pTeam) {
+bool Feature::IsFriendly(ETeam myTeam, ETeam pTeam, bool dclassAsTeam) {
 	if (myTeam == pTeam)
-		if ((myTeam == ETeam_OtherAlive || pTeam == ETeam_OtherAlive) || (myTeam == ETeam_ClassD || pTeam == ETeam_ClassD))
+		if ((myTeam == ETeam_OtherAlive || pTeam == ETeam_OtherAlive) || ((myTeam == ETeam_ClassD || pTeam == ETeam_ClassD) && !dclassAsTeam))
 			return false;
 		else return true;
 

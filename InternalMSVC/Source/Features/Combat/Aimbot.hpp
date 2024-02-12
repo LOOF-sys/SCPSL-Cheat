@@ -15,7 +15,10 @@ public:
 	static void Render(CustomRenderTarget*, UINT w, UINT h);
 
 	int aimbotFOV = 10;
+	bool dclassAsTeammate = false;
 	bool friendlyFire = false;
+	bool silentAim = true;
+
 	HitboxType hitbox = HitboxType_Body;
 	Color* fovColor = Color32::ToNormal(240, 20, 230);
 	Color* fovSelectedColor = Color32::ToNormal(255, 255, 255);
