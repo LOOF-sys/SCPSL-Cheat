@@ -6,7 +6,7 @@
 #define MAX_ADDRESS_SPACE 0xFFFFFFFF
 #endif
 
-#define PRODUCTION 0
+#define PRODUCTION 1
 
 #include <Windows.h>
 #include <assert.h>
@@ -47,6 +47,7 @@ float Clamp(float val, float min, float max);
 #include "../Libraries/minhook/MinHook.h"
 
 #include "../Libraries/imgui/imgui.h"
+#include "../Libraries/imgui/imgui_internal.h"
 #include "../Libraries/imgui/imgui_impl_dx11.h"
 #include "../Libraries/imgui/imgui_impl_win32.h"
 

@@ -1,0 +1,51 @@
+#include "../../Source.hpp"
+
+#include "TabBase.hpp"
+#include "AudioTab.hpp"
+
+static const char* tabs[] = { "General", "Misc" };
+void AudioTab::Init() {
+	Name = "Audio";
+
+	subTabsCnt = 2;
+	subTabs = tabs;
+}
+
+#pragma region Tabs
+
+static void Draw_General(DRAW_ARGS) {
+	static MPFuckery* dist = AudioManager::GetFeature<MPFuckery>();
+	static MicFakecrash* fcrash = AudioManager::GetFeature<MicFakecrash>();
+
+	ImGui::Checkbox("Mic distortion", &dist->IsActive);
+	ImGui::Dummy(ImVec2(0, 4));
+	ImGui::SliderFloat("Distortion", &dist->Multiplier, 1, 1000, "%.3f", ImGuiSliderFlags_NoInput);
+
+	ImGui::Dummy(ImVec2(0, 8));
+
+	ImGui::Checkbox("Fake crash", &fcrash->IsActive);
+	ImGui::SameLine();
+	ImGui::CKeybind(fcrash->activateKey);
+
+	ImGui::Dummy(ImVec2(0, 4));
+	if (ImGui::SliderInt("Buffer count", &fcrash->buffersCnt, 1, 100, "%d", ImGuiSliderFlags_NoInput))
+		fcrash->Clear();
+}
+
+static void Draw_Misc(DRAW_ARGS) {
+	ImGui::Text("Add something here...");
+}
+
+#pragma endregion
+
+void AudioTab::Draw(DRAW_ARGS) {
+	switch (selectedTab)
+	{
+	case 0:
+		Draw_General(draw, pos, size);
+		break;
+	case 1:
+		Draw_Misc(draw, pos, size);
+		break;
+	}
+}

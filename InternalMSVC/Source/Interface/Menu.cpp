@@ -1,20 +1,199 @@
 #include "../Source.hpp"
 
-Keybind* menuKey = nullptr;
+#include "MenuUI/TabBase.hpp"
+#include "MenuUI/AboutTab.hpp"
+#include "MenuUI/ClientTab.hpp"
+#include "MenuUI/MovementTab.hpp"
+#include "MenuUI/CombatTab.hpp"
+#include "MenuUI/VisualsTab.hpp"
+#include "MenuUI/AudioTab.hpp"
+#include "MenuUI/PlayerTab.hpp"
+#include "MenuUI/DebugTab.hpp"
+
+#pragma region Private defs
+
+#define RGBAToNormal(r, g, b, a) r / 255.f, g / 255.f, b / 255.f, a / 255.f
+
+#define MARGIN_LEFT 7.f
+#define TAB_SIZE_MAX 60.f
+#define TAB_SPACING 5.f
+#define TOPBAR_HEIGHT 30.f
+#define BOTTOM_SPACE 15.f
+
+static Keybind* menuKey = nullptr;
+static ImVec2 wndSize = ImVec2(600, 535);
+static DWORD windowFlags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoTitleBar;
+
+static int activeTab = 0;
+static std::vector<Tab*> tabs;
+
+#pragma endregion
+
+// Public defs
 bool MenuUI::Visible = true;
-const char* hitboxes[] = { "Body", "Limb", "Head" };
+
+__forceinline void AddTab(Tab* t) {
+	t->Init();
+	tabs.push_back(t);
+}
 
 void MenuUI::Init() {
 	menuKey = Keybind::CreateKeybind("MenuKey", Keybind::Keys::Insert, Keybind::KS_Toggle, true);
 	menuKey->LinkTo(&Visible);
-}
 
-DWORD windowFlags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse;
+	AddTab(new AboutTab());
+	AddTab(new ClientTab());
+	AddTab(new MovementTab());
+	AddTab(new CombatTab());
+	AddTab(new VisualsTab());
+	AddTab(new AudioTab());
+	//AddTab(new PlayerTab());
+
+#if !PRODUCTION
+	AddTab(new DebugTab());
+#endif
+}
 void MenuUI::Render() {
 	if (!Visible)
 		return;
 
-	ImGui::Begin("Chlapik Cheetos.pop", nullptr, windowFlags);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+	ImGui::Begin(__TIME__, nullptr, windowFlags);
+	ImGui::SetWindowSize(wndSize);
+
+	auto draw = ImGui::GetWindowDrawList();
+	ImGuiIO& io = ImGui::GetIO();
+	ImGuiStyle& style = ImGui::GetStyle();
+	ImVec2 pos = ImGui::GetWindowPos();
+	ImVec2 size = ImGui::GetWindowSize();
+
+	draw->AddLine(ImVec2(pos.x, pos.y + size.y - BOTTOM_SPACE), ImVec2(pos.x + size.x, pos.y + size.y - BOTTOM_SPACE), IM_COL32(70, 70, 70, 255));
+
+	// Side bar
+	{
+		static ImVec2 btnSize = ImVec2(TAB_SIZE_MAX, TAB_SIZE_MAX);
+		float height = (ImGui::GetWindowContentRegionMax().y - ImGui::GetWindowContentRegionMin().y) - BOTTOM_SPACE;
+
+		size_t tabCnt = tabs.size();
+		float ysize = tabCnt * TAB_SIZE_MAX + TAB_SPACING * (tabCnt - 1);
+		float freeSpace = height - ysize;
+
+		ImGui::Dummy(ImVec2(MARGIN_LEFT, 0));
+		ImGui::SameLine();
+		ImGui::BeginChild("##tabs", ImVec2(TAB_SIZE_MAX + style.ScrollbarSize, height));
+
+		//std::cout << "FS: " << freeSpace << std::endl;
+		ImGui::Dummy(ImVec2(TAB_SIZE_MAX, freeSpace / 2));
+
+		for (size_t i = 0; i < tabCnt; i++) {
+			Tab* tab = tabs.at(i);
+			bool isActive = activeTab == i;
+
+			if (isActive)
+				ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(RGBAToNormal(50, 50, 50, 255)));
+
+			if (ImGui::Button(tab->Name, btnSize))
+				activeTab = i;
+
+			if (isActive)
+				ImGui::PopStyleColor();
+
+			if (i != (tabCnt - 1))
+				ImGui::Dummy(ImVec2(0, TAB_SPACING));
+		}
+
+		ImGui::EndChild();
+
+		draw->AddLine(ImVec2(pos.x + MARGIN_LEFT + TAB_SIZE_MAX + style.ScrollbarSize, pos.y + 5), ImVec2(pos.x + MARGIN_LEFT + TAB_SIZE_MAX + style.ScrollbarSize, pos.y + height - 5), IM_COL32(70, 70, 70, 255));
+	}
+
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(style.ScrollbarSize, 0));
+	ImGui::SameLine();
+
+	// Main content
+	{
+		ImGui::BeginGroup();
+
+		float sidebarSize = TAB_SIZE_MAX + style.ScrollbarSize * 2 + 1 + MARGIN_LEFT;
+
+		// Top bar
+		{
+			ImGui::BeginChild("##top", ImVec2(size.x - sidebarSize, TOPBAR_HEIGHT + style.ScrollbarSize), true, ImGuiWindowFlags_HorizontalScrollbar);
+
+			static float middle = TOPBAR_HEIGHT - TOPBAR_HEIGHT * (TOPBAR_HEIGHT / (io.Fonts[0].TexHeight / 2.f + TOPBAR_HEIGHT / 2));
+			//std::cout << "M: " << TOPBAR_HEIGHT - TOPBAR_HEIGHT * (TOPBAR_HEIGHT / middle) << std::endl;
+
+			ImGui::Dummy(ImVec2(0, middle - 1));
+			ImGui::Dummy(ImVec2(5, 0));
+
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0, 0, 0, 1));
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(RGBAToNormal(75, 156, 70, 255)));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(RGBAToNormal(30, 230, 18, 255)));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(RGBAToNormal(72, 255, 61, 255)));
+
+			Tab* tab = tabs.at(activeTab);
+			if (!tab->subTabsCnt) {
+				ImGui::SameLine();
+				ImGui::Button(tab->Name);
+			}
+			else {
+				for (size_t i = 0; i < tab->subTabsCnt; i++) {
+					ImGui::SameLine();
+
+					const char* stab = tab->subTabs[i];
+					bool isActive = tab->selectedTab == i;
+
+					if (isActive)
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(RGBAToNormal(173, 255, 168, 255)));
+
+					if (ImGui::Button(stab))
+						tab->selectedTab = i;
+
+					if (isActive)
+						ImGui::PopStyleColor();
+
+					ImGui::SameLine();
+					ImGui::Dummy(ImVec2(5, 0));
+				}
+			}
+
+			ImGui::PopStyleColor(4);
+			ImGui::EndChild();
+
+			draw->AddRectFilled(ImVec2(pos.x + (sidebarSize - (style.ScrollbarSize)), pos.y + style.WindowBorderSize), ImVec2(pos.x + (size.x - style.WindowBorderSize), pos.y + TOPBAR_HEIGHT + style.ScrollbarSize), IM_COL32(0, 0, 0, 255), style.WindowRounding);
+			draw->AddLine(ImVec2(pos.x + (sidebarSize - style.ScrollbarSize) + 5, pos.y + TOPBAR_HEIGHT + style.ScrollbarSize), ImVec2(pos.x + sidebarSize + (size.x - sidebarSize - 5) - style.WindowBorderSize * 2, pos.y + TOPBAR_HEIGHT + style.ScrollbarSize), IM_COL32(70, 70, 70, 255));
+		}
+
+		float topbarSize = TOPBAR_HEIGHT + style.ScrollbarSize * 2 + 1;
+
+		ImGui::Dummy(ImVec2(0, style.ScrollbarSize));
+
+		// Content
+		{
+			ImGui::BeginChild("##main", ImVec2(size.x - sidebarSize, size.y - (topbarSize + BOTTOM_SPACE)), true);
+
+			ImGui::Dummy(ImVec2(0, 3));
+			ImGui::Dummy(ImVec2(5, 0));
+			ImGui::SameLine();
+			ImGui::BeginGroup();
+
+			//draw->AddRectFilled(ImVec2(pos.x + (sidebarSize - style.ScrollbarSize), pos.y + (topbarSize - style.ScrollbarSize)), ImVec2(pos.x + (size.x - style.WindowBorderSize), pos.y + (size.y - BOTTOM_SPACE)), IM_COL32(120, 120, 120, 255), style.WindowRounding);
+
+			Tab* tab = tabs.at(activeTab);
+			tab->Draw(draw, pos, size);
+
+			ImGui::EndGroup();
+			ImGui::EndChild();
+		}
+
+		ImGui::EndGroup();
+	}
+
+	ImGui::End();
+	ImGui::PopStyleVar();
+
+	/*ImGui::Begin("Chlapik Cheetos.pop", nullptr, windowFlags);
 	ImGui::SetWindowSize(ImVec2(600, 600));
 
 	{
@@ -100,11 +279,10 @@ void MenuUI::Render() {
 			if (ImGui::ColorEdit3("##fovselected", &aimbot->fovSelectedColor->r, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel))
 				aimbot->fovSelectedColor->UpdateBrushes();
 
-			/* Commented out until we actually add it
-			* Reason: when we publish the video we dont want NW to find out we found it
-			ImGui::Checkbox("Backtrack", &tmpBool);
-			ImGui::SliderFloat("Backtrack", &tmpFlt, 0, 2, "%.3fms");
-			*/
+			// Commented out until we actually add it
+			// Reason: when we publish the video we dont want NW to find out we found it
+			//ImGui::Checkbox("Backtrack", &tmpBool);
+			//ImGui::SliderFloat("Backtrack", &tmpFlt, 0, 2, "%.3fms");
 
 			ImGui::EndTabItem();
 		}
@@ -123,10 +301,6 @@ void MenuUI::Render() {
 			static NoFog* fog = FeatureManager::GetFeature<NoFog>();
 			if (ImGui::Checkbox("No Fog", &fog->IsActive))
 				fog->SetToggle(fog->IsActive);
-
-			/*static ShowLarryExits* showle = FeatureManager::GetFeature<ShowLarryExits>();
-			if (ImGui::Checkbox("Show exits", &showle->IsActive))
-				showle->SetToggle(showle->IsActive);*/
 
 			static PlayerESP* plrESP = FeatureManager::GetFeature<PlayerESP>();
 			if (ImGui::Checkbox("Player ESP", &plrESP->IsActive))
@@ -159,9 +333,9 @@ void MenuUI::Render() {
 				fakec->Clear();
 			}
 
-			/*static ShitMic* smic = AudioManager::GetFeature<ShitMic>();
-			ImGui::Checkbox("Shit Mic", &smic->IsActive);
-			ImGui::SliderInt("Bits", &smic->bits, 1, 16);*/
+			//static ShitMic* smic = AudioManager::GetFeature<ShitMic>();
+			//ImGui::Checkbox("Shit Mic", &smic->IsActive);
+			//ImGui::SliderInt("Bits", &smic->bits, 1, 16);
 
 			ImGui::EndTabItem();
 		}
@@ -193,5 +367,5 @@ void MenuUI::Render() {
 		ImGui::EndTabBar();
 	}
 
-	ImGui::End();
+	ImGui::End();*/
 }

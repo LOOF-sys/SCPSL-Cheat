@@ -1,5 +1,7 @@
 #include "../Source.hpp"
 
+#define RGBToNormal(r, g, b) r / 255.f, g / 255.f, b / 255.f
+
 __forceinline void InitImGui() {
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
@@ -9,12 +11,40 @@ __forceinline void InitImGui() {
 
 	// Style
 	{
-		//style.WindowRounding = 5.f;
+		style.WindowRounding = 5.f;
+		style.FrameRounding = 3.f;
+		style.PopupRounding = 2.f;
 
-		// Fonts
-		{
-			// Will be added after custom resources are added
-		}
+		style.ChildBorderSize = 0;
+		style.FrameBorderSize = 1;
+		style.WindowBorderSize = 2;
+		style.ScrollbarSize = 5.f;
+
+		style.ItemSpacing = ImVec2(0, 0);
+
+		//3, 7, 252
+		style.Colors[ImGuiCol_Border] = ImVec4(RGBToNormal(91, 24, 184), 1);
+
+		// Slider
+		style.Colors[ImGuiCol_SliderGrab] = ImVec4(RGBToNormal(120, 120, 120), 1);
+		style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(RGBToNormal(200, 200, 200), 1);
+
+		// Button
+		style.Colors[ImGuiCol_Button] = ImVec4(0, 0, 0, 0);
+		style.Colors[ImGuiCol_ButtonActive] = ImVec4(RGBToNormal(125, 37, 247), 1);
+		style.Colors[ImGuiCol_ButtonHovered] = ImVec4(RGBToNormal(141, 66, 245), 1);
+
+		// Listbox
+		style.Colors[ImGuiCol_Header] = ImVec4(RGBToNormal(70, 70, 70), 1);
+		style.Colors[ImGuiCol_HeaderActive] = ImVec4(RGBToNormal(125, 37, 247), 1);
+		style.Colors[ImGuiCol_HeaderHovered] = ImVec4(RGBToNormal(141, 66, 245), 1);
+
+		// Elements
+		style.Colors[ImGuiCol_FrameBg] = ImVec4(RGBToNormal(30, 30, 30), 1);
+		style.Colors[ImGuiCol_FrameBgActive] = ImVec4(RGBToNormal(125, 37, 247), 1);
+		style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(RGBToNormal(141, 66, 245), 1);
+
+		style.Colors[ImGuiCol_CheckMark] = ImVec4(RGBToNormal(200, 200, 200), 1);
 	}
 
 	ImGui_ImplWin32_Init(_g->window);

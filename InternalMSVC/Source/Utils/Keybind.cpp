@@ -313,6 +313,9 @@ const char* Keybind::StateToString() {
 		return "UNKNOW";
 	}
 }
+const char* Keybind::GetAlias() {
+	return this->m_sAlias;
+}
 
 // Keybind activation state
 void Keybind::LinkTo(bool* target) {

@@ -147,6 +147,7 @@ public:
 	static const char* KeyToStringStatic(int key); // Converts the Key enum to a name
 	const char* KeyToString() { return Keybind::KeyToStringStatic(m_iKey); } // Does the same thing as the above
 	const char* StateToString();
+	const char* GetAlias();
 
 	void LinkTo(bool* target); // Links this keybind to a target bool
 	bool IsKeybindActive(); // Returns true if the keybind is active
