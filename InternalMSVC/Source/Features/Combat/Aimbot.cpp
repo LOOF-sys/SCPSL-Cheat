@@ -37,7 +37,7 @@ DebugPoint* start = new DebugPoint();
 DebugPoint* angle = new DebugPoint();
 DebugPoint* end = new DebugPoint();
 
-ReferenceHub* myReferenceHub = nullptr;
+static ReferenceHub* myReferenceHub = nullptr;
 RoundSummary* summary = nullptr;
 
 bool modifyRot = false;

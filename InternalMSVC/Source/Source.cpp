@@ -100,8 +100,28 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     
     i2c_ctx->ResolveTypes(); // takes about 2000ms
 
+    if (!Hooks::InitUnity()) {
+#if !PRODUCTION
+        logger->Error("Failed to initialize classes for unity hook");
+#else
+        logger->Error("Err: 0x6");
+#endif // !PRODUCTION
+
+        RtlExitUserProcess(0);
+        return TRUE;
+    }
     AudioManager::RegisterFeatures();
     FeatureManager::RegisterFeatures();
+    if (!Hooks::HookUnity()) {
+#if !PRODUCTION
+        logger->Error("Failed to hook unity");
+#else
+        logger->Error("Err: 0x7");
+#endif // !PRODUCTION
+
+        RtlExitUserProcess(0);
+        return TRUE;
+    }
 
     if (!FeatureManager::HookUnityEngine()) {
         // Maybe add a fallback? (call update in Present may lead to low FPS)

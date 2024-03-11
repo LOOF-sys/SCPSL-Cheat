@@ -6,7 +6,7 @@
 #define MAX_ADDRESS_SPACE 0xFFFFFFFF
 #endif
 
-#define PRODUCTION 1
+#define PRODUCTION 0
 
 #include <Windows.h>
 #include <assert.h>
@@ -78,11 +78,13 @@ float Clamp(float val, float min, float max);
 #include "SDK/UnityEngine/Camera.hpp"
 #include "SDK/UnityEngine/Renderer.hpp"
 #include "SDK/UnityEngine/Quaternion.hpp"
+#include "SDK/UnityEngine/Input.hpp"
 
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
 #include "SDK/PlayerRoles/PlayerRoleManager.hpp"
 
 #include "SDK/PlayerRoles/FPC/FPMM.hpp"
+#include "SDK/PlayerRoles/Voice/StandardVoiceModule.hpp"
 
 #include "SDK/RelPos/WaypointBase.hpp"
 #include "SDK/RelPos/RelativePosition.hpp"
@@ -97,6 +99,7 @@ float Clamp(float val, float min, float max);
 #include "SDK/ReferenceHub.hpp"
 #include "SDK/HitboxIdent.hpp"
 #include "SDK/RoundSummary.hpp"
+#include "SDK/NewInput.hpp"
 
 #pragma endregion
 
@@ -118,6 +121,7 @@ float Clamp(float val, float min, float max);
 // Hooks
 #include "Hooks/Misc.hpp"
 #include "Hooks/DirectX.hpp"
+#include "Hooks/Unity.hpp"
 
 // Features
 #include "Features/Feature.hpp"
@@ -130,8 +134,10 @@ float Clamp(float val, float min, float max);
 /// Client
 #include "Features/Client/Electrician.hpp"
 #include "Features/Client/HitSound.hpp"
+#include "Features/Client/VoiceToggle.hpp"
 /// Movement
 #include "Features/Movement/Noclip.hpp"
+#include "Features/Movement/BHop.hpp"
 /// Combat
 #include "Features/Combat/RecoilReducer.hpp"
 #include "Features/Combat/Aimbot.hpp"

@@ -13,4 +13,8 @@ namespace FeatureManager {
 	}
 
 	Feature** GetFeatures(size_t* cnt);
+
+	bool InvokeOnKeyDown(uint32_t keycode);
+	bool InvokeOnKey(uint32_t keycode);
+	bool InvokeOnKeyUp(uint32_t keycode);
 }

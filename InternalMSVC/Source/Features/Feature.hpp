@@ -28,6 +28,10 @@ public:
 	virtual void OnConnect() {}
 	virtual void OnDisconnect() {}
 
+	virtual bool OnKeyDown(uint32_t keycode) { return false; }
+	virtual bool OnKey(uint32_t keycode) { return false; }
+	virtual bool OnKeyUp(uint32_t keycode) { return false; }
+
 	void SetToggle(bool tgl) {
 		IsActive = tgl;
 		if (m_bptrInternal)
@@ -43,6 +47,7 @@ public:
 
 	bool IsActive = false;
 	bool CallUpdatePlrs = false;
+	bool UsesUnityInput = false;
 
 protected:
 	static Color* TeamToColor(ETeam t);

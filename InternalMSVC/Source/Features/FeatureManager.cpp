@@ -150,11 +150,13 @@ void FeatureManager::RegisterFeatures() {
 	{
 		AddFeature<Electrician>();
 		AddFeature<HitSound>();
+		AddFeature<VoiceToggle>();
 	}
 
 	// Movement
 	{
 		AddFeature<Noclip>();
+		AddFeature<BHop>();
 	}
 
 	// Combat
@@ -233,4 +235,47 @@ Feature** FeatureManager::GetFeatures(size_t* cnt) {
 		result[cntr++] = it->second; // bullshit warning
 
 	return result;
+}
+
+bool FeatureManager::InvokeOnKeyDown(uint32_t keycode) {
+	bool intercepted = false;
+
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		auto ft = it->second;
+		if (!ft || !ft->UsesUnityInput)
+			continue;
+
+		if (ft->OnKeyDown(keycode))
+			intercepted = true;
+	}
+
+	return intercepted;
+}
+bool FeatureManager::InvokeOnKey(uint32_t keycode) {
+	bool intercepted = false;
+
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		auto ft = it->second;
+		if (!ft || !ft->UsesUnityInput)
+			continue;
+
+		if (ft->OnKey(keycode))
+			intercepted = true;
+	}
+
+	return intercepted;
+}
+bool FeatureManager::InvokeOnKeyUp(uint32_t keycode) {
+	bool intercepted = false;
+
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		auto ft = it->second;
+		if (!ft || !ft->UsesUnityInput)
+			continue;
+
+		if (ft->OnKeyUp(keycode))
+			intercepted = true;
+	}
+
+	return intercepted;
 }

@@ -1,5 +1,7 @@
 #include "../Source.hpp"
 
+#include <algorithm>
+
 #define FONT_SIZE 16
 #define SIDE_PADDING 10
 #define PADDING_BETWEEN_FTS 2.5f
