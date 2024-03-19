@@ -1,3 +1,22 @@
+-----------------------------------------
+TODO
+-----------------------------------------
+(There is alot of stream proof stuff rn)
+Add overlay for better stream proofing cause the current one is kinda iffy
+Add chams
+Add Stream proof warning icons (to features that can't be stream proofed, Currently at least)
+Maybe add shader rendering (something like let unity calculate the material and then copy the data over to the overlay and let unity render the original aka Shader stream proofing)
+Add backtracking
+
+-----------------------------------------
+Bugs
+-----------------------------------------
+Fix imgui fucking up aka not being able to click anything (1 in a 1M chance, prob something to do with ImGui_ImplWin32_WndProcHandler)
+Fix ResizeBuffers (most prob due to resources not being released properly)
+
+-----------------------------------------
+SCP classes
+-----------------------------------------
 PlayerRoles.Visibility.VisibilityController - Limits player render distance
 InventorySystem.Items.Firearms.Firearm::StaminaUsageMultiplier - Maybe remove stamina usage
 InventorySystem.Items.Firearms.BasicMessages.RequestMessgae - Gun interactions (zoom in/out, reload, unload, etc...)

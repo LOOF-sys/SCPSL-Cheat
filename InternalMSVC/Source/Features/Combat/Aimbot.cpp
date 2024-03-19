@@ -75,6 +75,13 @@ Vector3 GetHitboxOf(ReferenceHub* hub) {
 	if (hitbox == HitboxType_Body)
 		return hub->GetTransform()->GetPosition();
 
+	PlayerRoleManager* mngr = hub->GetRoleManager();
+	if (mngr) {
+		PlayerRoleBase* role = mngr->GetRole();
+		if (role && role->GetRoleType() == ERoleType_SCP0492)
+			return hub->GetTransform()->GetPosition();
+	}
+
 	Il2CppWrapArray* hitboxes = hub->GetGameObject()->GetComponents(HitboxIdentity::GetClass());
 	if (!hitboxes)
 		return hub->GetTransform()->GetPosition();
