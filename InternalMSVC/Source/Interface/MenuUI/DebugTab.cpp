@@ -27,6 +27,10 @@ void DebugTab::Draw(DRAW_ARGS) {
 	ImGui::Checkbox("Aim debug", &aim->debugMode);
 	ImGui::Dummy(ImVec2(0, 4));
 	ImGui::SliderFloat("Len", &aim->angleLen, 1, 50);
+
+	ImGui::Dummy(ImVec2(0, 8));
+
+	ImGui::Checkbox("Turn off icons", &MenuUI::turnOffIcons);
 }
 
 #endif

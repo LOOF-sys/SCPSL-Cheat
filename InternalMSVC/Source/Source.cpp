@@ -46,6 +46,7 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
     logger = &Logger::GetInstance();
     logger->CreateConsole("chlapik-cheetos.pop");
+    //Functions::RegisterVEH();
 #if !PRODUCTION
     std::cout << "HM: 0x" << std::hex << _g->myModule << std::endl;
     std::cout << "TH_ID: 0x" << std::hex << thID << std::endl;
@@ -131,7 +132,7 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     }
 
     MenuUI::Init();
-    ExplorerUI::Init();
+    //ExplorerUI::Init();
 
     // Maybe init D2D before hook?
     Hooks::HookDX();

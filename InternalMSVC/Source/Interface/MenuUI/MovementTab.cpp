@@ -11,6 +11,7 @@ void MovementTab::Draw(DRAW_ARGS) {
 	static Noclip* noclip = FeatureManager::GetFeature<Noclip>();
 	static BHop* bhop = FeatureManager::GetFeature<BHop>();
 
+	MenuUI::AddStreamProofWarn();
 	ImGui::Checkbox("Noclip", &noclip->IsActive);
 	ImGui::SameLine();
 	ImGui::CKeybind(noclip->keybind);

@@ -17,11 +17,13 @@ static void Draw_World(DRAW_ARGS) {
 	static Ambient* amb = FeatureManager::GetFeature<Ambient>();
 	static NoFog* fog = FeatureManager::GetFeature<NoFog>();
 
+	MenuUI::AddStreamProofWarn();
 	if (ImGui::Checkbox("Ambient", &amb->IsActive))
 		amb->SetToggle(amb->IsActive);
 
 	ImGui::Dummy(ImVec2(0, 4));
 
+	MenuUI::AddStreamProofWarn();
 	if (ImGui::Checkbox("No fog", &fog->IsActive))
 		fog->SetToggle(fog->IsActive);
 }

@@ -54,6 +54,10 @@ float Clamp(float val, float min, float max);
 #include <FileBundler.hpp>
 #include "Bundled/FileBundlerOutput.h"
 
+#define STB_IMAGE_IMPLEMENTATION
+// You need to include this inside each source file you want to use stbi in
+//#include <stb_image.h>
+
 #pragma endregion
 
 #pragma region Il2Cpp

@@ -88,6 +88,8 @@ HRESULT WINAPI Hooks::hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 			// Hook wnd proc
 			oWNDPROC = (WNDPROC)SetWindowLongPtr(_g->window, GWLP_WNDPROC, (LONG_PTR)hkWndProc);
 
+			MenuUI::D3DInit(_g->device, swap); // Images/Textures should be created here
+
 			init = true;
 		}
 		else return oPresent(swap, sync, flags);
