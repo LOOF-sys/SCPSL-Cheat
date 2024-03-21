@@ -6,7 +6,7 @@
 #define MAX_ADDRESS_SPACE 0xFFFFFFFF
 #endif
 
-#define PRODUCTION 1
+#define PRODUCTION 0
 
 #include <Windows.h>
 #include <assert.h>

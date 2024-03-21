@@ -66,6 +66,7 @@ Camera* CustomRenderTarget::GetCamera() {
 
 #pragma endregion
 
+IDXGISurface* m_d2dSurface = nullptr;
 ID2D1Factory* m_d2dFactory = nullptr;
 IDWriteFactory* m_d2dWriteFactory = nullptr;
 CustomRenderTarget* m_d2dRenderTarget = nullptr;
@@ -117,9 +118,8 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 
 bool initedRenders = false;
 void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
-	static IDXGISurface* surface = nullptr;
-	if (!surface) {
-		HRESULT res = swap->GetBuffer(0, IID_PPV_ARGS(&surface));
+	if (!m_d2dSurface) {
+		HRESULT res = swap->GetBuffer(0, IID_PPV_ARGS(&m_d2dSurface));
 
 		if (FAILED(res)) {
 #if !PRODUCTION
@@ -132,7 +132,7 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 		}
 	}
 
-	if (FAILED(CreateFactoryAndRenderTarget(surface))) {
+	if (FAILED(CreateFactoryAndRenderTarget(m_d2dSurface))) {
 		return;
 	}
 
@@ -188,4 +188,16 @@ IDWriteFactory* D2DUtils::GetWriteFactory() {
 }
 CustomRenderTarget* D2DUtils::GetRenderTarget() {
 	return m_d2dRenderTarget;
+}
+
+void D2DUtils::InvalidateSurface() {
+	if (m_d2dRenderTarget) {
+		ULONG refs = m_d2dRenderTarget->Release();
+		m_d2dRenderTarget = nullptr;
+	}
+
+	if (m_d2dSurface) {
+		ULONG refs = m_d2dSurface->Release();
+		m_d2dSurface = nullptr;
+	}
 }

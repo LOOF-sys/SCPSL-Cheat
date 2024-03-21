@@ -23,6 +23,10 @@ namespace D2DUtils {
 	ID2D1Factory* GetFactory();
 	IDWriteFactory* GetWriteFactory();
 	CustomRenderTarget* GetRenderTarget();
+
+	// This function should be called from the same thread as Present
+	// otherwise crashes or something else can happen
+	void InvalidateSurface();
 }
 
 namespace D3DUtils {

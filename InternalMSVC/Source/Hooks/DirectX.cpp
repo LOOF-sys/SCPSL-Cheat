@@ -128,8 +128,10 @@ HRESULT WINAPI Hooks::hkResizeBuffers(IDXGISwapChain* swap, UINT cnt, UINT w, UI
 
 	if (_g->renderTarget) {
 		_g->context->OMSetRenderTargets(0, 0, 0);
-		_g->renderTarget->Release();
+		ULONG refs = _g->renderTarget->Release();
 	}
+
+	D2DUtils::InvalidateSurface();
 
 	HRESULT hr = oResizeBuffers(swap, cnt, w, h, fmt, flags);
 
