@@ -14,7 +14,6 @@ Add backtracking
 Bugs
 -----------------------------------------
 Fix imgui fucking up aka not being able to click anything (1 in a 1M chance, prob something to do with ImGui_ImplWin32_WndProcHandler)
-Fix ResizeBuffers (most prob due to resources not being released properly)
 
 -----------------------------------------
 SCP classes

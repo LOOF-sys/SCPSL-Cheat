@@ -103,10 +103,10 @@ D3DUtils::Status D3DUtils::Init() {
 		return UnknownError;
 	}
 
-	g_methodsTable = (uintptr_t*)calloc(205, sizeof(uintptr_t));
+	g_methodsTable = (uintptr_t*)calloc(18 /*205*/, sizeof(uintptr_t));
 	memcpy(g_methodsTable, *(uintptr_t**)rswapChain, 18 * sizeof(uintptr_t));
-	memcpy(g_methodsTable + 18, *(uintptr_t**)device, 43 * sizeof(uintptr_t));
-	memcpy(g_methodsTable + 18 + 43, *(uintptr_t**)context, 144 * sizeof(uintptr_t));
+	//memcpy(g_methodsTable + 18, *(uintptr_t**)device, 43 * sizeof(uintptr_t));
+	//memcpy(g_methodsTable + 18 + 43, *(uintptr_t**)context, 144 * sizeof(uintptr_t));
 
 	MH_Initialize();
 
