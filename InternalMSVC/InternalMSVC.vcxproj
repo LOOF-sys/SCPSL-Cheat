@@ -131,7 +131,8 @@
       <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent>
-      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header</Command>
+      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header
+"$(SolutionDir)Dependencies\Prebuild.exe" "$(ProjectDir)Source"</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -156,7 +157,8 @@
       <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent>
-      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header</Command>
+      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header
+"$(SolutionDir)Dependencies\Prebuild.exe" "$(ProjectDir)Source"</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -254,6 +256,7 @@
     <ClInclude Include="Libraries\minhook\hde\table64.h" />
     <ClInclude Include="Libraries\minhook\MinHook.h" />
     <ClInclude Include="Libraries\minhook\trampoline.h" />
+    <ClInclude Include="Source\build.h" />
     <ClInclude Include="Source\Bundled\FileBundlerOutput.h" />
     <ClInclude Include="Source\Features\AudioFeature.hpp" />
     <ClInclude Include="Source\Features\AudioManager.hpp" />

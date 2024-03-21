@@ -6,6 +6,8 @@
 #define MAX_ADDRESS_SPACE 0xFFFFFFFF
 #endif
 
+// Major Minor
+#define VERSION_WITHOUT_BUILD "1.0"
 #define PRODUCTION 0
 
 #include <Windows.h>

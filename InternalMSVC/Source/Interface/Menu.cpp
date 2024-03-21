@@ -30,6 +30,7 @@ struct ImageData {
 
 static Keybind* menuKey = nullptr;
 static ImageData* spwico_data = nullptr;
+static char* BuildInfo = nullptr;
 
 static ImVec2 wndSize = ImVec2(600, 535);
 static DWORD windowFlags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoTitleBar;
@@ -65,6 +66,41 @@ void MenuUI::Init() {
 	AddTab(new DebugTab());
 #endif
 
+	// Build info
+	{
+#if !PRODUCTION
+		std::string verinfo = "Debug ";
+#else
+		std::string verinfo = "Release ";
+#endif
+
+		const char* build = {
+			#include "../build.h"
+		};
+
+		// Version
+		verinfo += VERSION_WITHOUT_BUILD;
+		verinfo += ".";
+		verinfo += build;
+
+		// Build description
+		verinfo += " built on ";
+		verinfo += std::string(__DATE__);
+		verinfo += "/";
+		verinfo += std::string(__TIME__);
+		
+		size_t size = verinfo.size() + 1;
+		BuildInfo = (char*)malloc(size);
+		if (!BuildInfo) {
+			BuildInfo = (char*)VERSION_WITHOUT_BUILD;
+			goto SKIP_BUILDINFO;
+		}
+
+		memset(BuildInfo, 0, size);
+		memcpy(BuildInfo, verinfo.c_str(), size - 1);
+	}
+
+	SKIP_BUILDINFO:
 	// Load images
 	{
 		ResourceFolder* images = bundler->GetFolder("Images");
@@ -151,6 +187,9 @@ void MenuUI::Render() {
 
 	draw->AddLine(ImVec2(pos.x, pos.y + size.y - BOTTOM_SPACE), ImVec2(pos.x + size.x, pos.y + size.y - BOTTOM_SPACE), IM_COL32(70, 70, 70, 255));
 	draw->AddText(ImVec2(pos.x + style.ScrollbarSize, pos.y + size.y - BOTTOM_SPACE), IM_COL32(255, 255, 255, 255), "Chlapik for SCP:SL");
+
+	static float infoWidth = ImGui::CalcTextSize(BuildInfo).x;
+	draw->AddText(ImVec2((pos.x + size.x) - (infoWidth + style.ScrollbarSize), pos.y + size.y - BOTTOM_SPACE), IM_COL32(255, 255, 255, 255), BuildInfo);
 
 	// Side bar
 	{

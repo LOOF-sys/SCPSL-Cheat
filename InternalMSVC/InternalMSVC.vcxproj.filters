@@ -503,6 +503,9 @@
     <ClInclude Include="Source\Features\Movement\BHop.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
+    <ClInclude Include="Source\build.h">
+      <Filter>Hlavičkové soubory</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <MASM Include="Source\Utils\Functions_asm.asm">
