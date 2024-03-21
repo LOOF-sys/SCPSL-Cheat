@@ -70,7 +70,7 @@ void MenuUI::Init() {
 		ResourceFolder* images = bundler->GetFolder("Images");
 
 		// spwico (Stream Proof Icon)
-		{
+		/* {
 			ResourceFile* icon = images->GetFile("spwico.png");
 
 			int iw, ih;
@@ -88,7 +88,7 @@ void MenuUI::Init() {
 				spwico_data->width = iw;
 				spwico_data->height = ih;
 			}
-		}
+		}*/
 	}
 }
 void MenuUI::D3DInit(ID3D11Device* device, IDXGISwapChain* swap) {
@@ -150,7 +150,7 @@ void MenuUI::Render() {
 	ImVec2 size = ImGui::GetWindowSize();
 
 	draw->AddLine(ImVec2(pos.x, pos.y + size.y - BOTTOM_SPACE), ImVec2(pos.x + size.x, pos.y + size.y - BOTTOM_SPACE), IM_COL32(70, 70, 70, 255));
-	//draw->AddText(ImVec2(pos.x + style.ScrollbarSize, pos.y + size.y - BOTTOM_SPACE), IM_COL32(255, 255, 255, 255), "Chlapik for SCP:SL");
+	draw->AddText(ImVec2(pos.x + style.ScrollbarSize, pos.y + size.y - BOTTOM_SPACE), IM_COL32(255, 255, 255, 255), "Chlapik for SCP:SL");
 
 	// Side bar
 	{

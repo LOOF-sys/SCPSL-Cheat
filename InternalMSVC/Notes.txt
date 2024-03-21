@@ -1,6 +1,8 @@
 -----------------------------------------
 TODO
 -----------------------------------------
+FIX CRASHING DUE TO AC DETECTING SOMETHING
+
 (There is alot of stream proof stuff rn)
 Add overlay for better stream proofing cause the current one is kinda iffy
 Add chams
@@ -20,3 +22,8 @@ SCP classes
 PlayerRoles.Visibility.VisibilityController - Limits player render distance
 InventorySystem.Items.Firearms.Firearm::StaminaUsageMultiplier - Maybe remove stamina usage
 InventorySystem.Items.Firearms.BasicMessages.RequestMessgae - Gun interactions (zoom in/out, reload, unload, etc...)
+
+-----------------------------------------
+Info about AC
+-----------------------------------------
+AC detects medium/big size memory allocations (idk which functions)
