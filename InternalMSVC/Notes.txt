@@ -1,7 +1,8 @@
 -----------------------------------------
 TODO
 -----------------------------------------
-FIX CRASHING DUE TO AC DETECTING SOMETHING
+Remove "Warning" text and make ImGui items yellow and add a tooltip to it
+Add hakovy kriz tocici se 
 
 (There is alot of stream proof stuff rn)
 Add overlay for better stream proofing cause the current one is kinda iffy

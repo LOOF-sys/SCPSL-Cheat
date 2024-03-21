@@ -45,9 +45,13 @@ void PlayerList::Update() {
 		size_t cnt = 0;
 		// This call should use already queried hubs
 		ReferenceHub** hubs = set->GetValues<ReferenceHub*>(&cnt); 
+		ReferenceHub* localHub = ReferenceHub::GetLocalHub();
 
 		for (size_t i = 0; i < cnt; i++) {
 			ReferenceHub* hub = hubs[i];
+			if (hub == localHub)
+				continue;
+
 			NicknameSync* sync = hub->GetNicknameSync();
 
 			if (!sync->IsNickSet())
