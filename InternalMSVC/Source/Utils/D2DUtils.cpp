@@ -192,12 +192,12 @@ CustomRenderTarget* D2DUtils::GetRenderTarget() {
 
 void D2DUtils::InvalidateSurface() {
 	if (m_d2dRenderTarget) {
-		ULONG refs = m_d2dRenderTarget->Release();
+		m_d2dRenderTarget->Release();
 		m_d2dRenderTarget = nullptr;
 	}
 
 	if (m_d2dSurface) {
-		ULONG refs = m_d2dSurface->Release();
+		m_d2dSurface->Release();
 		m_d2dSurface = nullptr;
 	}
 }
