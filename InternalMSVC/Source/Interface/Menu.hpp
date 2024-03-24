@@ -6,7 +6,7 @@ namespace MenuUI {
 	extern ID3D11ShaderResourceView* spwico;
 
 	void Init();
-	void D3DInit(ID3D11Device* device, IDXGISwapChain* swap);
+	void D3DInit(HWND, ID3D11Device*, ID3D11DeviceContext*);
 	void Render();
 
 	void AddStreamProofWarn(const ImVec2 offset);

@@ -17,8 +17,8 @@ public:
 };
 
 namespace D2DUtils {
-	void Present(IDXGISwapChain*, UINT, UINT);
-	bool WndProc(HWND, UINT, WPARAM, LPARAM);
+	bool D2DPresent(IDXGISwapChain*, UINT, UINT);
+	bool D2DWndProc(HWND, UINT, WPARAM, LPARAM);
 
 	ID2D1Factory* GetFactory();
 	IDWriteFactory* GetWriteFactory();
@@ -27,25 +27,4 @@ namespace D2DUtils {
 	// This function should be called from the same thread as Present
 	// otherwise crashes or something else can happen
 	void InvalidateSurface();
-}
-
-namespace D3DUtils {
-	enum Status {
-		UnknownError = -1,
-		NotSupportedError = -2,
-		ModuleNotFound = -3,
-
-		AlreadyInitializedError = -4,
-		NotInitializedError = -5,
-
-		Success = 0
-	};
-
-	Status Init();
-	void Shutdown();
-
-	Status Bind(uint16_t idx, void* func, void** orig);
-	void Unbind(uint16_t idx);
-
-	uint64_t* GetMethodsTable();
 }

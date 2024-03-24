@@ -52,6 +52,7 @@ __forceinline void AddTab(Tab* t) {
 
 void MenuUI::Init() {
 	menuKey = Keybind::CreateKeybind("MenuKey", Keybind::Keys::Insert, Keybind::KS_Toggle, true);
+	menuKey->OnStateChangeFunc = DXManager::MakeOverlayClickable;
 	menuKey->LinkTo(&Visible);
 
 	AddTab(new AboutTab());
@@ -127,7 +128,7 @@ void MenuUI::Init() {
 		}*/
 	}
 }
-void MenuUI::D3DInit(ID3D11Device* device, IDXGISwapChain* swap) {
+void MenuUI::D3DInit(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* ctx) {
 	if (spwico_data) {
 		D3D11_TEXTURE2D_DESC desc{ 0 };
 		desc.Width = spwico_data->width;

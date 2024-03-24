@@ -75,7 +75,7 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 	HRESULT hr = S_OK;
 
 	if (!m_d2dFactory) {
-		hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &m_d2dFactory);
+		hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_MULTI_THREADED, &m_d2dFactory);
 		if (FAILED(hr)) {
 #if !PRODUCTION
 			logger->Error("Failed to create d2d factory");
@@ -88,16 +88,17 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 	}
 
 	if (!m_d2dRenderTarget) {
-		if (!surf)
+		if (!surf) {
 			return -2;
+		}
 
 		float dpiX = 0, dpiY = 0;
 		//m_d2dFactory->GetDesktopDpi(&dpiX, &dpiY);
-		dpiX = dpiY = GetDpiForWindow(_g->window);
+		dpiX = dpiY = GetDpiForWindow(_g->GetWindow());
 
 		D2D1_RENDER_TARGET_PROPERTIES props = D2D1::RenderTargetProperties(
 			D2D1_RENDER_TARGET_TYPE_DEFAULT,
-			D2D1::PixelFormat(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, D2D1_ALPHA_MODE_PREMULTIPLIED),
+			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED),
 			dpiX,
 			dpiY
 		);
@@ -117,7 +118,7 @@ __forceinline HRESULT CreateFactoryAndRenderTarget(IDXGISurface* surf) {
 }
 
 bool initedRenders = false;
-void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
+bool D2DUtils::D2DPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	if (!m_d2dSurface) {
 		HRESULT res = swap->GetBuffer(0, IID_PPV_ARGS(&m_d2dSurface));
 
@@ -128,12 +129,12 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 			logger->Error("[0x3]: 0x8");
 #endif // !PRODUCTION
 
-			return;
+			return false;
 		}
 	}
 
 	if (FAILED(CreateFactoryAndRenderTarget(m_d2dSurface))) {
-		return;
+		return false;
 	}
 
 	D2D1_SIZE_F size = m_d2dRenderTarget->GetSize();
@@ -165,8 +166,10 @@ void D2DUtils::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 		m_d2dRenderTarget->Release();
 		m_d2dRenderTarget = nullptr;
 	}
+
+	return false;
 }
-bool D2DUtils::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+bool D2DUtils::D2DWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	if (!m_d2dRenderTarget)
 		return false;
 

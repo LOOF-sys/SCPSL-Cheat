@@ -109,6 +109,9 @@ float Clamp(float val, float min, float max);
 
 #pragma endregion
 
+#include "Rendering/DXManager.hpp"
+#include "Rendering/D2DRenderer.hpp"
+
 #include "Globals.hpp"
 #include "Logger.hpp"
 
@@ -120,13 +123,13 @@ float Clamp(float val, float min, float max);
 #include "Utils/Keybind.hpp"
 #include "Utils/Color.hpp"
 #include "Utils/XAudioUtils.hpp"
+#include "Utils/ImGuiCallbacks.hpp"
 
 // Spoofer
 #include "Spoofer/Spoofer.hpp"
 
 // Hooks
 #include "Hooks/Misc.hpp"
-#include "Hooks/DirectX.hpp"
 #include "Hooks/Unity.hpp"
 
 // Features
@@ -167,3 +170,4 @@ float Clamp(float val, float min, float max);
 
 extern FileBundler* bundler;
 extern Il2CppContext* i2c_ctx;
+extern Keybind* panicKey;

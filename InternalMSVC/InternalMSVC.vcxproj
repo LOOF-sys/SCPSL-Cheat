@@ -198,7 +198,8 @@
     <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp" />
     <ClCompile Include="Source\Features\Visuals\PlayerList.cpp" />
     <ClCompile Include="Source\Features\Visuals\ShowExits.cpp" />
-    <ClCompile Include="Source\Hooks\DirectX.cpp" />
+    <ClCompile Include="Source\Rendering\D2DRenderer.cpp" />
+    <ClCompile Include="Source\Rendering\DXManager.cpp" />
     <ClCompile Include="Source\Hooks\Misc.cpp" />
     <ClCompile Include="Source\Hooks\Unity.cpp" />
     <ClCompile Include="Source\Interface\Explorer.cpp" />
@@ -228,9 +229,9 @@
     <ClCompile Include="Source\SDK\UnityEngine\Renderer.cpp" />
     <ClCompile Include="Source\Source.cpp" />
     <ClCompile Include="Source\Spoofer\Spoofer.cpp" />
+    <ClCompile Include="Source\Utils\Callbacks.cpp" />
     <ClCompile Include="Source\Utils\Color.cpp" />
     <ClCompile Include="Source\Utils\D2DUtils.cpp" />
-    <ClCompile Include="Source\Utils\D3DUtils.cpp" />
     <ClCompile Include="Source\Utils\Functions.cpp" />
     <ClCompile Include="Source\Utils\Keybind.cpp" />
     <ClCompile Include="Source\Utils\Memory.cpp" />
@@ -280,7 +281,8 @@
     <ClInclude Include="Source\Features\Visuals\PlayerList.hpp" />
     <ClInclude Include="Source\Features\Visuals\ShowExits.hpp" />
     <ClInclude Include="Source\Globals.hpp" />
-    <ClInclude Include="Source\Hooks\DirectX.hpp" />
+    <ClInclude Include="Source\Rendering\D2DRenderer.hpp" />
+    <ClInclude Include="Source\Rendering\DXManager.hpp" />
     <ClInclude Include="Source\Hooks\Misc.hpp" />
     <ClInclude Include="Source\Hooks\Unity.hpp" />
     <ClInclude Include="Source\Interface\Explorer.hpp" />
@@ -323,6 +325,7 @@
     <ClInclude Include="Source\Utils\Color.hpp" />
     <ClInclude Include="Source\Utils\DXUtils.hpp" />
     <ClInclude Include="Source\Utils\Functions.hpp" />
+    <ClInclude Include="Source\Utils\ImGuiCallbacks.hpp" />
     <ClInclude Include="Source\Utils\Keybind.hpp" />
     <ClInclude Include="Source\Utils\Memory.hpp" />
     <ClInclude Include="Source\Utils\Mouse.hpp" />

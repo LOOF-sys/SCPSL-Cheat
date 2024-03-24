@@ -44,9 +44,9 @@ static void Draw_Misc(DRAW_ARGS) {
 
 	ImGui::Text("Panic button");
 	ImGui::SameLine();
-	ImGui::CKeybind(Hooks::panic);
+	ImGui::CKeybind(panicKey);
 
-	ImGui::Dummy(ImVec2(0, 4));
+	ImGui::Dummy(ImVec2(0, 8));
 
 	ImGui::Checkbox("Player list", &plist->IsActive);
 	if (plist->IsActive) {
@@ -55,10 +55,48 @@ static void Draw_Misc(DRAW_ARGS) {
 		ImGui::Checkbox("Anti-FilmMaker", &plist->antiFilmMaker);
 	}
 
-	ImGui::Dummy(ImVec2(0, 4));
+	ImGui::Dummy(ImVec2(0, 8));
+
 	ImGui::Checkbox("Feature view", &FeatureView::Visible);
 	ImGui::Dummy(ImVec2(0, 4));
 	ImGui::Checkbox("Show audio features", &FeatureView::ShowAudio);
+
+	ImGui::Dummy(ImVec2(0, 8));
+
+	ImGui::BeginGroupbox();
+	
+	ImGui::Dummy(ImVec2(0, 5));
+
+	bool hideOverlay = DXManager::GetHideOverlay();
+
+	ImGui::Dummy(ImVec2(5, 0));
+	ImGui::SameLine();
+	if (ImGui::RadioButton("Hook", DXManager::GetUseHook()))
+		CreateThread(0, 0, (LPTHREAD_START_ROUTINE)DXManager::SetUseHook, (void*)true, 0, 0);
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(5, 0));
+
+	ImGui::Dummy(ImVec2(0, 2));
+
+	ImGui::Dummy(ImVec2(5, 0));
+	ImGui::SameLine();
+	if (ImGui::RadioButton("Overlay", DXManager::GetUseOverlay()))
+		CreateThread(0, 0, (LPTHREAD_START_ROUTINE)DXManager::SetUseOverlay, (void*)true, 0, 0);
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(5, 0));
+
+	ImGui::Dummy(ImVec2(0, 2));
+
+	ImGui::Dummy(ImVec2(5, 0));
+	ImGui::SameLine();
+	if (ImGui::Checkbox("Hide overlay", &hideOverlay))
+		DXManager::SetHideOverlay(hideOverlay);
+	ImGui::SameLine();
+	ImGui::Dummy(ImVec2(5, 0));
+
+	ImGui::Dummy(ImVec2(0, 5));
+
+	ImGui::EndGroupbox();
 }
 
 #pragma endregion

@@ -4,6 +4,7 @@ Globals* _g;
 Logger* logger;
 FileBundler* bundler;
 Il2CppContext* i2c_ctx;
+Keybind* panicKey;
 
 struct ThreadData {
 public:
@@ -19,6 +20,18 @@ float Clamp(float val, float min, float max) {
         return min;
 
     return val;
+}
+
+bool PanicPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
+    if (panicKey->IsKeybindActive())
+        return true;
+
+    return false;
+}
+void ChangeStatePanicKey(bool state) {
+    if (state)
+        Functions::BeepAsync(1100, 100);
+    else Functions::BeepAsync(900, 100);
 }
 
 DWORD WINAPI WaitForTrueThread(bool* val) {
@@ -134,8 +147,32 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     MenuUI::Init();
     //ExplorerUI::Init();
 
-    // Maybe init D2D before hook?
-    Hooks::HookDX();
+    panicKey = Keybind::CreateKeybind("Panic", Keybind::Keys::O, Keybind::KS_Toggle);
+    panicKey->OnStateChangeFunc = ChangeStatePanicKey;
+    Callbacks::InitImGui();
+
+    DXManager::AddCallback(DXManager::PRESENT, PanicPresent);
+    DXManager::AddCallback(DXManager::PRESENT, D2DUtils::D2DPresent);
+    DXManager::AddCallback(DXManager::PRESENT, Callbacks::ImGuiPresent);
+
+    DXManager::AddCallback(DXManager::WNDPROC, Callbacks::ImGuiWndProc);
+    //DXManager::AddCallback(DXManager::WNDPROC, D2DUtils::D2DWndProc);
+    DXManager::AddCallback(DXManager::WNDPROC, Keybind::onWndProc);
+
+    DXManager::AddCallback(DXManager::CREATE_D3D_RESOURCES, Callbacks::ImGuiD3DCreate);
+    DXManager::AddCallback(DXManager::CREATE_D3D_RESOURCES, MenuUI::D3DInit);
+    DXManager::AddCallback(DXManager::CREATE_SWAP_RESOURCES, D2DRenderer::CreateSwapResources);
+
+    DXManager::AddCallback(DXManager::DESTROY_D3D_RESOURCES, Callbacks::ImGuiD3DDestroy);
+    DXManager::AddCallback(DXManager::DESTROY_SWAP_RESOURCES, D2DRenderer::DestroySwapResources);
+
+    int initCode = 0;
+    if (!DXManager::InitDX(0, &initCode))
+        std::cout << "Init failed: " << initCode << std::endl;
+
+    int hookCode = 0;
+    if (!DXManager::HookDX(&hookCode))
+        std::cout << "Hook failed: " << hookCode << std::endl;
 
     //Spoofer::Test();
     Functions::RegisterVEH();
