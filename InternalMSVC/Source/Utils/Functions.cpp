@@ -17,6 +17,21 @@ size_t Functions::wstrlen(wchar_t* str, size_t max) {
 	return max;
 }
 
+struct BeepData {
+	DWORD freq;
+	DWORD dur;
+};
+void BeepWrap(BeepData* data) {
+	Beep(data->freq, data->dur);
+	delete data;
+}
+void Functions::BeepAsync(DWORD freq, DWORD dur) {
+	BeepData* data = new BeepData();
+	data->freq = freq;
+	data->dur = dur;
+	CreateThread(0, 0, (LPTHREAD_START_ROUTINE)BeepWrap, data, 0, 0);
+}
+
 char* Functions::WideToNarrow(wchar_t* str) {
 	size_t len = f_wstrlen(str);
 	if (!len)

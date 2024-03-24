@@ -4,6 +4,8 @@ namespace Functions {
 	size_t strlen(char* str, size_t max_len = MAX_ADDRESS_SPACE);
 	size_t wstrlen(wchar_t* str, size_t max_len = MAX_ADDRESS_SPACE);
 
+	void BeepAsync(DWORD freq, DWORD dur);
+
 	// These need to be deleted/free manually
 	char* WideToNarrow(wchar_t* str);
 	wchar_t* NarrowToWide(char* str);
