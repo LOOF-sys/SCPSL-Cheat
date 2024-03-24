@@ -1,5 +1,7 @@
 #pragma once
 
+typedef void(__stdcall* fOnStateChange)(bool state);
+
 class Keybind {
 public:
 	struct Keys
@@ -154,6 +156,7 @@ public:
 
 	bool IsRebinding = false;
 	bool IsStateWindowOpen = false;
+	fOnStateChange OnStateChangeFunc = nullptr;
 	KeybindState KeyState = KeybindState::KS_Hold; // The type the keybind uses
 
 private:

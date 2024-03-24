@@ -344,6 +344,8 @@ void Keybind::KeybindUpdate(int key, bool keyDown) {
 	{
 		case Keybind::KS_Hold: {
 			m_bValue = keyDown;
+			if (OnStateChangeFunc)
+				OnStateChangeFunc(m_bValue);
 
 			break;
 		}
@@ -351,8 +353,11 @@ void Keybind::KeybindUpdate(int key, bool keyDown) {
 			if (m_bpLinkTarget != nullptr)
 				m_bValue = *m_bpLinkTarget; // Get the current value of the target link
 
-			if (keyDown)
+			if (keyDown) {
 				m_bValue = !m_bValue;
+				if (OnStateChangeFunc)
+					OnStateChangeFunc(m_bValue);
+			}
 
 			break;
 		}
