@@ -9,8 +9,10 @@ public:
 	void Start() override;
 	void Update() override;
 
+	void OnConnect() override;
 	void OnDisconnect() override;
 
+	bool D2DInit() override;
 	static void Render(CustomRenderTarget* rt, UINT w, UINT h);
 
 	bool antiFilmMaker = false;

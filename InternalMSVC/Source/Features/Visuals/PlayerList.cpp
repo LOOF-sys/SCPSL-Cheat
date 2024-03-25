@@ -1,8 +1,11 @@
 #include "../../Source.hpp"
 
+#pragma region Types & Definitions
+
+#define FONT_SIZE 12
+
 struct Entry {
-public:
-	bool updated;
+	bool updating;
 
 	ETeam team; // Current team
 	ETeam validTeam; // The team that should be used
@@ -15,12 +18,19 @@ public:
 	size_t len;
 };
 
-PlayerList* myInst = nullptr;
-bool updateHubs = true;
+#pragma endregion
+#pragma region Variables
 
-std::map<ReferenceHub*, Entry*> entries;
+static PlayerList* myInst = nullptr;
+static ReferenceHub* localHub = nullptr;
+static std::map<ReferenceHub*, Entry*> entries;
 
-wchar_t* CreateNick(Il2CppWrapString* name, Il2CppWrapString* role, size_t* len) {
+static IDWriteTextFormat* m_txtFormat = nullptr;
+
+#pragma endregion
+#pragma region Functions
+
+static wchar_t* CreateNick(Il2CppWrapString* name, Il2CppWrapString* role, size_t* len) {
 	size_t nlen = min(name->len, 64);
 	size_t full = nlen + 3 + role->len;
 	*len = full;
@@ -33,122 +43,157 @@ wchar_t* CreateNick(Il2CppWrapString* name, Il2CppWrapString* role, size_t* len)
 	return nick;
 }
 
+#pragma endregion
+
 void PlayerList::Start() {
 	myInst = this;
 }
 void PlayerList::Update() {
-	if (!myInst->IsActive || !_g->IsConnected)
+	if (!IsActive || !_g->IsConnected)
 		return;
 
-	if (updateHubs) {
-		HashSet* set = ReferenceHub::GetAllHubs();
-		size_t cnt = 0;
-		// This call should use already queried hubs
-		ReferenceHub** hubs = set->GetValues<ReferenceHub*>(&cnt); 
-		ReferenceHub* localHub = ReferenceHub::GetLocalHub();
+	HashSet* set = ReferenceHub::GetAllHubs();
+	std::map<ReferenceHub*, Entry*> oldPlrs = entries;
 
-		for (size_t i = 0; i < cnt; i++) {
-			ReferenceHub* hub = hubs[i];
-			if (hub == localHub)
-				continue;
+	size_t cnt = 0;
+	ReferenceHub** hubs = set->GetValues<ReferenceHub*>(&cnt);
+	for (size_t i = 0; i < cnt; i++) {
+		ReferenceHub* hub = hubs[i];
 
-			NicknameSync* sync = hub->GetNicknameSync();
+		// Skip our client
+		if (hub == localHub)
+			continue;
 
-			if (!sync->IsNickSet())
-				continue;
+		NicknameSync* sync = hub->GetNicknameSync();
+		if (!sync->IsNickSet())
+			continue;
 
-			Entry* ent = entries[hub];
-			if (!ent) {
-				ent = new Entry();
-				entries[hub] = ent;
-			}
+		Entry* ent = entries[hub];
+		if (ent)
+			oldPlrs.erase(hub);
 
-			PlayerRoleBase* role = hub->GetRoleManager()->GetRole();
-			ERoleType currRole = role->GetRoleType();
-			ETeam team = role->GetTeam();
-
-			if (antiFilmMaker) {
-				if (currRole == ERoleType_Spectator || currRole == ERoleType_Overwatch) {
-					ent->prevRole = ERoleType_None;
-					goto EXIT_FILMMAKER;
-				}
-
-				if (currRole == ERoleType_Filmmaker && ent->prevRole != ERoleType_None) {
-					currRole = ent->prevRole;
-					team = ent->team;
-				}
-				
-				if (ent->prevRole != currRole && currRole != ERoleType_Filmmaker)
-					ent->prevRole = currRole;
-			}
-			EXIT_FILMMAKER:
-			if (currRole != ent->validRole) {
-				ent->validRole = currRole;
-				ent->validTeam = team;
-
-				if (ent->text) {
-					delete[] ent->text;
-					ent->text = nullptr;
-				}
-			}
-
-			ent->updated = true;
-			if (!ent->text)
-				ent->text = CreateNick(sync->GetDisplayName(), role->GetRoleName(), &ent->len);
+		bool created = false;
+		if (!ent) {
+			ent = new Entry();
+			created = true;
 		}
 
-		updateHubs = false;
+		PlayerRoleBase* role = hub->GetRoleManager()->GetRole();
+		ERoleType currRole = role->GetRoleType();
+		ETeam team = role->GetTeam();
+
+		if (antiFilmMaker) {
+			if (currRole == ERoleType_Spectator || currRole == ERoleType_Overwatch) {
+				ent->prevRole = ERoleType_None;
+				goto EXIT_FILMMAKER;
+			}
+
+			if (currRole == ERoleType_Filmmaker && ent->prevRole != ERoleType_None) {
+				currRole = ent->prevRole;
+				team = ent->team;
+			}
+
+			if (ent->prevRole != currRole && currRole != ERoleType_Filmmaker)
+				ent->prevRole = currRole;
+		}
+	EXIT_FILMMAKER:
+		if (currRole != ent->validRole) {
+			ent->updating = true;
+
+			ent->validRole = currRole;
+			ent->validTeam = team;
+
+			if (ent->text) {
+				delete[] ent->text;
+				ent->text = nullptr;
+			}
+		}
+
+		if (!ent->text) {
+			ent->updating = true;
+			ent->text = CreateNick(sync->GetDisplayName(), role->GetRoleName(), &ent->len);
+		}
+		ent->updating = false;
+
+		if (created)
+			entries[hub] = ent;
+	}
+
+	for (std::map<ReferenceHub*, Entry*>::iterator it = oldPlrs.begin(); it != oldPlrs.end(); it++) {
+		ReferenceHub* hub = it->first;
+		if (!hub)
+			continue;
+
+		entries.erase(hub);
 	}
 }
 
+void PlayerList::OnConnect() {
+	localHub = ReferenceHub::GetLocalHub();
+}
 void PlayerList::OnDisconnect() {
 	for (std::map<ReferenceHub*, Entry*>::iterator it = entries.begin(); it != entries.end(); it++) {
 		Entry* ent = it->second;
+		if (!ent)
+			continue;
+
 		if (ent->text)
 			delete[] ent->text;
 
 		delete ent;
 	}
-
 	entries.clear();
 }
 
-void PlayerList::Render(CustomRenderTarget* rt, UINT w, UINT h) {
-	/*if (!myInst || !myInst->IsActive || !_g->IsConnected)
-		return;
+#pragma region Rendering
 
-	if (!rt->CreateFormat(L"Verdana", FONT_SIZE, &txtFormat)) {
+bool PlayerList::D2DInit() {
+	if (!D2DRenderer::CreateFormat(L"Verdana", FONT_SIZE, &m_txtFormat)) {
 #if !PRODUCTION
-		logger->Error("PL: Failed to create format");
+		logger->Error("[PL]: Failed to create format");
 #else
 		logger->Error("[0x3_2]: 0x1");
 #endif // !PRODUCTION
-
-		return;
+		return false;
 	}
 
-	float ypos = 5;
-	for (std::map<ReferenceHub*, Entry*>::iterator it = entries.begin(); it != entries.end(); it++) {
-		Entry* ent = it->second;
-		if (!ent)
-			continue;
-		if (!ent->updated) {
-			if (ent->text)
-				delete[] ent->text;
-
-			entries.erase(it->first);
-			delete ent;
-
-			continue;
-		}
-		if (!ent->text)
-			continue;
-
-		rt->DrawTextW(ent->text, ent->len, txtFormat, D2D1::RectF(5, ypos, w, h), TeamToColor(ent->validTeam)->GetBrush(rt));
-		ypos += (FONT_SIZE + 5);
-
-		ent->updated = false;
-	}
-
-	updateHubs = true;*/
+	return true;
 }
+void PlayerList::Render(CustomRenderTarget* rt, UINT w, UINT h) {
+	if (!myInst || !myInst->IsActive || !_g->IsConnected)
+		return;
+
+	float ypos = 10 + 15 /*SCP's fontsize for ping*/;
+	std::map<ReferenceHub*, Entry*> current = entries;
+	for (std::map<ReferenceHub*, Entry*>::iterator it = current.begin(); it != current.end(); it++) {
+		Entry* ptr = it->second;
+		if (!ptr)
+			continue;
+
+		// Wait for the game thread to update the player
+		while (ptr->updating)
+			Sleep(1);
+
+		// Deref the pointer so we get the updated values without the game being able to fuck our render
+		Entry ent = *ptr;
+		if (!ent.text)
+			continue;
+
+		Color* col = TeamToColor(ent.validTeam);
+		rt->DrawTextW(
+			ent.text,
+			ent.len,
+			m_txtFormat,
+			D2D1::RectF(
+				5,
+				ypos,
+				w,
+				h
+			),
+			col->GetBrush(rt)
+		);
+		ypos += (FONT_SIZE + 5);
+	}
+}
+
+#pragma endregion

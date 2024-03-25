@@ -237,14 +237,17 @@ Feature** FeatureManager::GetFeatures(size_t* cnt) {
 	return result;
 }
 
-void FeatureManager::InvokeD2DInit() {
+bool FeatureManager::InvokeD2DInit() {
 	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
 		auto ft = it->second;
 		if (!ft)
 			continue;
 
-		ft->D2DInit();
+		if (!ft->D2DInit())
+			return false;
 	}
+
+	return true;
 }
 void FeatureManager::InvokeRTInit(CustomRenderTarget* rt) {
 	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
@@ -256,6 +259,8 @@ void FeatureManager::InvokeRTInit(CustomRenderTarget* rt) {
 	}
 }
 void FeatureManager::InvokeRTDestroy() {
+	Feature::InvalidateColors();
+
 	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
 		auto ft = it->second;
 		if (!ft)

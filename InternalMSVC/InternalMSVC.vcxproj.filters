@@ -102,9 +102,6 @@
     <ClCompile Include="Source\Features\Visuals\Ambient.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp">
-      <Filter>Zdrojové soubory</Filter>
-    </ClCompile>
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
@@ -166,9 +163,6 @@
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
     <ClCompile Include="Source\SDK\RoundSummary.cpp">
-      <Filter>Zdrojové soubory</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Features\Visuals\PlayerList.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
     <ClCompile Include="Source\Features\Client\HitSound.cpp">
@@ -238,6 +232,12 @@
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
     <ClCompile Include="Source\Rendering\CustomRenderTarget.cpp">
+      <Filter>Zdrojové soubory</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp">
+      <Filter>Zdrojové soubory</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Features\Visuals\PlayerList.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
   </ItemGroup>
@@ -523,6 +523,5 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="Notes.txt" />
-    <Text Include="Source\Features\Visuals\PlayerList_old.txt" />
   </ItemGroup>
 </Project>

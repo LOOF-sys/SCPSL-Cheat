@@ -48,6 +48,7 @@ public:
 	virtual bool OnKey(uint32_t keycode) { return false; }
 	virtual bool OnKeyUp(uint32_t keycode) { return false; }
 
+	static void InvalidateColors();
 	void SetToggle(bool tgl) {
 		IsActive = tgl;
 		if (m_bptrInternal)

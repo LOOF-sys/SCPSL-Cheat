@@ -1,0 +1,99 @@
+#include "../../Source.hpp"
+
+struct ESPData {
+public:
+	bool updated; // This exists to mitigate memory leaks
+
+	Il2CppWrapString* name;
+	wchar_t* role;
+	wchar_t* item;
+
+	Color* color;
+
+	Vector3 pos;
+	Bounds bounds;
+};
+
+PlayerESP* myInst = nullptr;
+static std::map<ReferenceHub*, ESPData*> renderData;
+
+void PlayerESP::Start() {
+	myInst = this;
+
+	CallUpdatePlrs = true;
+}
+void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
+	if (!IsActive || isLocal)
+		return;
+	if (!data.isAlive || !data.isVisible)
+		return;
+
+	ESPData* esp = renderData[data.hub];
+	if (!esp) {
+		esp = new ESPData();
+
+		NicknameSync* ns = data.hub->GetNicknameSync();
+		esp->name = ns->GetDisplayName();
+
+		renderData[data.hub] = esp;
+	}
+
+	esp->updated = true;
+	esp->color = TeamToColor(data.team);
+	esp->pos = data.spos;
+}
+
+void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
+	/*if (!myInst->IsActive && !_g->IsConnected)
+		return;
+
+	if (!rt->CreateFormat(L"Verdana", 12, &txtFormat)) {
+#if !PRODUCTION
+		logger->Error("PE: Failed to create format");
+#else
+		logger->Error("[0x3_1]: 0x1");
+#endif // !PRODUCTION
+
+		return;
+	}
+
+	std::map<ReferenceHub*, ESPData*> current = renderData;
+	for (std::map<ReferenceHub*, ESPData*>::iterator it = current.begin(); it != current.end(); it++) {
+		ESPData* data = it->second;
+
+		if (!data) 
+			continue;
+		
+		if (!data->updated) {
+			renderData.erase(it->first);
+
+			delete data;
+
+			continue;
+		}
+
+		Vector3 spos = data->pos;
+		spos.y = h - spos.y;
+
+		data->updated = false;
+
+		Il2CppWrapString* plrName = data->name;
+		D2D1_RECT_F box = D2D1::RectF(spos.x, spos.y, spos.x + 100, spos.y + 14);
+
+		Color* col = data->color;
+		if (!col)
+			col = myInst->espColor;
+
+		rt->DrawTextW(plrName->GetString(), plrName->len, txtFormat, box, col->GetBrush(rt));
+	}*/
+}
+
+void PlayerESP::OnDisable() {
+	for (std::map<ReferenceHub*, ESPData*>::iterator it = renderData.begin(); it != renderData.end(); it++) {
+		ESPData* data = it->second;
+
+		delete data;
+	}
+
+	renderData.clear();
+}

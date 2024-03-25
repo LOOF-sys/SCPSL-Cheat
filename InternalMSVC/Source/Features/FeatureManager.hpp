@@ -14,7 +14,7 @@ namespace FeatureManager {
 
 	Feature** GetFeatures(size_t* cnt);
 
-	void InvokeD2DInit();
+	bool InvokeD2DInit();
 	void InvokeRTInit(CustomRenderTarget* rt);
 	void InvokeRTDestroy();
 	void InvokeD2DDestroy();

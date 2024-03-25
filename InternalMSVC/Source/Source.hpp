@@ -8,7 +8,7 @@
 
 // Major Minor
 #define VERSION_WITHOUT_BUILD "1.0"
-#define PRODUCTION 0
+#define PRODUCTION 1
 
 #include <Windows.h>
 #include <assert.h>

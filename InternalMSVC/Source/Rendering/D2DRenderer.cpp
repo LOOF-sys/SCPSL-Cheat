@@ -66,7 +66,8 @@ bool D2DRenderer::InitD2D() {
 		return false;
 	}
 
-	FeatureManager::InvokeD2DInit();
+	if (!FeatureManager::InvokeD2DInit())
+		return false;
 	if (!FeatureView::FVInit())
 		return false;
 
@@ -99,7 +100,7 @@ void D2DRenderer::CreateSwapResources(IDXGISwapChain* swap, ID3D11RenderTargetVi
 #if !PRODUCTION
 			logger->Error("Failed to get surface");
 #else
-			loger->Error("[0x3_4] 0x1");
+			logger->Error("[0x3_4] 0x1");
 #endif
 			return;
 		}
@@ -136,6 +137,8 @@ bool D2DRenderer::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	FeatureView::Render(crt, W, H);
 
 	// Render features here
+	PlayerESP::Render(crt, W, H);
+	PlayerList::Render(crt, W, H);
 	Aimbot::Render(crt, W, H);
 
 	if (m_d2dRenderTarget->EndDraw() == D2DERR_RECREATE_TARGET) {

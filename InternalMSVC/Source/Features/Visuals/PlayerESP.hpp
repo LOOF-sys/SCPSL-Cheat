@@ -7,12 +7,14 @@ public:
 	}
 
 	void Start() override;
+	void Update() override;
 	void UpdateWithPlr(FT_UpdateData, bool) override;
-
-	static void Render(CustomRenderTarget*, UINT w, UINT h);
-
 	void OnDisable() override;
 
+	bool D2DInit() override;
+	static void Render(CustomRenderTarget*, UINT w, UINT h);
+	void RTDestroy() override;
+	void D2DDestroy() override;
+
 	Color* espColor = new Color(0, 255, 255);
-	bool debugMode = false;
 };

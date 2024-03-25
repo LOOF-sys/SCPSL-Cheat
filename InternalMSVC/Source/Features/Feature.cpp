@@ -11,6 +11,19 @@ std::map<ETeam, Color*> teamToColor = {
 };
 Color* defaultCol = new Color(0, 0, 0);
 
+void Feature::InvalidateColors() {
+	for (std::map<ETeam, Color*>::iterator it = teamToColor.begin(); it != teamToColor.end(); it++) {
+		Color* c = it->second;
+		if (!c)
+			continue;
+
+		c->InvalidateBrushes();
+	}
+
+	if (defaultCol)
+		defaultCol->InvalidateBrushes();
+}
+
 Color* Feature::TeamToColor(ETeam t) {
 	Color* c = teamToColor[t];
 	if (!c)
