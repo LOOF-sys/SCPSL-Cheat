@@ -43,9 +43,8 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 	esp->pos = data.spos;
 }
 
-static IDWriteTextFormat* txtFormat = nullptr;
 void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
-	if (!myInst->IsActive && !_g->IsConnected)
+	/*if (!myInst->IsActive && !_g->IsConnected)
 		return;
 
 	if (!rt->CreateFormat(L"Verdana", 12, &txtFormat)) {
@@ -86,7 +85,7 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			col = myInst->espColor;
 
 		rt->DrawTextW(plrName->GetString(), plrName->len, txtFormat, box, col->GetBrush(rt));
-	}
+	}*/
 }
 
 void PlayerESP::OnDisable() {

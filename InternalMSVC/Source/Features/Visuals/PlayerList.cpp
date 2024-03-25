@@ -113,10 +113,8 @@ void PlayerList::OnDisconnect() {
 	entries.clear();
 }
 
-static IDWriteTextFormat* txtFormat = nullptr;
-#define FONT_SIZE 12
 void PlayerList::Render(CustomRenderTarget* rt, UINT w, UINT h) {
-	if (!myInst || !myInst->IsActive || !_g->IsConnected)
+	/*if (!myInst || !myInst->IsActive || !_g->IsConnected)
 		return;
 
 	if (!rt->CreateFormat(L"Verdana", FONT_SIZE, &txtFormat)) {
@@ -152,5 +150,5 @@ void PlayerList::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		ent->updated = false;
 	}
 
-	updateHubs = true;
+	updateHubs = true;*/
 }

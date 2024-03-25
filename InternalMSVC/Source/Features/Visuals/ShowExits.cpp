@@ -51,9 +51,8 @@ void ShowLarryExits::Update() {
 	m_bSwitch = true;*/
 }
 
-static IDWriteTextFormat* txtFormat = nullptr;
 void ShowLarryExits::Render(CustomRenderTarget* rt, UINT width, UINT height) {
-	if (!myInst)
+	/*if (!myInst)
 		return;
 
 	if (!myInst->IsActive || !teleports)
@@ -87,8 +86,8 @@ void ShowLarryExits::Render(CustomRenderTarget* rt, UINT width, UINT height) {
 			continue;
 		}
 
-		/*if (!rd->IsVisible())
-			continue;*/
+		//if (!rd->IsVisible())
+			//continue;
 
 		Vector3 center = rd->GetBounds().m_Center;
 		Vector3 spos = cam->W2S(center);
@@ -96,7 +95,7 @@ void ShowLarryExits::Render(CustomRenderTarget* rt, UINT width, UINT height) {
 		UINT fh = height - spos.y;
 		D2D1_RECT_F box = D2D1::RectF(spos.x, fh, spos.x + 100, fh + 16);
 		rt->DrawTextW(L"Exit here!", 11, txtFormat, box, myInst->exitColor->GetBrush(rt));
-	}
+	}*/
 }
 
 void ShowLarryExits::OnDisable() {

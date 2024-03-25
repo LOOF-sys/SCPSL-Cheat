@@ -267,9 +267,8 @@ void Aimbot::OnConnect() {
 	summary = RoundSummary::GetSingleton();
 }
 
-static IDWriteTextFormat* txtFormat = nullptr;
 void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
-	if (!myInst->IsActive)
+	/*if (!myInst->IsActive)
 		return;
 
 	if (!rt->CreateFormat(L"Verdana", 20, &txtFormat)) {
@@ -337,5 +336,5 @@ void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			rt->DrawLine(p, p3, angleCol->GetBrush(rt));
 			rt->DrawEllipse(D2D1::Ellipse(p3, DEBUG_SIZE, DEBUG_SIZE), angleCol->GetBrush(rt), 3);
 		}
-	}
+	}*/
 }
