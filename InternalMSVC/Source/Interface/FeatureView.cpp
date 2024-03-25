@@ -5,6 +5,7 @@
 #define SIDE_PADDING 10
 #define PADDING_BETWEEN_FTS 2.5f
 #define PADDING_BETWEEN_AUDIOS 10
+#define OFFSET_FROM_BOTTOM 2
 
 struct ViewEntry {
 	IDWriteTextLayout* Name = nullptr;
@@ -237,11 +238,11 @@ void FeatureView::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			D2D1_POINT_2F origin = D2D1::Point2F(data.x, data.y);
 			outline->AddLine(D2D1::Point2F(
 				data.x - SIDE_PADDING,
-				data.y
+				data.y + OFFSET_FROM_BOTTOM
 			));
 			outline->AddLine(D2D1::Point2F(
 				data.x - SIDE_PADDING,
-				data.y + data.height + PADDING_BETWEEN_FTS
+				data.y + data.height + PADDING_BETWEEN_FTS + OFFSET_FROM_BOTTOM
 			));
 
 			rt->DrawTextLayout(origin, entry->Name, NameColor->GetBrush(rt));
@@ -251,7 +252,7 @@ void FeatureView::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			}
 		}
 
-		outline->AddLine(D2D1::Point2F(w, endY + PADDING_BETWEEN_FTS));
+		outline->AddLine(D2D1::Point2F(w, endY + PADDING_BETWEEN_FTS + OFFSET_FROM_BOTTOM));
 		outline->EndFigure(D2D1_FIGURE_END_OPEN);
 		outline->Close();
 		
