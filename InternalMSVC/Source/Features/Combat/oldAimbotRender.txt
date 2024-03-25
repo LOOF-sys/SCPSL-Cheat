@@ -1,0 +1,72 @@
+static IDWriteTextFormat* txtFormat = nullptr;
+void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
+	if (!myInst->IsActive)
+		return;
+
+	if (!D2DRenderer::CreateFormat(L"Verdana", 20, &txtFormat)) {
+		logger->Error("PE: Failed to create format");
+		return;
+	}
+
+	Il2CppWrapString* nick = nullptr;
+	ID2D1SolidColorBrush* brush = myInst->fovColor->GetBrush(rt);
+
+	if (!closest)
+		goto DrawCircle;
+	if (!closest->hub || !closest->nick)
+		goto DrawCircle;
+
+	nick = closest->nick;
+	rt->DrawTextW(nick->GetString(), nick->len, txtFormat, D2D1::RectF((w / 2) - ((nick->len * 15) / 2), h - 200, w, h), Feature::TeamToColor(closest->team)->GetBrush(rt));
+
+	brush = myInst->fovSelectedColor->GetBrush(rt);
+
+	DrawCircle:
+	lastRadius = tanf((myInst->aimbotFOV * Deg2Rad) / 2) / tanf((CAMERA_FOV * Deg2Rad) / 2) * (w / 2);
+
+	D2D1_POINT_2F center = D2D1::Point2F(lastCenter->x = (w / 2), lastCenter->y = (h / 2));
+
+	D2D1_ELLIPSE ell = D2D1::Ellipse(center, lastRadius, lastRadius);
+	rt->DrawEllipse(ell, brush);
+
+	if (myInst->debugMode) {
+#define DEBUG_SIZE 15.f
+		Vector3 s = start->spos;
+		Vector3 e = end->spos;
+		Vector3 a = angle->spos;
+		if (s.z < 0 && e.z < 0)
+			return;
+
+		if (s.z < 0) {
+			s.x = w - s.x;
+			s.y = h - s.y;
+		}
+		if (e.z < 0) {
+			e.x = w - e.x;
+			e.y = h - e.y;
+		}
+
+		D2D1_POINT_2F p = D2D1::Point2F(s.x, h - s.y);
+		D2D1_POINT_2F p2 = D2D1::Point2F(e.x, h - e.y);
+		D2D1_POINT_2F p3 = D2D1::Point2F(a.x, h - a.y);
+
+		rt->DrawLine(p, p2, brush, 2);
+		if (s.z > e.z) {
+			if (s.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
+			if (e.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
+		}
+		else {
+			if (e.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
+			if (s.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
+		}
+
+		if (a.z > 0) {
+			rt->DrawLine(p, p3, angleCol->GetBrush(rt));
+			rt->DrawEllipse(D2D1::Ellipse(p3, DEBUG_SIZE, DEBUG_SIZE), angleCol->GetBrush(rt), 3);
+		}
+	}
+}

@@ -1,5 +1,11 @@
 #include "../../Source.hpp"
 
+#pragma region Types & Definitions
+
+#define CAMERA_FOV 70.f
+typedef bool(__stdcall* fClientCalcHit)(Il2CppObject* self, ShotMessage* message, void* vmeth);
+typedef Quaternion* (__stdcall* fGetRot)(Quaternion*, Transform*);
+
 struct ClosestData {
 public:
 	ReferenceHub* hub;
@@ -15,9 +21,15 @@ public:
 	Vector3 spos;
 };
 
-#define CAMERA_FOV 70.f
-typedef bool(__stdcall* fClientCalcHit)(Il2CppObject* self, ShotMessage* message, void* vmeth);
-typedef Quaternion* (__stdcall* fGetRot)(Quaternion*, Transform*);
+#pragma endregion
+#pragma region Variables
+
+// Rendering stuff
+static IDWriteTextFormat* m_txtFormat = nullptr; // Format for the layout
+static IDWriteTextLayout* m_txtLayout = nullptr; // This displays the current target
+static ReferenceHub* m_lastRenderedHub = nullptr;
+
+#pragma endregion
 
 Aimbot* myInst = nullptr;
 float lastRadius = 0.f;
@@ -267,74 +279,117 @@ void Aimbot::OnConnect() {
 	summary = RoundSummary::GetSingleton();
 }
 
-void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
-	/*if (!myInst->IsActive)
-		return;
+#pragma region Rendering
 
-	if (!rt->CreateFormat(L"Verdana", 20, &txtFormat)) {
-		logger->Error("PE: Failed to create format");
-		return;
+bool Aimbot::D2DInit() {
+	if (!D2DRenderer::CreateFormat(L"Verdana", 20, &m_txtFormat)) {
+#if !PRODUCTION
+		logger->Error("[Aim]: Failed to creatre format");
+#else
+		logger->Error("[0x2_2]: 0x5");
+#endif // !PRODUCTION
+		return false;
 	}
 
-	Il2CppWrapString* nick = nullptr;
-	ID2D1SolidColorBrush* brush = myInst->fovColor->GetBrush(rt);
-
-	if (!closest)
-		goto DrawCircle;
-	if (!closest->hub || !closest->nick)
-		goto DrawCircle;
-
-	nick = closest->nick;
-	rt->DrawTextW(nick->GetString(), nick->len, txtFormat, D2D1::RectF((w / 2) - ((nick->len * 15) / 2), h - 200, w, h), Feature::TeamToColor(closest->team)->GetBrush(rt));
-
-	brush = myInst->fovSelectedColor->GetBrush(rt);
-
-	DrawCircle:
-	lastRadius = tanf((myInst->aimbotFOV * Deg2Rad) / 2) / tanf((CAMERA_FOV * Deg2Rad) / 2) * (w / 2);
-
-	D2D1_POINT_2F center = D2D1::Point2F(lastCenter->x = (w / 2), lastCenter->y = (h / 2));
-
-	D2D1_ELLIPSE ell = D2D1::Ellipse(center, lastRadius, lastRadius);
-	rt->DrawEllipse(ell, brush);
-
-	if (myInst->debugMode) {
-#define DEBUG_SIZE 15.f
-		Vector3 s = start->spos;
-		Vector3 e = end->spos;
-		Vector3 a = angle->spos;
-		if (s.z < 0 && e.z < 0)
-			return;
-
-		if (s.z < 0) {
-			s.x = w - s.x;
-			s.y = h - s.y;
-		}
-		if (e.z < 0) {
-			e.x = w - e.x;
-			e.y = h - e.y;
-		}
-
-		D2D1_POINT_2F p = D2D1::Point2F(s.x, h - s.y);
-		D2D1_POINT_2F p2 = D2D1::Point2F(e.x, h - e.y);
-		D2D1_POINT_2F p3 = D2D1::Point2F(a.x, h - a.y);
-
-		rt->DrawLine(p, p2, brush, 2);
-		if (s.z > e.z) {
-			if (s.z > 0)
-				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
-			if (e.z > 0)
-				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
-		}
-		else {
-			if (e.z > 0)
-				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
-			if (s.z > 0)
-				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
-		}
-
-		if (a.z > 0) {
-			rt->DrawLine(p, p3, angleCol->GetBrush(rt));
-			rt->DrawEllipse(D2D1::Ellipse(p3, DEBUG_SIZE, DEBUG_SIZE), angleCol->GetBrush(rt), 3);
-		}
-	}*/
+	return true;
 }
+void Aimbot::RTInit(CustomRenderTarget* rt) {
+	D2D1_SIZE_F size = rt->GetSize();
+
+	lastCenter->x = size.width / 2.f;
+	lastCenter->y = size.height / 2.f;
+}
+
+void Aimbot::Render(CustomRenderTarget* rt, UINT w, UINT h) {
+	if (!myInst || !myInst->IsActive)
+		return;
+
+	Color* col = myInst->fovColor;
+	if (closest && closest->hub && closest->nick) {
+		col = myInst->fovSelectedColor;
+
+		IDWriteFactory* fac = D2DRenderer::GetWriteFactory();
+		Il2CppWrapString* nick = closest->nick;
+
+		HRESULT hr = S_OK;
+		if (!m_txtLayout || m_lastRenderedHub != closest->hub) {
+			if (m_txtLayout) {
+				m_txtLayout->Release();
+				m_txtLayout = nullptr;
+			}
+
+			hr = fac->CreateTextLayout(
+				nick->GetString(),
+				nick->len,
+				m_txtFormat,
+				w,
+				h,
+				&m_txtLayout
+			);
+		}
+
+		Color* team = TeamToColor(closest->team);
+		team->InvalidateBrushes();
+
+		if (FAILED(hr))
+			rt->DrawTextW(
+				nick->GetString(),
+				nick->len,
+				m_txtFormat,
+				D2D1::RectF(
+					lastCenter->x - (nick->len * 15) / 2,
+					h - 200,
+					w,
+					h
+				),
+				team->GetBrush(rt)
+			);
+		else {
+			D2D1_POINT_2F origin = D2D1::Point2F(
+				lastCenter->x,
+				h - 200
+			);
+			DWRITE_TEXT_METRICS m{ 0 };
+			m_txtLayout->GetMetrics(&m);
+			origin.x -= m.width / 2;
+
+			rt->DrawTextLayout(origin, m_txtLayout, team->GetBrush(rt));
+		}
+	}
+SKIP_TARGET_TEXT:
+
+	lastRadius = tanf((myInst->aimbotFOV * Deg2Rad) / 2) / tanf((CAMERA_FOV * Deg2Rad) / 2) * lastCenter->x;
+
+	D2D1_POINT_2F center = D2D1::Point2F(
+		lastCenter->x,
+		lastCenter->y
+	);
+	D2D1_ELLIPSE circle = D2D1::Ellipse(center, lastRadius, lastRadius);
+	rt->DrawEllipse(circle, col->GetBrush(rt));
+}
+
+void Aimbot::RTDestroy() {
+	if (fovColor)
+		fovColor->InvalidateBrushes();
+	if (fovSelectedColor)
+		fovSelectedColor->InvalidateBrushes();
+}
+void Aimbot::D2DDestroy() {
+	RTDestroy();
+
+	if (m_txtLayout) {
+		m_txtLayout->Release();
+		m_txtLayout = nullptr;
+	}
+
+	if (fovColor) {
+		delete fovColor;
+		fovColor = nullptr;
+	}
+	if (fovSelectedColor) {
+		delete fovSelectedColor;
+		fovSelectedColor = nullptr;
+	}
+}
+
+#pragma endregion

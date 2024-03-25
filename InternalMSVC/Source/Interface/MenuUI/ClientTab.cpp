@@ -15,12 +15,12 @@ void ClientTab::Draw(DRAW_ARGS) {
 	if (ImGui::Checkbox("Electrician", &elec->IsActive))
 		elec->SetToggle(elec->IsActive);
 
-	ImGui::Dummy(ImVec2(0, 4));
+	MenuUI::AddSpacing();
 
 	if (ImGui::Checkbox("Hit sound", &hs->IsActive))
 		hs->SetToggle(hs->IsActive);
 
-	ImGui::Dummy(ImVec2(0, 4));
+	MenuUI::AddSpacing();
 
 	if (ImGui::Checkbox("Voice toggle", &vt->IsActive))
 		vt->SetToggle(vt->IsActive);
@@ -30,6 +30,6 @@ void ClientTab::Draw(DRAW_ARGS) {
 	ImGui::Checkbox("##vcSecond", &vt->secondCheck);
 	ImGui::SameLine();
 	ImGui::CKeybind(vt->keybind);
-	ImGui::Dummy(ImVec2(0, 4));
+	MenuUI::AddSubSpacing();
 	ImGui::Checkbox("Disable in spectator", &vt->disableInSpect);
 }

@@ -18,20 +18,19 @@ static void Draw_General(DRAW_ARGS) {
 	static MicFakecrash* fcrash = AudioManager::GetFeature<MicFakecrash>();
 
 	ImGui::Checkbox("Mic distortion", &dist->IsActive);
-	ImGui::Dummy(ImVec2(0, 4));
+	MenuUI::AddSubSpacing();
 	ImGui::SliderFloat("Distortion", &dist->Multiplier, 1, 1000, "%.3f", ImGuiSliderFlags_NoInput);
 
-	ImGui::Dummy(ImVec2(0, 8));
+	MenuUI::AddSpacing();
 
 	ImGui::Checkbox("Fake crash", &fcrash->IsActive);
 	ImGui::SameLine();
 	ImGui::CKeybind(fcrash->activateKey);
 
-	ImGui::Dummy(ImVec2(0, 4));
+	MenuUI::AddSubSpacing();
 	if (ImGui::SliderInt("Buffer count", &fcrash->buffersCnt, 1, 100, "%d", ImGuiSliderFlags_NoInput))
 		fcrash->Clear();
 }
-
 static void Draw_Misc(DRAW_ARGS) {
 	ImGui::Text("Add something here...");
 }

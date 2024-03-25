@@ -159,6 +159,8 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
     panicKey = Keybind::CreateKeybind("Panic", Keybind::Keys::O, Keybind::KS_Toggle);
     panicKey->OnStateChangeFunc = ChangeStatePanicKey;
+    panicKey->DisableAlways = true;
+
     Callbacks::InitImGui();
 
     DXManager::AddCallback(DXManager::PRESENT, PanicPresent);

@@ -5,11 +5,11 @@ namespace FeatureView {
 
 	extern bool ShowAudio;
 
-	void Init();
+	bool FVInit();
 	void InitResources(CustomRenderTarget* rt);
 
 	void Render(CustomRenderTarget* rt, UINT w, UINT h);
 
 	void DestroyResources();
-	void Destroy();
+	void FVDestroy();
 }

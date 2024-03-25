@@ -31,28 +31,40 @@ bool FeatureView::ShowAudio = true;
 
 static std::map<Feature*, ViewEntry*> features;
 static std::map<AudioFeature*, AudioEntry*> audioFeatures;
-static IDWriteTextFormat* txtFormat = nullptr;
 static float audioWidth = 0.f;
+
+static IDWriteTextFormat* txtFormat = nullptr;
+static IDWriteTextFormat* txtFormatBold = nullptr;
 
 static Color* NameColor = nullptr;
 static Color* StatusColor = nullptr;
 static Color* BgColor = nullptr;
 static Color* BorderColor = nullptr;
 
-void FeatureView::Init() {
+bool FeatureView::FVInit() {
 	NameColor = Color32::ToNormal(255, 255, 255);
 	StatusColor = Color32::ToNormal(90, 90, 90);
 	BgColor = Color32::ToNormal(30, 30, 30);
 	BorderColor = Color32::ToNormal(150, 32, 200);
 
-	if (!D2DRenderer::CreateFormat(L"Verdana", FONT_SIZE, &txtFormat, DWRITE_FONT_WEIGHT_BOLD)) {
+	if (!D2DRenderer::CreateFormat(L"Verdana", FONT_SIZE, &txtFormat, DWRITE_FONT_WEIGHT_NORMAL)) {
 #if !PRODUCTION
 		logger->Error("[FV_Init]: Failed to create format");
 #else
 		logger->Error("[0xA_1]: 0x1");
 #endif
-		return;
+		return false;
 	}
+	if (!D2DRenderer::CreateFormat(L"Verdana", FONT_SIZE, &txtFormatBold, DWRITE_FONT_WEIGHT_BOLD)) {
+#if !PRODUCTION
+		logger->Error("[FV_Init]: Failed to create format");
+#else
+		logger->Error("[0xA_1]: 0x2");
+#endif
+		return false;
+	}
+
+	return true;
 }
 void FeatureView::InitResources(CustomRenderTarget* rt) {
 	IDWriteFactory* fac = D2DRenderer::GetWriteFactory();
@@ -111,7 +123,7 @@ void FeatureView::InitResources(CustomRenderTarget* rt) {
 			fac->CreateTextLayout(
 				status,
 				Functions::wstrlen(status, 128),
-				txtFormat,
+				txtFormatBold,
 				size.width,
 				size.height,
 				&entry->Status
@@ -178,7 +190,7 @@ void FeatureView::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			fac->CreateTextLayout(
 				cstatus,
 				Functions::wstrlen(cstatus, 128),
-				txtFormat,
+				txtFormatBold,
 				w,
 				h,
 				&status
@@ -302,10 +314,14 @@ void FeatureView::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 }
 
 void FeatureView::DestroyResources() {
-	NameColor->InvalidateBrushes();
-	StatusColor->InvalidateBrushes();
-	BgColor->InvalidateBrushes();
-	BorderColor->InvalidateBrushes();
+	if (NameColor)
+		NameColor->InvalidateBrushes();
+	if (StatusColor)
+		StatusColor->InvalidateBrushes();
+	if (BgColor)
+		BgColor->InvalidateBrushes();
+	if (BorderColor)
+		BorderColor->InvalidateBrushes();
 
 	// Clears the TextLayouts and frees the entries
 	// this step should not really be needed but its better to do
@@ -336,9 +352,23 @@ void FeatureView::DestroyResources() {
 	}
 	audioFeatures.clear();
 }
-void FeatureView::Destroy() {
-	delete NameColor;
-	delete StatusColor;
-	delete BgColor;
-	delete BorderColor;
+void FeatureView::FVDestroy() {
+	DestroyResources();
+
+	if (NameColor) {
+		delete NameColor;
+		NameColor = nullptr;
+	}
+	if (StatusColor) {
+		delete StatusColor;
+		StatusColor = nullptr;
+	}
+	if (BgColor) {
+		delete BgColor;
+		BgColor = nullptr;
+	}
+	if (BorderColor) {
+		delete BorderColor;
+		BorderColor = nullptr;
+	}
 }

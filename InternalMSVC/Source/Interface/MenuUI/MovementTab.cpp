@@ -16,7 +16,7 @@ void MovementTab::Draw(DRAW_ARGS) {
 	ImGui::SameLine();
 	ImGui::CKeybind(noclip->keybind);
 
-	ImGui::Dummy(ImVec2(0, 8));
+	MenuUI::AddSpacing();
 
 	ImGui::Checkbox("BHop", &bhop->IsActive);
 }

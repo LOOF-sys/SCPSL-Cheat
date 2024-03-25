@@ -12,7 +12,11 @@ public:
 
 	void OnConnect() override;
 
-	static void Render(CustomRenderTarget*, UINT w, UINT h);
+	bool D2DInit() override; // Used to get our text format
+	void RTInit(CustomRenderTarget* rt) override; // Used to update the screen size (this can be removed after FOVChanger is added)
+	static void Render(CustomRenderTarget*, UINT w, UINT h); // Renders the main stuff
+	void RTDestroy() override; // Invalidates the colors
+	void D2DDestroy() override; // deletes the colors
 
 	int aimbotFOV = 10;
 	bool dclassAsTeammate = false;

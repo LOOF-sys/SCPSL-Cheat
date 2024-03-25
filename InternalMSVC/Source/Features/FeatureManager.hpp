@@ -14,6 +14,11 @@ namespace FeatureManager {
 
 	Feature** GetFeatures(size_t* cnt);
 
+	void InvokeD2DInit();
+	void InvokeRTInit(CustomRenderTarget* rt);
+	void InvokeRTDestroy();
+	void InvokeD2DDestroy();
+
 	bool InvokeOnKeyDown(uint32_t keycode);
 	bool InvokeOnKey(uint32_t keycode);
 	bool InvokeOnKeyUp(uint32_t keycode);

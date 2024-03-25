@@ -28,6 +28,22 @@ public:
 	virtual void OnConnect() {}
 	virtual void OnDisconnect() {}
 
+#pragma region Direct 2D
+
+	// Called when basic stuff from D2D has been created
+	virtual bool D2DInit() { return true; }
+	// Called when d2d's render target was created
+	virtual void RTInit(CustomRenderTarget* rt) {}
+
+	// Render wont be added due to it having much bigger performance impact than these calls
+
+	// Called before d2d's render target is destroyed
+	virtual void RTDestroy() {}
+	// Called before d2dFactory, dwriteFactory is destroyed
+	virtual void D2DDestroy() {}
+
+#pragma endregion
+
 	virtual bool OnKeyDown(uint32_t keycode) { return false; }
 	virtual bool OnKey(uint32_t keycode) { return false; }
 	virtual bool OnKeyUp(uint32_t keycode) { return false; }

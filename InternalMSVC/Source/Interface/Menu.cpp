@@ -54,6 +54,7 @@ void MenuUI::Init() {
 	menuKey = Keybind::CreateKeybind("MenuKey", Keybind::Keys::Insert, Keybind::KS_Toggle, true);
 	menuKey->OnStateChangeFunc = DXManager::MakeOverlayClickable;
 	menuKey->LinkTo(&Visible);
+	DXManager::MakeOverlayClickable(true);
 
 	AddTab(new AboutTab());
 	AddTab(new ClientTab());

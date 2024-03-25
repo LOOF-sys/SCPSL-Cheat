@@ -21,24 +21,21 @@ static void Draw_World(DRAW_ARGS) {
 	if (ImGui::Checkbox("Ambient", &amb->IsActive))
 		amb->SetToggle(amb->IsActive);
 
-	ImGui::Dummy(ImVec2(0, 4));
+	MenuUI::AddSpacing();
 
 	MenuUI::AddStreamProofWarn();
 	if (ImGui::Checkbox("No fog", &fog->IsActive))
 		fog->SetToggle(fog->IsActive);
 }
-
 static void Draw_ESP(DRAW_ARGS) {
 	static PlayerESP* pesp = FeatureManager::GetFeature<PlayerESP>();
 
 	if (ImGui::Checkbox("Player ESP", &pesp->IsActive))
 		pesp->SetToggle(pesp->IsActive);
 }
-
 static void Draw_Chams(DRAW_ARGS) {
 	ImGui::Text("Comming soon negri!");
 }
-
 static void Draw_Misc(DRAW_ARGS) {
 	static PlayerList* plist = FeatureManager::GetFeature<PlayerList>();
 
@@ -46,57 +43,62 @@ static void Draw_Misc(DRAW_ARGS) {
 	ImGui::SameLine();
 	ImGui::CKeybind(panicKey);
 
-	ImGui::Dummy(ImVec2(0, 8));
+	MenuUI::AddSpacing();
 
 	ImGui::Checkbox("Player list", &plist->IsActive);
 	if (plist->IsActive) {
+		MenuUI::AddSubSpacing();
+
 		ImGui::Dummy(ImVec2(4, 0));
 		ImGui::SameLine();
 		ImGui::Checkbox("Anti-FilmMaker", &plist->antiFilmMaker);
 	}
 
-	ImGui::Dummy(ImVec2(0, 8));
+	MenuUI::AddSpacing();
 
 	ImGui::Checkbox("Feature view", &FeatureView::Visible);
 	ImGui::Dummy(ImVec2(0, 4));
 	ImGui::Checkbox("Show audio features", &FeatureView::ShowAudio);
 
-	ImGui::Dummy(ImVec2(0, 8));
+	MenuUI::AddSpacing();
 
-	ImGui::BeginGroupbox();
-	
-	ImGui::Dummy(ImVec2(0, 5));
+	// Renderer picker
+	{
+		ImGui::BeginGroupbox();
 
-	bool hideOverlay = DXManager::GetHideOverlay();
+		ImGui::Dummy(ImVec2(0, 5));
 
-	ImGui::Dummy(ImVec2(5, 0));
-	ImGui::SameLine();
-	if (ImGui::RadioButton("Hook", DXManager::GetUseHook()))
-		CreateThread(0, 0, (LPTHREAD_START_ROUTINE)DXManager::SetUseHook, (void*)true, 0, 0);
-	ImGui::SameLine();
-	ImGui::Dummy(ImVec2(5, 0));
+		bool hideOverlay = DXManager::GetHideOverlay();
 
-	ImGui::Dummy(ImVec2(0, 2));
+		ImGui::Dummy(ImVec2(5, 0));
+		ImGui::SameLine();
+		if (ImGui::RadioButton("Hook", DXManager::GetUseHook()))
+			CreateThread(0, 0, (LPTHREAD_START_ROUTINE)DXManager::SetUseHook, (void*)true, 0, 0);
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(5, 0));
 
-	ImGui::Dummy(ImVec2(5, 0));
-	ImGui::SameLine();
-	if (ImGui::RadioButton("Overlay", DXManager::GetUseOverlay()))
-		CreateThread(0, 0, (LPTHREAD_START_ROUTINE)DXManager::SetUseOverlay, (void*)true, 0, 0);
-	ImGui::SameLine();
-	ImGui::Dummy(ImVec2(5, 0));
+		ImGui::Dummy(ImVec2(0, 2));
 
-	ImGui::Dummy(ImVec2(0, 2));
+		ImGui::Dummy(ImVec2(5, 0));
+		ImGui::SameLine();
+		if (ImGui::RadioButton("Overlay", DXManager::GetUseOverlay()))
+			CreateThread(0, 0, (LPTHREAD_START_ROUTINE)DXManager::SetUseOverlay, (void*)true, 0, 0);
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(5, 0));
 
-	ImGui::Dummy(ImVec2(5, 0));
-	ImGui::SameLine();
-	if (ImGui::Checkbox("Hide overlay", &hideOverlay))
-		DXManager::SetHideOverlay(hideOverlay);
-	ImGui::SameLine();
-	ImGui::Dummy(ImVec2(5, 0));
+		ImGui::Dummy(ImVec2(0, 2));
 
-	ImGui::Dummy(ImVec2(0, 5));
+		ImGui::Dummy(ImVec2(5, 0));
+		ImGui::SameLine();
+		if (ImGui::Checkbox("Hide overlay", &hideOverlay))
+			DXManager::SetHideOverlay(hideOverlay);
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(5, 0));
 
-	ImGui::EndGroupbox();
+		ImGui::Dummy(ImVec2(0, 5));
+
+		ImGui::EndGroupbox();
+	}
 }
 
 #pragma endregion

@@ -9,9 +9,7 @@ public:
 	void Start() override;
 	void UpdateWithPlr(FT_UpdateData, bool) override;
 
-	static void InitResources();
 	static void Render(CustomRenderTarget*, UINT w, UINT h);
-	static void DestroyResources();
 
 	void OnDisable() override;
 

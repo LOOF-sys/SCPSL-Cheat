@@ -237,6 +237,43 @@ Feature** FeatureManager::GetFeatures(size_t* cnt) {
 	return result;
 }
 
+void FeatureManager::InvokeD2DInit() {
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		auto ft = it->second;
+		if (!ft)
+			continue;
+
+		ft->D2DInit();
+	}
+}
+void FeatureManager::InvokeRTInit(CustomRenderTarget* rt) {
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		auto ft = it->second;
+		if (!ft)
+			continue;
+
+		ft->RTInit(rt);
+	}
+}
+void FeatureManager::InvokeRTDestroy() {
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		auto ft = it->second;
+		if (!ft)
+			continue;
+
+		ft->RTDestroy();
+	}
+}
+void FeatureManager::InvokeD2DDestroy() {
+	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
+		auto ft = it->second;
+		if (!ft)
+			continue;
+
+		ft->D2DDestroy();
+	}
+}
+
 bool FeatureManager::InvokeOnKeyDown(uint32_t keycode) {
 	bool intercepted = false;
 

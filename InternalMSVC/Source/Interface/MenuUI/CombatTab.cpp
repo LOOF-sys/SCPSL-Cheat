@@ -21,43 +21,42 @@ static void Draw_Aimbot(DRAW_ARGS) {
     ImGui::SameLine();
     ImGui::CKeybind(aim->aimbotKey);
 
-    ImGui::Dummy(ImVec2(0, 4));
-    {
-        if (ImGui::BeginCombo("Hitbox", hitboxes[(int)aim->hitbox])) {
-            ImGui::Dummy(ImVec2(0, 4));
+    MenuUI::AddSpacing();
+    // Hitbox selector
+    if (ImGui::BeginCombo("Hitbox", hitboxes[(int)aim->hitbox])) {
+        ImGui::Dummy(ImVec2(0, 4));
 
-            bool changed = false;
-            for (int i = 0; i < 3; i++) {
-                ImGui::PushID(i);
+        bool changed = false;
+        for (int i = 0; i < 3; i++) {
+            ImGui::PushID(i);
 
-                bool selected = i == (int)aim->hitbox;
-                if (ImGui::Selectable(hitboxes[i], selected)) {
-                    changed = true;
-                    aim->hitbox = (HitboxType)i;
-                }
-
-                if (selected)
-                    ImGui::SetItemDefaultFocus();
-
-                ImGui::PopID();
+            bool selected = i == (int)aim->hitbox;
+            if (ImGui::Selectable(hitboxes[i], selected)) {
+                changed = true;
+                aim->hitbox = (HitboxType)i;
             }
 
-            ImGui::Dummy(ImVec2(0, 4));
+            if (selected)
+                ImGui::SetItemDefaultFocus();
 
-            ImGui::EndCombo();
-
-            if (changed)
-                ImGui::MarkItemEdited(ImGui::GetCurrentContext()->LastItemData.ID);
+            ImGui::PopID();
         }
+
+        ImGui::Dummy(ImVec2(0, 4));
+
+        ImGui::EndCombo();
+
+        if (changed)
+            ImGui::MarkItemEdited(ImGui::GetCurrentContext()->LastItemData.ID);
     }
 
-    ImGui::Dummy(ImVec2(0, 4));
+    MenuUI::AddSpacing();
     ImGui::Checkbox("D-Class as team", &aim->dclassAsTeammate);
 
-    ImGui::Dummy(ImVec2(0, 4));
+    MenuUI::AddSubSpacing();
     ImGui::Checkbox("Team kill", &aim->friendlyFire);
 
-    ImGui::Dummy(ImVec2(0, 4));
+    MenuUI::AddSpacing();
     ImGui::SliderInt("FOV", &aim->aimbotFOV, 1, 90, "%d", ImGuiSliderFlags_NoInput);
 
     ImGui::SameLine();
@@ -72,7 +71,6 @@ static void Draw_Aimbot(DRAW_ARGS) {
     if (ImGui::ColorEdit3("##fovselected", &aim->fovSelectedColor->r, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel))
         aim->fovSelectedColor->UpdateBrushes();
 }
-
 static void Draw_Recoil(DRAW_ARGS) {
     static RecoilReducer* reducer = FeatureManager::GetFeature<RecoilReducer>();
 
@@ -82,9 +80,9 @@ static void Draw_Recoil(DRAW_ARGS) {
     if (!reducer->IsActive)
         ImGui::BeginDisabled();
 
-    ImGui::Dummy(ImVec2(0, 4));
+    MenuUI::AddSpacing();
     ImGui::Checkbox("No Recoil", &reducer->noRecoil);
-    ImGui::Dummy(ImVec2(0, 4));
+    MenuUI::AddSubSpacing();
     if (reducer->noRecoil)
         ImGui::BeginDisabled();
     ImGui::SliderFloat("Reduction", &reducer->reduction, 1, 10, "%.3f", ImGuiSliderFlags_NoInput);

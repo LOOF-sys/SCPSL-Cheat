@@ -766,7 +766,7 @@ void ImGui::CKeybind(Keybind* kb) {
     if (kb->IsStateWindowOpen = BeginPopup("statewindow")) {
         Dummy(ImVec2(0, style.PopupRounding));
 
-        if (ListBox("##states", (int*)&kb->KeyState, keybindStates, 3))
+        if (ListBox("##states", (int*)&kb->KeyState, keybindStates, kb->DisableAlways ? 2 : 3))
             ImGui::CloseCurrentPopup();
 
         Dummy(ImVec2(0, style.PopupRounding));

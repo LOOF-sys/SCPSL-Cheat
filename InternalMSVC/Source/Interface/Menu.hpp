@@ -13,4 +13,11 @@ namespace MenuUI {
 	__forceinline void AddStreamProofWarn() {
 		AddStreamProofWarn(ImVec2(0, 2));
 	}
+
+	__forceinline void AddSubSpacing() {
+		ImGui::Dummy(ImVec2(0, 4));
+	}
+	__forceinline void AddSpacing() {
+		ImGui::Dummy(ImVec2(0, 8));
+	}
 }

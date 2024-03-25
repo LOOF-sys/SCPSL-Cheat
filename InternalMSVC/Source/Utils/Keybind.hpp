@@ -156,6 +156,7 @@ public:
 
 	bool IsRebinding = false;
 	bool IsStateWindowOpen = false;
+	bool DisableAlways = false;
 	fOnStateChange OnStateChangeFunc = nullptr;
 	KeybindState KeyState = KeybindState::KS_Hold; // The type the keybind uses
 

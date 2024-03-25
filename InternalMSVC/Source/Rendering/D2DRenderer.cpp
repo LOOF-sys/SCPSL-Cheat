@@ -66,12 +66,17 @@ bool D2DRenderer::InitD2D() {
 		return false;
 	}
 
-	FeatureView::Init();
+	FeatureManager::InvokeD2DInit();
+	if (!FeatureView::FVInit())
+		return false;
 
 	return true;
 }
 void D2DRenderer::DestroyD2D() {
-	FeatureView::Destroy();
+	FeatureView::FVDestroy();
+	FeatureManager::InvokeD2DDestroy();
+
+	ClearFormatCache();
 
 	if (m_d2dWriteFactory) {
 		m_d2dWriteFactory->Release();
@@ -110,9 +115,7 @@ void D2DRenderer::CreateSwapResources(IDXGISwapChain* swap, ID3D11RenderTargetVi
 	}
 
 	auto crt = GetCustom();
-	// Init features first
-	//PlayerESP::InitResources();
-
+	FeatureManager::InvokeRTInit(crt);
 	FeatureView::InitResources(crt);
 }
 
@@ -132,6 +135,9 @@ bool D2DRenderer::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	auto crt = GetCustom();
 	FeatureView::Render(crt, W, H);
 
+	// Render features here
+	Aimbot::Render(crt, W, H);
+
 	if (m_d2dRenderTarget->EndDraw() == D2DERR_RECREATE_TARGET) {
 		m_d2dRenderTarget->Release();
 		m_d2dRenderTarget = nullptr;
@@ -143,8 +149,7 @@ bool D2DRenderer::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 
 void D2DRenderer::DestroySwapResources() {
 	FeatureView::DestroyResources();
-	//PlayerESP::DestroyResources();
-	// Destroy features last
+	FeatureManager::InvokeRTDestroy();
 
 	if (m_d2dRenderTarget) {
 		m_d2dRenderTarget->Release();
