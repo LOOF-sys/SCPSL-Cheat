@@ -23,7 +23,7 @@ public:
 	__forceinline void RemoveGradientLink();
 
 	// Used for getting the D2D brush of the color
-	virtual ID2D1SolidColorBrush* GetBrush(CustomRenderTarget* rt);
+	virtual ID2D1SolidColorBrush* GetBrush(ID2D1RenderTarget* rt);
 	virtual void UpdateBrushes();
 
 	void InvalidateBrushes(bool invalidateOwn = true);
@@ -49,6 +49,6 @@ public:
 	__forceinline D2D1_COLOR_F ToD2D() override;
 	__forceinline ImVec4 ToImGui() override;
 
-	ID2D1SolidColorBrush* GetBrush(CustomRenderTarget* rt) override;
+	ID2D1SolidColorBrush* GetBrush(ID2D1RenderTarget* rt) override;
 	void UpdateBrushes() override;
 };

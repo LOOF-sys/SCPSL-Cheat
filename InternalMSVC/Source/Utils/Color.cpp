@@ -75,7 +75,7 @@ __forceinline void HSVHelper(float h, float s, float v, float* r, float* g, floa
 		}
 	}
 }
-ID2D1SolidColorBrush* BrushHelper(CustomRenderTarget* rt, Color* c) {
+ID2D1SolidColorBrush* BrushHelper(ID2D1RenderTarget* rt, Color* c) {
 	ID2D1SolidColorBrush* scb = nullptr;
 	HRESULT res = rt->CreateSolidColorBrush(c->ToD2D(), &scb);
 	if (FAILED(res))
@@ -128,7 +128,7 @@ __forceinline void Color::RemoveGradientLink() {
 	m_pGradientBrush = nullptr;
 }
 
-ID2D1SolidColorBrush* Color::GetBrush(CustomRenderTarget* rt) {
+ID2D1SolidColorBrush* Color::GetBrush(ID2D1RenderTarget* rt) {
 	if (m_pBrush)
 		return m_pBrush;
 
@@ -199,7 +199,7 @@ __forceinline ImVec4 Color32::ToImGui() {
 	return ImVec4(c.r, c.g, c.b, c.a);
 }
 
-ID2D1SolidColorBrush* Color32::GetBrush(CustomRenderTarget* rt) {
+ID2D1SolidColorBrush* Color32::GetBrush(ID2D1RenderTarget* rt) {
 	if (m_pBrush)
 		return m_pBrush;
 
