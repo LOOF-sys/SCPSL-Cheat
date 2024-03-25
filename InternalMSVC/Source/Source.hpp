@@ -26,6 +26,20 @@
 #define Rad2Deg (180/PI)
 
 float Clamp(float val, float min, float max);
+constexpr uint64_t hashWideString(const wchar_t* str) {
+    uint64_t hash = 0x811c9dc5;
+
+    while (*str) {
+        char c1 = (char)*str;
+        char c2 = (char)*(((char*)str) + 1);
+        str++;
+
+        hash ^= (c1 ^ c2);
+        hash *= 0x1000193;
+    }
+
+    return hash;
+}
 
 #pragma region Direct X
 
@@ -110,6 +124,7 @@ float Clamp(float val, float min, float max);
 #pragma endregion
 
 #include "Rendering/DXManager.hpp"
+#include "Rendering/CustomRenderTarget.hpp"
 #include "Rendering/D2DRenderer.hpp"
 
 #include "Globals.hpp"
@@ -117,7 +132,6 @@ float Clamp(float val, float min, float max);
 
 // Utils
 #include "Utils/Functions.hpp"
-#include "Utils/DXUtils.hpp"
 #include "Utils/Memory.hpp"
 #include "Utils/Mouse.hpp"
 #include "Utils/Keybind.hpp"

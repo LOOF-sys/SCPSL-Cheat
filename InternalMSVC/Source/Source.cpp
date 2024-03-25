@@ -144,6 +144,16 @@ DWORD WINAPI MainThread(ThreadData* thData) {
         return TRUE;
     }
 
+    if (!D2DRenderer::InitD2D()) {
+#if !PRODUCTION
+        logger->Error("[D2DInit]: Failed");
+#else
+        logger->Error("Err: 0x8");
+#endif
+        RtlExitUserProcess(0);
+        return TRUE;
+    }
+
     MenuUI::Init();
     //ExplorerUI::Init();
 
@@ -152,15 +162,13 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     Callbacks::InitImGui();
 
     DXManager::AddCallback(DXManager::PRESENT, PanicPresent);
-    DXManager::AddCallback(DXManager::PRESENT, D2DUtils::D2DPresent);
+    DXManager::AddCallback(DXManager::PRESENT, D2DRenderer::Present);
     DXManager::AddCallback(DXManager::PRESENT, Callbacks::ImGuiPresent);
 
     DXManager::AddCallback(DXManager::WNDPROC, Callbacks::ImGuiWndProc);
-    //DXManager::AddCallback(DXManager::WNDPROC, D2DUtils::D2DWndProc);
     DXManager::AddCallback(DXManager::WNDPROC, Keybind::onWndProc);
 
     DXManager::AddCallback(DXManager::CREATE_D3D_RESOURCES, Callbacks::ImGuiD3DCreate);
-    DXManager::AddCallback(DXManager::CREATE_D3D_RESOURCES, MenuUI::D3DInit);
     DXManager::AddCallback(DXManager::CREATE_SWAP_RESOURCES, D2DRenderer::CreateSwapResources);
 
     DXManager::AddCallback(DXManager::DESTROY_D3D_RESOURCES, Callbacks::ImGuiD3DDestroy);
