@@ -105,9 +105,6 @@
     <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Utils\D2DUtils.cpp">
-      <Filter>Zdrojové soubory</Filter>
-    </ClCompile>
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
@@ -240,6 +237,9 @@
     <ClCompile Include="Source\Rendering\D2DRenderer.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Rendering\CustomRenderTarget.cpp">
+      <Filter>Zdrojové soubory</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Source.hpp">
@@ -282,9 +282,6 @@
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
     <ClInclude Include="Source\Logger.hpp">
-      <Filter>Hlavičkové soubory</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Utils\DXUtils.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
     <ClInclude Include="Libraries\imgui\imconfig.h">
@@ -513,6 +510,9 @@
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
     <ClInclude Include="Source\Rendering\D2DRenderer.hpp">
+      <Filter>Hlavičkové soubory</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Rendering\CustomRenderTarget.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
   </ItemGroup>

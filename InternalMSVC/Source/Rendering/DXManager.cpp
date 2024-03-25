@@ -754,11 +754,17 @@ cprop(bool, DXManager::, UseOverlay, m_bUseOverlay) {
 				MH_DisableHook(resize);
 			}
 
-			ExecCallbacks(cbSwapDestroy, fDestroySwapRersources, ());
-			ExecCallbacks(cbD3DDestroy, fDestroyD3DResources, ());
-
 			while (!m_bFinishedRendering)
 				Sleep(1);
+
+			ExecCallbacks(cbSwapDestroy, fDestroySwapRersources, ());
+
+			if (m_HookRenderTarget) {
+				m_HookRenderTarget->Release();
+				m_HookRenderTarget = nullptr;
+			}
+
+			ExecCallbacks(cbD3DDestroy, fDestroyD3DResources, ());
 		}
 
 		m_bUseOverlay = true;
