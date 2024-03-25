@@ -366,6 +366,49 @@ SKIP_TARGET_TEXT:
 	);
 	D2D1_ELLIPSE circle = D2D1::Ellipse(center, lastRadius, lastRadius);
 	rt->DrawEllipse(circle, col->GetBrush(rt));
+
+#if !PRODUCTION
+	if (myInst->debugMode) {
+#define DEBUG_SIZE 15.f
+		Vector3 s = start->spos;
+		Vector3 e = end->spos;
+		Vector3 a = angle->spos;
+		if (s.z < 0 && e.z < 0)
+			return;
+
+		if (s.z < 0) {
+			s.x = w - s.x;
+			s.y = h - s.y;
+		}
+		if (e.z < 0) {
+			e.x = w - e.x;
+			e.y = h - e.y;
+		}
+
+		D2D1_POINT_2F p = D2D1::Point2F(s.x, h - s.y);
+		D2D1_POINT_2F p2 = D2D1::Point2F(e.x, h - e.y);
+		D2D1_POINT_2F p3 = D2D1::Point2F(a.x, h - a.y);
+
+		rt->DrawLine(p, p2, col->GetBrush(rt), 2);
+		if (s.z > e.z) {
+			if (s.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
+			if (e.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
+		}
+		else {
+			if (e.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p2, DEBUG_SIZE, DEBUG_SIZE), endCol->GetBrush(rt));
+			if (s.z > 0)
+				rt->FillEllipse(D2D1::Ellipse(p, DEBUG_SIZE, DEBUG_SIZE), startCol->GetBrush(rt));
+		}
+
+		if (a.z > 0) {
+			rt->DrawLine(p, p3, angleCol->GetBrush(rt));
+			rt->DrawEllipse(D2D1::Ellipse(p3, DEBUG_SIZE, DEBUG_SIZE), angleCol->GetBrush(rt), 3);
+		}
+	}
+#endif // !PRODUCTION
 }
 
 void Aimbot::RTDestroy() {
@@ -373,6 +416,12 @@ void Aimbot::RTDestroy() {
 		fovColor->InvalidateBrushes();
 	if (fovSelectedColor)
 		fovSelectedColor->InvalidateBrushes();
+	if (angleCol)
+		angleCol->InvalidateBrushes();
+	if (startCol)
+		startCol->InvalidateBrushes();
+	if (endCol)
+		endCol->InvalidateBrushes();
 }
 void Aimbot::D2DDestroy() {
 	RTDestroy();
