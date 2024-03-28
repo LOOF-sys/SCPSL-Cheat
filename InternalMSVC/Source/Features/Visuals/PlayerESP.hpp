@@ -9,6 +9,7 @@ public:
 	void Start() override;
 	void Update() override;
 	void UpdateWithPlr(FT_UpdateData, bool) override;
+	void OnDisconnect() override;
 	void OnDisable() override;
 
 	bool D2DInit() override;
