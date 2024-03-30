@@ -6,6 +6,11 @@ public:
 		return L"MPFuckery";
 	}
 
+	void Init() override {
+		Config::AddEntry(hashWideString(L"Distortion_active"), &IsActive);
+		Config::AddEntry(hashWideString(L"Distortion_amount"), &Multiplier);
+	}
+
 	void OnVoice(float* frames, int fcnt, int channels, bool started) override;
 
 	float Multiplier = 1.5f;

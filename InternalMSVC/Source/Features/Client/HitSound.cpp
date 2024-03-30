@@ -18,6 +18,8 @@ void __fastcall hkPlayHitmark(float size) {
 void HitSound::Start() {
 	myInst = this;
 
+	Config::AddEntry(hashWideString(L"HitSound"), &IsActive);
+
 	ResourceFolder* sounds = bundler->GetFolder("Sounds");
 	tempSound = sounds->GetFile("hitsound.wav");
 

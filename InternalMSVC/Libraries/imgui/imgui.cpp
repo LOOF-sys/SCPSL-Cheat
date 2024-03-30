@@ -9296,6 +9296,14 @@ ImVec2 ImGui::CalcItemSize(ImVec2 size, float default_w, float default_h)
     return size;
 }
 
+ImVec2 ImGui::CalcButtonSize(const char* label) {
+    ImGuiContext& g = *GImGui;
+    const ImGuiStyle& style = g.Style;
+    const ImVec2 label_size = CalcTextSize(label, NULL, true);
+
+    return CalcItemSize(ImVec2(0, 0), label_size.x + style.FramePadding.x * 2.0f, label_size.y + style.FramePadding.y * 2.0f);
+}
+
 float ImGui::GetTextLineHeight()
 {
     ImGuiContext& g = *GImGui;

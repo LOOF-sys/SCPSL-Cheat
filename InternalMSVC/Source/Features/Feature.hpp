@@ -51,8 +51,6 @@ public:
 	static void InvalidateColors();
 	void SetToggle(bool tgl) {
 		IsActive = tgl;
-		if (m_bptrInternal)
-			*m_bptrInternal = tgl;
 
 		if (IsActive)
 			OnEnable();
@@ -69,7 +67,4 @@ public:
 protected:
 	static Color* TeamToColor(ETeam t);
 	static bool IsFriendly(ETeam myTeam, ETeam pTeam, bool dclassAsTeam = false);
-
-	// This should be used for faster <IsActive> access
-	bool* m_bptrInternal = nullptr;
 };

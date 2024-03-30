@@ -147,7 +147,7 @@ public:
 	static Keybind* CreateKeybind(const char* alias, int key, KeybindState state, bool defActivation = false);
 
 	static const char* KeyToStringStatic(int key); // Converts the Key enum to a name
-	const char* KeyToString() { return Keybind::KeyToStringStatic(m_iKey); } // Does the same thing as the above
+	const char* KeyToString() { return Keybind::KeyToStringStatic(Key); } // Does the same thing as the above
 	const char* StateToString();
 	const char* GetAlias();
 
@@ -159,6 +159,7 @@ public:
 	bool DisableAlways = false;
 	fOnStateChange OnStateChangeFunc = nullptr;
 	KeybindState KeyState = KeybindState::KS_Hold; // The type the keybind uses
+	int Key = 0; // The key used in this keybind
 
 private:
 	Keybind(const char* alias, int key, KeybindState state, bool defValue); // Creates a new keybind
@@ -170,7 +171,6 @@ private:
 	static std::vector<Keybind*> m_keybinds; // a track list for the keybinds
 
 	const char* m_sAlias = nullptr; // Alias used for configs
-	int m_iKey = 0; // The key used in this keybind
 	int m_iPrevKey = 0; // The key used for this keybind before the latest change
 
 	bool* m_bpLinkTarget = nullptr; // The link target to use

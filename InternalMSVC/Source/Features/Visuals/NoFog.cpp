@@ -4,6 +4,8 @@ static NoFog* myInst = nullptr;
 static Il2CppWrapClass* klass = nullptr;
 static Il2CppWrapField* instFld = nullptr;
 
+#pragma region Functions
+
 __forceinline void RemoveFog() {
 	if (!klass)
 		return;
@@ -26,9 +28,17 @@ __forceinline void RemoveFog() {
 
 	inst->GetGameObject()->SetActive(false);
 }
+static void __stdcall OnConfigLoaded() {
+	myInst->SetToggle(myInst->IsActive);
+}
+
+#pragma endregion
+
 
 void NoFog::Start() {
 	myInst = this;
+
+	Config::AddEntry(hashWideString(L"NoFog"), &IsActive, OnConfigLoaded);
 
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)

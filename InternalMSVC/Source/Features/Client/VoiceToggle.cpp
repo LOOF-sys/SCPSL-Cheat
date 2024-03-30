@@ -39,6 +39,11 @@ void VoiceToggle::Start() {
 
 	keybind = Keybind::CreateKeybind("voicetoggle", Keybind::Keys::NumNine, Keybind::KS_Toggle);
 	keybind->LinkTo(&secondCheck);
+
+	Config::AddEntry(hashWideString(L"VoiceToggle_active"), &IsActive);
+	Config::AddEntry(hashWideString(L"VoiceToggle_spec"), &disableInSpect);
+
+	//Config::AddKeybindEntry(hashWideString(L"VoiceToggle_key"), keybind);
 }
 void VoiceToggle::Update() {
 	if (myReferenceHub && _g->IsConnected)

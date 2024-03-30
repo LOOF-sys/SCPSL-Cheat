@@ -47,6 +47,9 @@ static wchar_t* CreateNick(Il2CppWrapString* name, Il2CppWrapString* role, size_
 
 void PlayerList::Start() {
 	myInst = this;
+
+	Config::AddEntry(hashWideString(L"PlayerList_active"), &IsActive);
+	Config::AddEntry(hashWideString(L"PlayerList_antifilm"), &antiFilmMaker);
 }
 void PlayerList::Update() {
 	if (!IsActive || !_g->IsConnected)

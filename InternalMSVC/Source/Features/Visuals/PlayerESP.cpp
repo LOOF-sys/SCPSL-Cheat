@@ -61,6 +61,8 @@ void PlayerESP::Start() {
 	sizeBuffer = (char*)malloc(SIZEBUFFER_SIZE);
 
 	CallUpdatePlrs = true;
+
+	Config::AddEntry(hashWideString(L"PlayerESP"), &IsActive);
 }
 void PlayerESP::Update() {
 	for (std::map<ReferenceHub*, ESPData*>::iterator it = oldData.begin(); it != oldData.end(); it++) {

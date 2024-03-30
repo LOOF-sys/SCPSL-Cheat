@@ -22,6 +22,8 @@ void Noclip::Start() {
 
 	myInst = this;
 
+	Config::AddKeybindEntry(hashWideString(L"Noclip_key"), keybind);
+
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)
 		return;
@@ -51,24 +53,5 @@ void Noclip::Start() {
 #else
 		logger->Error((std::string("[0x2_4]: 0x2 - ") + MH_StatusToString(status)).c_str());
 #endif // !PRODUCTION
-
-}
-
-void Noclip::OnEnable() {
-	if (!ptrMethod) {
-		Start();
-
-		if (!ptrMethod) {
-#if !PRODUCTION
-			logger->Error("[AFSHasFlag]: Prob doesn't exist");
-#else
-			logger->Error("[0x2_4]: 0x3");
-#endif // !PRODUCTION
-
-			return;
-		}
-	}
-}
-void Noclip::OnDisable() {
 
 }

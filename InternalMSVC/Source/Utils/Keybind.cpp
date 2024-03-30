@@ -290,7 +290,7 @@ const char* Keybind::KeyToStringStatic(int key) {
 // ctor
 Keybind::Keybind(const char* alias, int key, KeybindState state, bool defValue) {
 	m_sAlias = alias;
-	m_iKey = key;
+	Key = key;
 	KeyState = state;
 
 	if (state == KS_Toggle) {
@@ -331,13 +331,13 @@ bool Keybind::IsKeybindActive() {
 
 void Keybind::KeybindUpdate(int key, bool keyDown) {
 	if (IsRebinding) {
-		m_iKey = key;
+		Key = key;
 
 		IsRebinding = false;
 		return;
 	}
 
-	if (m_iKey != key)
+	if (Key != key)
 		return; // Skip the state checks as its not for this key
 
 	switch (KeyState)

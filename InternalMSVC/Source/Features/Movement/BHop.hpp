@@ -8,6 +8,8 @@ public:
 
 	void Start() override {
 		UsesUnityInput = true;
+
+		Config::AddEntry(hashWideString(L"BHop"), &IsActive);
 	}
 	void Update() override;
 

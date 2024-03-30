@@ -1,5 +1,7 @@
 #include "../../Source.hpp"
 
+#pragma region Types & Denitions
+
 struct RecoilSettings {
 public:
 	float AnimTime;
@@ -11,9 +13,23 @@ public:
 
 typedef void(__fastcall* fCtor)(Il2CppObject*, RecoilSettings, Il2CppObject*, float);
 
-RecoilReducer* myInst = nullptr;
-fCtor ptrMethod = nullptr;
-fCtor oCtor = nullptr;
+#pragma endregion
+#pragma region Variables
+
+static RecoilReducer* myInst = nullptr;
+
+static fCtor ptrMethod = nullptr;
+static fCtor oCtor = nullptr;
+
+#pragma endregion
+#pragma region Functions
+
+static void __stdcall OnConfigLoaded() {
+	myInst->SetToggle(myInst->IsActive);
+}
+
+#pragma endregion
+#pragma region Hooks
 
 void __fastcall hkCtor(Il2CppObject* self, RecoilSettings settings, Il2CppObject* weapon, float scale) {
 	if (!myInst || !myInst->IsActive) {
@@ -29,6 +45,9 @@ void __fastcall hkCtor(Il2CppObject* self, RecoilSettings settings, Il2CppObject
 	oCtor(self, settings, weapon, scale);
 }
 
+#pragma endregion
+
+
 bool valLastPull = false;
 bool RecoilReducer::StatusUpdated() {
 	bool val = valLastPull;
@@ -40,6 +59,10 @@ bool RecoilReducer::StatusUpdated() {
 void RecoilReducer::Start() {
 	myInst = this;
 
+	Config::AddEntry(hashWideString(L"NoRecoil_active"), &IsActive);
+	Config::AddEntry(hashWideString(L"NoRecoil_norec"), &noRecoil);
+	Config::AddEntry(hashWideString(L"NoRecoil_reduction"), &reduction);
+		
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)
 		return;

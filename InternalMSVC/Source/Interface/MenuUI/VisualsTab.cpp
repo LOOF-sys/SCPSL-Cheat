@@ -107,16 +107,16 @@ void VisualsTab::Draw(DRAW_ARGS) {
 	switch (selectedTab)
 	{
 	case 0:
-		Draw_World(draw, pos, size);
+		Draw_World(draw, pos, size, csize);
 		break;
 	case 1:
-		Draw_ESP(draw, pos, size);
+		Draw_ESP(draw, pos, size, csize);
 		break;
 	case 2:
-		Draw_Chams(draw, pos, size);
+		Draw_Chams(draw, pos, size, csize);
 		break;
 	case 3:
-		Draw_Misc(draw, pos, size);
+		Draw_Misc(draw, pos, size, csize);
 		break;
 	}
 }

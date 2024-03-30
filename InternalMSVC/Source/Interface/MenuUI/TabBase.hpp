@@ -1,6 +1,6 @@
 #pragma once
 
-#define DRAW_ARGS ImDrawList* draw, ImVec2 pos, ImVec2 size
+#define DRAW_ARGS ImDrawList* draw, ImVec2 pos, ImVec2 size, ImVec2 csize
 
 class Tab {
 public:

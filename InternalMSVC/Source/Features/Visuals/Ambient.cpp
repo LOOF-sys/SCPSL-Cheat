@@ -15,6 +15,9 @@ void Ambient::Start() {
 	keybind->LinkTo(&IsActive);
 
 	myInst = this;
+
+	Config::AddEntry(hashWideString(L"Ambient_active"), &IsActive);
+	Config::AddKeybindEntry(hashWideString(L"Ambient_key"), keybind);
 	
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)
@@ -46,26 +49,4 @@ void Ambient::Start() {
 		logger->Error((std::string("[0x2_5]: 0x2 - ") + MH_StatusToString(status)).c_str());
 #endif // !PRODUCTION
 
-}
-
-void Ambient::OnEnable() {
-	if (!ptrMethod) {
-		Start();
-
-		if (!ptrMethod) {
-#if !PRODUCTION
-			logger->Error("[FpcAmbient]: Prob doesn't exist");
-#else
-			logger->Error("[0x2_5]: 0x3");
-#endif // !PRODUCTION
-
-			return;
-		}
-	}
-}
-void Ambient::OnDisable() {
-	/*if (!ptrMethod)
-		return;
-
-	MH_DisableHook(ptrMethod);*/
 }

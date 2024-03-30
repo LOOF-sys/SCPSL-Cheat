@@ -3,6 +3,9 @@
 extern "C" void DebugException();
 
 size_t Functions::strlen(char* str, size_t max) {
+	if (!str)
+		return 0;
+
 	for (size_t i = 0; i < max; i++)
 		if (!str[i])
 			return i;
@@ -10,6 +13,9 @@ size_t Functions::strlen(char* str, size_t max) {
 	return max;
 }
 size_t Functions::wstrlen(wchar_t* str, size_t max) {
+	if (!str)
+		return 0;
+
 	for (size_t i = 0; i < max; i++)
 		if (!str[i])
 			return i;

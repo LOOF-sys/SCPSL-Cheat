@@ -99,10 +99,10 @@ void CombatTab::Draw(DRAW_ARGS) {
 	switch (selectedTab)
 	{
 	case 0:
-		Draw_Aimbot(draw, pos, size);
+		Draw_Aimbot(draw, pos, size, csize);
 		break;
 	case 1:
-		Draw_Recoil(draw, pos, size);
+		Draw_Recoil(draw, pos, size, csize);
 		break;
 	}
 }

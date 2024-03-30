@@ -159,6 +159,16 @@ void Aimbot::Start() {
 	angleCol = Color32::ToNormal(0, 255, 0);
 	endCol = Color32::ToNormal(0, 0, 255);
 
+	Config::AddEntry(hashWideString(L"Aimbot_active"), &IsActive);
+	Config::AddKeybindEntry(hashWideString(L"Aimbot_key"), aimbotKey);
+	Config::AddEntry(hashWideString(L"Aimbot_fov"), &aimbotFOV);
+	Config::AddEntry(hashWideString(L"Aimbot_dclassteam8"), &dclassAsTeammate);
+	Config::AddEntry(hashWideString(L"Aimbot_ff"), &friendlyFire);
+	Config::AddEntry(hashWideString(L"Aimbot_silent"), &silentAim);
+	Config::AddEntry<int>(hashWideString(L"Aimbot_hitbox"), (int*)&hitbox);
+	Config::AddColorEntry(hashWideString(L"Aimbot_fovCol"), fovColor);
+	Config::AddColorEntry(hashWideString(L"Aimbot_fovColSelected"), fovSelectedColor);
+
 #pragma region Hooking Transform::forward
 
 	Il2CppWrapImage* eu = i2c_ctx->GetImage(I2CHS(IMG_UECore));

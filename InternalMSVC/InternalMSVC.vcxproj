@@ -198,6 +198,7 @@
     <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp" />
     <ClCompile Include="Source\Features\Visuals\PlayerList.cpp" />
     <ClCompile Include="Source\Features\Visuals\ShowExits.cpp" />
+    <ClCompile Include="Source\Interface\MenuUI\ConfigTab.cpp" />
     <ClCompile Include="Source\Rendering\CustomRenderTarget.cpp" />
     <ClCompile Include="Source\Rendering\D2DRenderer.cpp" />
     <ClCompile Include="Source\Rendering\DXManager.cpp" />
@@ -232,6 +233,7 @@
     <ClCompile Include="Source\Spoofer\Spoofer.cpp" />
     <ClCompile Include="Source\Utils\Callbacks.cpp" />
     <ClCompile Include="Source\Utils\Color.cpp" />
+    <ClCompile Include="Source\Utils\Config.cpp" />
     <ClCompile Include="Source\Utils\Functions.cpp" />
     <ClCompile Include="Source\Utils\Keybind.cpp" />
     <ClCompile Include="Source\Utils\Memory.cpp" />
@@ -259,6 +261,7 @@
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Source\build.h" />
     <ClInclude Include="Source\Bundled\FileBundlerOutput.h" />
+    <ClInclude Include="Source\Utils\Config.hpp" />
     <ClInclude Include="Source\Features\AudioFeature.hpp" />
     <ClInclude Include="Source\Features\AudioManager.hpp" />
     <ClInclude Include="Source\Features\Audio\MicFakecrash.hpp" />
@@ -281,6 +284,7 @@
     <ClInclude Include="Source\Features\Visuals\PlayerList.hpp" />
     <ClInclude Include="Source\Features\Visuals\ShowExits.hpp" />
     <ClInclude Include="Source\Globals.hpp" />
+    <ClInclude Include="Source\Interface\MenuUI\ConfigTab.hpp" />
     <ClInclude Include="Source\Rendering\CustomRenderTarget.hpp" />
     <ClInclude Include="Source\Rendering\D2DRenderer.hpp" />
     <ClInclude Include="Source\Rendering\DXManager.hpp" />

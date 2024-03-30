@@ -19,6 +19,10 @@ void MicFakecrash::Init() {
 	txtColor = new Color32(170, 80, 230);
 
 	myInst = this;
+
+	Config::AddEntry(hashWideString(L"FakeCrash_active"), &IsActive);
+	Config::AddEntry(hashWideString(L"FakeCrash_buffers"), &buffersCnt);
+	Config::AddKeybindEntry(hashWideString(L"FakeCrash_key"), activateKey);
 }
 
 static bool isInside = false;

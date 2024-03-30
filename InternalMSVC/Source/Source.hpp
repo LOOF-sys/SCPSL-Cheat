@@ -8,7 +8,7 @@
 
 // Major Minor
 #define VERSION_WITHOUT_BUILD "1.0"
-#define PRODUCTION 1
+#define PRODUCTION 0
 
 #include <Windows.h>
 #include <assert.h>
@@ -24,6 +24,7 @@
 #define PI 3.14159265359
 #define Deg2Rad (PI/180)
 #define Rad2Deg (180/PI)
+#define RGBAToNormal(r, g, b, a) r / 255.f, g / 255.f, b / 255.f, a / 255.f
 
 float Clamp(float val, float min, float max);
 constexpr uint64_t hashWideString(const wchar_t* str) {
@@ -138,6 +139,7 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 #include "Utils/Color.hpp"
 #include "Utils/XAudioUtils.hpp"
 #include "Utils/ImGuiCallbacks.hpp"
+#include "Utils/Config.hpp"
 
 // Spoofer
 #include "Spoofer/Spoofer.hpp"

@@ -1,4 +1,10 @@
 -----------------------------------------
+General Info
+-----------------------------------------
+If you change the config reg value please update it in the cleaner
+Current path to the reg key: HKCU\SOFTWARE\ZaJedna
+
+-----------------------------------------
 TODO
 -----------------------------------------
 Remove "Warning" text and make ImGui items yellow and add a tooltip to it

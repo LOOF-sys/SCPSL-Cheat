@@ -1,17 +1,42 @@
 #include "../../Source.hpp"
 
-typedef bool(__fastcall* fPlayerInHurtRange)(void* self, GameObject* plr);
-bool m_bIsActive = false;
-fPlayerInHurtRange ptrMethod = nullptr;
-fPlayerInHurtRange oPIHR = nullptr;
+#pragma region Types & Defitions
 
-bool __fastcall hkPlayerInHurtRange(void* self, GameObject* plr) {
-	// this only exists just as a fallback incase someone needs to be extra careful
-	return m_bIsActive ? false : oPIHR(self, plr);
+typedef bool(__fastcall* fPlayerInHurtRange)(void* self, GameObject* plr);
+
+#pragma endregion
+#pragma region Variables
+
+static Electrician* myInst = nullptr;
+
+static fPlayerInHurtRange ptrMethod = nullptr;
+static fPlayerInHurtRange oPIHR = nullptr;
+
+#pragma endregion
+#pragma region Functions
+
+static void OnConfigLoaded() {
+	myInst->SetToggle(myInst->IsActive);
 }
 
+#pragma endregion
+#pragma region Hooks
+
+static bool __fastcall hkPlayerInHurtRange(void* self, GameObject* plr) {
+	if (!myInst || !myInst->IsActive)
+		return oPIHR(self, plr);
+
+	// this only exists just as a fallback incase someone needs to be extra careful
+	return myInst->IsActive ? false : oPIHR(self, plr);
+}
+
+#pragma endregion
+
+
 void Electrician::Start() {
-	m_bptrInternal = &m_bIsActive;
+	myInst = this;
+
+	Config::AddEntry(hashWideString(L"Electrician"), &IsActive, OnConfigLoaded);
 
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)
@@ -32,7 +57,6 @@ void Electrician::Start() {
 #else
 		logger->Error("[0x2_0]: 0x1");
 #endif // !PRODUCTION
-
 	}
 }
 

@@ -78,6 +78,8 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 #endif // !PRODUCTION
     }
 
+    Config::InitReg();
+
     while (!Functions::GetModuleHandleW(L"GameAssembly.dll"))
         Sleep(10);
 
@@ -160,6 +162,8 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     panicKey = Keybind::CreateKeybind("Panic", Keybind::Keys::O, Keybind::KS_Toggle);
     panicKey->OnStateChangeFunc = ChangeStatePanicKey;
     panicKey->DisableAlways = true;
+
+    Config::AddKeybindEntry(hashWideString(L"PanicKey"), panicKey);
 
     Callbacks::InitImGui();
 

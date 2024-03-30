@@ -41,10 +41,10 @@ void AudioTab::Draw(DRAW_ARGS) {
 	switch (selectedTab)
 	{
 	case 0:
-		Draw_General(draw, pos, size);
+		Draw_General(draw, pos, size, csize);
 		break;
 	case 1:
-		Draw_Misc(draw, pos, size);
+		Draw_Misc(draw, pos, size, csize);
 		break;
 	}
 }
