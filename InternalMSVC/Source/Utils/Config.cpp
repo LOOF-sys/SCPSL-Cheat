@@ -390,7 +390,7 @@ bool Config::LoadConfig(char* name) {
 #if !PRODUCTION
 		logger->Warn("Config file was not read fully!");
 #else
-		logger->Warn("Err: 0xcf9")
+		logger->Warn("Err: 0xcf9");
 #endif // !PRODUCTION
 	}
 

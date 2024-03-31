@@ -184,9 +184,11 @@ void ConfigTab::Draw(DRAW_ARGS) {
 		else SetStatusFor(&m_DeleteStatus, OperationStatus_Error);
 	}
 
+#if !PRODUCTION
 	MenuUI::AddSpacing();
 
 	ImGui::Checkbox("DirSet", &Config::IsDirectorySet);
 	ImGui::Checkbox("RegSet", &Config::IsRegDirSet);
 	ImGui::Checkbox("IsOpen", &Config::IsRegOpened);
+#endif // !PRODUCTION
 }

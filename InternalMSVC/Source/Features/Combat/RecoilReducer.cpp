@@ -59,7 +59,7 @@ bool RecoilReducer::StatusUpdated() {
 void RecoilReducer::Start() {
 	myInst = this;
 
-	Config::AddEntry(hashWideString(L"NoRecoil_active"), &IsActive);
+	Config::AddEntry(hashWideString(L"NoRecoil_active"), &IsActive, OnConfigLoaded);
 	Config::AddEntry(hashWideString(L"NoRecoil_norec"), &noRecoil);
 	Config::AddEntry(hashWideString(L"NoRecoil_reduction"), &reduction);
 		
