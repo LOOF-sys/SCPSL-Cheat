@@ -344,14 +344,15 @@ public:
 	}
 	template<typename T>
 	__forceinline T GetValueAs(Il2CppObject* inst) {
-		T val = 0;
+		T val;
+		memset(&val, 0, sizeof(T));
 		GetValue(inst, &val);
 
 		return val;
-		/*size_t val = 0;
+		/*T val = 0;
 		GetValue(inst, &val);
 
-		return (T)val;*/
+		return val;*/
 	}
 };
 class Il2CppWrapProperty : public PropertyInfo {

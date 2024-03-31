@@ -4,6 +4,19 @@ General Info
 If you change the config reg value please update it in the cleaner
 Current path to the reg key: HKCU\SOFTWARE\ZaJedna
 
+Simple tut on how to find VTable index with il2cppdumper
+First way:
+1. Open Stuctures in IDA when you have loaded everything from i2cdumper
+2. Search for the given class (must be the base class) 
+3. If you see xclass_VTable open it
+4. You will see _<idx>_FuncName, if they are unnamed/unknown you must resolve the indexes your self
+Second way:
+1. Open your dumped Assembly-CSharp in dnspy
+2. Find your target class
+3. Find a class that inherits it and has an override on that function
+4. Once you find the overriden function it will have an Attribute with named value Slot
+5. Copy the slot and paste it where ever you want
+
 -----------------------------------------
 TODO
 -----------------------------------------
