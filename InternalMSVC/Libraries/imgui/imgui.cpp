@@ -9462,15 +9462,26 @@ void ImGui::EndGroup()
 }
 
 void ImGui::BeginGroupbox() {
+    ImGuiWindow* wnd = GetCurrentWindow();
+    ImGuiContext& g = *GImGui;
+
     ImGui::BeginGroup();
+    wnd->DC.CursorPos.y += g.FontSize + 4; // Padding on top and bottom
 }
 
-void ImGui::EndGroupbox(bool right) {
+void ImGui::EndGroupbox(const char* name) {
+    ImGuiContext& g = *GImGui;
+
     ImGui::EndGroup();
 
     ImVec2 min = ImGui::GetItemRectMin();
     ImVec2 max = ImGui::GetItemRectMax();
+    ImGui::GetWindowDrawList()->AddRectFilled(min, ImVec2(max.x, min.y + g.FontSize + 4), GetColorU32(ImGuiCol_TitleBg));
     ImGui::GetWindowDrawList()->AddRect(min, max, IM_COL32(60, 60, 60, 255));
+    
+    min.x += 5;
+    min.y += 2;
+    ImGui::RenderTextClipped(min, max, name, nullptr, nullptr);
 }
 
 //-----------------------------------------------------------------------------

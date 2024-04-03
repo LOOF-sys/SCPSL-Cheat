@@ -679,6 +679,7 @@ bool ImGui::ButtonBehavior(const ImRect& bb, ImGuiID id, bool* out_hovered, bool
     return pressed;
 }
 
+#include "../../Source/Source.hpp"
 bool ImGui::ButtonEx(const char* label, const ImVec2& size_arg, ImGuiButtonFlags flags)
 {
     ImGuiWindow* window = GetCurrentWindow();
@@ -720,6 +721,10 @@ bool ImGui::ButtonEx(const char* label, const ImVec2& size_arg, ImGuiButtonFlags
     //    CloseCurrentPopup();
 
     IMGUI_TEST_ENGINE_ITEM_INFO(id, label, g.LastItemData.StatusFlags);
+
+    if (pressed)
+        Callbacks::ImGuiInteraction = true;
+
     return pressed;
 }
 
@@ -728,7 +733,6 @@ bool ImGui::Button(const char* label, const ImVec2& size_arg)
     return ButtonEx(label, size_arg, ImGuiButtonFlags_None);
 }
 
-#include "../../Source/Source.hpp"
 const char* keybindStates[] = { "HOLD", "TOGGLE", "ALWAYS" };
 void ImGui::CKeybind(Keybind* kb) {
     ImGuiContext& g = *GImGui;

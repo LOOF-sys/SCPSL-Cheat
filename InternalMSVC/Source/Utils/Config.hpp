@@ -16,10 +16,12 @@ namespace Config {
 	void SetConfigDir(char* dir);
 	void SetConfigDir(wchar_t* dir);
 	char* GetConfigDir(size_t* len);
+	char*** GetConfigs(size_t* cfgs);
 
 	bool LoadConfig(char* name);
-	bool SaveConfig(char* name);
+	bool SaveConfig(char* name, bool addExt = false);
 	bool DeleteConfig(char* name);
+	void RefreshConfigs();
 
 	// This should be used for basic types
 	// Callback will be called when ptr is set

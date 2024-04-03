@@ -1,6 +1,8 @@
 #pragma once
 
 namespace Callbacks {
+	extern bool ImGuiInteraction;
+
 	void InitImGui();
 	void DestroyImGui();
 

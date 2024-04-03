@@ -1,6 +1,7 @@
 #include "../Source.hpp"
 
 #include <fstream>
+#include <filesystem>
 
 #pragma region Types & Definitons
 
@@ -40,6 +41,12 @@ static HKEY configKey = nullptr;
 static char* configDir = nullptr;
 static DWORD dirSize = 0;
 
+static bool m_bUpdatingCfgs = false;
+static size_t configCnt = 0;
+static size_t lastConfigCnt = 0;
+static char** configsList = nullptr;
+static char** lastConfigsList = nullptr;
+
 static mapType entries;
 
 #pragma endregion
@@ -71,11 +78,9 @@ void ParseColorData(byte* data, size_t len, Color* col) {
 	col->InvalidateBrushes();
 }
 void ParseKeybindData(byte* data, size_t len, Keybind* ptr) {
-	return;
-
-	size_t s = sizeof(int);
+	/*size_t s = sizeof(int);
 	ParseBasicData(data, len -= s, s, &ptr->Key);
-	ParseBasicData(data + s, len -= s, s, &ptr->KeyState);
+	ParseBasicData(data + s, len -= s, s, &ptr->KeyState);*/
 }
 
 // All allocations from these functions need to be cleared after the config has been written
@@ -104,9 +109,7 @@ byte* WriteColorData(Color* ptr, size_t* len) {
 	return data;
 }
 byte* WriteKeybindData(Keybind* ptr, size_t* len) {
-	return nullptr;
-
-	if (!ptr) {
+	/*if (!ptr) {
 		*len = 0;
 		return nullptr;
 	}
@@ -116,7 +119,9 @@ byte* WriteKeybindData(Keybind* ptr, size_t* len) {
 	memcpy(data + 1, &ptr->Key, sizeof(int));
 	memcpy(data + 1 + sizeof(int), &ptr->KeyState, sizeof(int));
 
-	return data;
+	return data;*/
+
+	return nullptr;
 }
 
 __forceinline char* AppendFilename(char* name, size_t nlen, bool addExt = false) {
@@ -307,10 +312,29 @@ char* Config::GetConfigDir(size_t* len) {
 	*len = dirSize;
 	return configDir;
 }
+char*** Config::GetConfigs(size_t* cfgs) {
+	if (!cfgs)
+		return nullptr;
+
+	while (m_bUpdatingCfgs)
+		Sleep(1);
+
+	if (configsList) {
+		*cfgs = configCnt;
+		return &configsList; // Just to avoid crashing
+	}
+
+	if (lastConfigsList) {
+		*cfgs = lastConfigCnt;
+		return &lastConfigsList; // Just to avoid crashing
+	}
+	
+	return nullptr;
+}
 
 bool Config::LoadConfig(char* name) {
 	size_t nlen = Functions::strlen(name);
-	if (nlen <= 1)
+	if (nlen <= 2)
 		return false;
 
 	if (dirSize <= 0)
@@ -399,15 +423,15 @@ bool Config::LoadConfig(char* name) {
 	delete[] path;
 	return true;
 }
-bool Config::SaveConfig(char* name) {
+bool Config::SaveConfig(char* name, bool addExt) {
 	size_t nlen = Functions::strlen(name);
-	if (nlen <= 1)
+	if (nlen <= 2)
 		return false;
 
 	if (dirSize <= 0)
 		return false;
 
-	char* path = AppendFilename(name, nlen, true);
+	char* path = AppendFilename(name, nlen, addExt);
 	std::ofstream cfg;
 	cfg.open(path, std::ios::out | std::ios::binary | std::ios::trunc);
 	if (!cfg.is_open()) {
@@ -451,7 +475,7 @@ bool Config::SaveConfig(char* name) {
 }
 bool Config::DeleteConfig(char* name) {
 	size_t nlen = Functions::strlen(name);
-	if (nlen <= 1)
+	if (nlen <= 2)
 		return false;
 
 	if (dirSize <= 0)
@@ -466,6 +490,46 @@ bool Config::DeleteConfig(char* name) {
 
 	delete[] path;
 	return true;
+}
+void Config::RefreshConfigs() {
+	if (!IsDirectorySet || dirSize <= 0)
+		return;
+
+	if (lastConfigsList) {
+		char** list = lastConfigsList;
+		lastConfigsList = nullptr;
+
+		for (size_t i = 0; i < lastConfigCnt; i++)
+			delete[] list[i];
+
+		delete[] list;
+	}
+	lastConfigsList = configsList;
+	lastConfigCnt = configCnt;
+	configsList = nullptr;
+
+	m_bUpdatingCfgs = true;
+
+	std::vector<std::string> files;
+	for (const auto& entry : std::filesystem::directory_iterator(configDir))
+		files.push_back(entry.path().filename().string());
+
+	configCnt = files.size();
+	char** tmp = new char*[configCnt];
+	for (size_t i = 0; i < configCnt; i++) {
+		std::string str = files.at(i);
+
+		size_t len = str.length();
+		char* cstr = new char[len + 1];
+		memset(cstr, 0, len + 1);
+		memcpy(cstr, str.c_str(), len);
+
+		tmp[i] = cstr;
+	}
+
+	configsList = tmp;
+
+	m_bUpdatingCfgs = false;
 }
 
 //TODO: If the hash already exists, check if its a config loaded before the entry was added

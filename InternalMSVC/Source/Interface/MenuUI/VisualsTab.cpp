@@ -64,11 +64,11 @@ static void Draw_Misc(DRAW_ARGS) {
 
 	// Renderer picker
 	{
+		bool hideOverlay = DXManager::GetHideOverlay();
+
 		ImGui::BeginGroupbox();
 
 		ImGui::Dummy(ImVec2(0, 5));
-
-		bool hideOverlay = DXManager::GetHideOverlay();
 
 		ImGui::Dummy(ImVec2(5, 0));
 		ImGui::SameLine();
@@ -97,7 +97,7 @@ static void Draw_Misc(DRAW_ARGS) {
 
 		ImGui::Dummy(ImVec2(0, 5));
 
-		ImGui::EndGroupbox();
+		ImGui::EndGroupbox("Renderer");
 	}
 }
 

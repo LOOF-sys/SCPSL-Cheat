@@ -427,6 +427,13 @@ public:
 		return GetFieldValue<T>(i2cHashStr(name));
 	}
 
+	template<typename T>
+	void GetFieldValue(uint64_t id, T* ptr) {
+		auto k = GetClass()->GetField(id);
+		if (k)
+			return k->GetValue(this, ptr);
+	}
+
 #pragma endregion
 #pragma region Property QOL
 

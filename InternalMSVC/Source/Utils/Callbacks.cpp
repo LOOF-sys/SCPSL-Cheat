@@ -5,13 +5,15 @@
 #pragma region ImGui callbacks
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
+bool Callbacks::ImGuiInteraction = false;
 
 void Callbacks::InitImGui() {
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	ImGuiStyle& style = ImGui::GetStyle();
-
+	
 	io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+	io.SetPlatformImeDataFn = nullptr; // Fixes ImGui freezing the whole game
 
 	// Style
 	{
@@ -28,6 +30,7 @@ void Callbacks::InitImGui() {
 
 		//3, 7, 252
 		style.Colors[ImGuiCol_Border] = ImVec4(RGBToNormal(91, 24, 184), 1);
+		style.Colors[ImGuiCol_TitleBg] = ImVec4(RGBToNormal(125, 37, 247), 1);
 
 		// Slider
 		style.Colors[ImGuiCol_SliderGrab] = ImVec4(RGBToNormal(120, 120, 120), 1);
@@ -75,8 +78,10 @@ bool Callbacks::ImGuiWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 	if (!io.BackendPlatformUserData)
 		return false;
 
-	if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wp, lp) != 0)
+	if (!ImGui_ImplWin32_WndProcHandler(hwnd, msg, wp, lp) && ImGuiInteraction) {
+		ImGuiInteraction = false;
 		return true;
+	}
 
 	return false;
 }
