@@ -110,8 +110,9 @@ void __fastcall OnUnityUpdate(void* npls) {
 
 				FT_UpdateData data{ 0 };
 				data.hub = rh;
-				ETeam team = rh->GetTeam();
+				data.inv = rh->GetInventory();
 
+				ETeam team = rh->GetTeam();
 				data.team = team;
 				data.isAlive = team != ETeam_Dead;
 
@@ -176,7 +177,9 @@ void FeatureManager::RegisterFeatures() {
 
 	// Debug
 	{
-		//AddFeature<PlayerGetter>();
+#if !PRODUCTION
+		AddFeature<DebugFeature>();
+#endif
 	}
 }
 bool FeatureManager::HookUnityEngine() {

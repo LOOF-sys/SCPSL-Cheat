@@ -187,7 +187,7 @@
     <ClCompile Include="Source\Features\Client\VoiceToggle.cpp" />
     <ClCompile Include="Source\Features\Combat\Aimbot.cpp" />
     <ClCompile Include="Source\Features\Combat\RecoilReducer.cpp" />
-    <ClCompile Include="Source\Features\fDebug\PlayerGetter.cpp" />
+    <ClCompile Include="Source\Features\fDebug\DebugFeature.cpp" />
     <ClCompile Include="Source\Features\Feature.cpp" />
     <ClCompile Include="Source\Features\FeatureManager.cpp" />
     <ClCompile Include="Source\Features\Internal\PlayerSettings.cpp" />
@@ -216,6 +216,8 @@
     <ClCompile Include="Source\Interface\MenuUI\PlayerTab.cpp" />
     <ClCompile Include="Source\Interface\MenuUI\VisualsTab.cpp" />
     <ClCompile Include="Source\SDK\HitboxIdent.cpp" />
+    <ClCompile Include="Source\SDK\InvSys\Inventory.cpp" />
+    <ClCompile Include="Source\SDK\InvSys\Items\ItemBase.cpp" />
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp" />
     <ClCompile Include="Source\SDK\NewInput.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\FPC\FPMM.cpp" />
@@ -225,6 +227,7 @@
     <ClCompile Include="Source\SDK\RelPos\RelativePosition.cpp" />
     <ClCompile Include="Source\SDK\RelPos\WaypointBase.cpp" />
     <ClCompile Include="Source\SDK\RoundSummary.cpp" />
+    <ClCompile Include="Source\SDK\TranslationReader.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Camera.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Input.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Quaternion.cpp" />
@@ -261,6 +264,14 @@
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Source\build.h" />
     <ClInclude Include="Source\Bundled\FileBundlerOutput.h" />
+    <ClInclude Include="Source\Features\fDebug\DebugFeature.hpp" />
+    <ClInclude Include="Source\SDK\InvSys\Inventory.hpp" />
+    <ClInclude Include="Source\SDK\InvSys\Items\FirearmStatus.hpp" />
+    <ClInclude Include="Source\SDK\InvSys\Items\ItemBase.hpp" />
+    <ClInclude Include="Source\SDK\InvSys\Items\ItemDescriptionType.hpp" />
+    <ClInclude Include="Source\SDK\InvSys\Items\ItemIdentifier.hpp" />
+    <ClInclude Include="Source\SDK\ItemCategory.hpp" />
+    <ClInclude Include="Source\SDK\TranslationReader.hpp" />
     <ClInclude Include="Source\Utils\Config.hpp" />
     <ClInclude Include="Source\Features\AudioFeature.hpp" />
     <ClInclude Include="Source\Features\AudioManager.hpp" />
@@ -272,7 +283,6 @@
     <ClInclude Include="Source\Features\Client\VoiceToggle.hpp" />
     <ClInclude Include="Source\Features\Combat\Aimbot.hpp" />
     <ClInclude Include="Source\Features\Combat\RecoilReducer.hpp" />
-    <ClInclude Include="Source\Features\fDebug\PlayerGetter.hpp" />
     <ClInclude Include="Source\Features\Feature.hpp" />
     <ClInclude Include="Source\Features\FeatureManager.hpp" />
     <ClInclude Include="Source\Features\Internal\PlayerSettings.hpp" />

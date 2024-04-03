@@ -5,9 +5,18 @@
 struct ESPData {
 	bool updating; // This wont do anything when used in hook mode
 
-	Il2CppWrapString* name;
+	// Player name (This does not update, this is only updated when the instance is created)
+	wchar_t* plrName;
+	uint32_t plrNameLen;
+
+	// Player playable role
 	wchar_t* info; // Role and distance
-	size_t infoLen;
+	uint32_t infoLen;
+
+	// The item the player is holding
+	wchar_t* itemname;
+	uint32_t itemnameLen;
+
 	Color* color;
 
 	Vector3 pos;
@@ -32,7 +41,7 @@ static IDWriteTextFormat* m_txtFormat = nullptr;
 #pragma region Functions
 
 // Creates a text in this format: "<role name> [<x distance>m]"
-static wchar_t* CreateInfo(Il2CppWrapString* role, uint32_t distance, size_t* len) {
+static wchar_t* CreateInfo(Il2CppWrapString* role, uint32_t distance, uint32_t* len) {
 	memset(sizeBuffer, 0, SIZEBUFFER_SIZE); // Clear the buffer
 
 	size_t rsize = role->len;
@@ -113,7 +122,8 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 			return;
 		}
 
-		esp->name = ns->GetDisplayName();
+		//esp->name = ns->GetDisplayName();
+		esp->plrName = Functions::FixTMProText(ns->GetDisplayName(), &esp->plrNameLen);
 		created = true;
 	}
 	else oldData.erase(data.hub);
@@ -121,12 +131,22 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 	PlayerRoleBase* role = data.hub->GetRoleManager()->GetRole();
 	Il2CppWrapString* roleName = role->GetRoleName();
 
+	ItemIdentifier ii = data.inv->GetNetworkItem();
+	/*ItemBase* item = data.inv->GetCurrentItem();
+	if (item) {
+		std::cout << "Player has item" << std::endl;
+		std::cout << "Item Cat: " << std::dec << (int)item->GetCategory() << std::endl;
+		itemID = item->GetItemType();
+		std::cout << "ItemID: " << std::dec << (int)itemID << std::endl;
+	}*/
+
 	wchar_t* oldInfo = esp->info;
 
 	esp->updating = true;
 	esp->color = TeamToColor(data.team);
 	esp->pos = data.spos;
 	esp->info = CreateInfo(roleName, data.spos.z, &esp->infoLen);
+	esp->itemname = TranslationReader::GetItemName(ii.itemType, &esp->itemnameLen, true);
 	esp->updating = false;
 
 	if (oldInfo)
@@ -185,6 +205,9 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		ESPData* ptr = it->second;
 		if (!ptr)
 			continue;
+		if (!ptr->plrName) 
+			continue;
+		
 
 		// Wait for the game thread to update the player
 		while (ptr->updating)
@@ -195,26 +218,26 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		Vector3 spos = data.pos;
 		spos.y = h - spos.y;
 
-		Il2CppWrapString* nick = data.name;
-		D2D1_RECT_F box = D2D1::RectF(spos.x, spos.y, spos.x + 100, spos.y + 14);
-
 		Color* col = data.color;
 		if (!col)
 			col = myInst->espColor;
 		ID2D1SolidColorBrush* brush = col->GetBrush(rt); // Crash here
 
 		DWRITE_TEXT_METRICS m{ 0 };
-#define NUMBER_OF_LINES 2
+#define NUMBER_OF_LINES 3
 		D2D1_POINT_2F origin = D2D1::Point2F(0, spos.y - ((FONTSIZE + SPACE_BETWEEN_LINES * (NUMBER_OF_LINES - 1)) / NUMBER_OF_LINES));
 		IDWriteFactory* fac = D2DRenderer::GetWriteFactory(); // The factory must exist, cause if it wouldn't then we would exit on start
 		IDWriteTextLayout* plrName = nullptr;
 		IDWriteTextLayout* plrInfo = nullptr;
+		IDWriteTextLayout* plrItem = nullptr;
 
-		fac->CreateTextLayout(nick->GetString(), nick->len, m_txtFormat, w, h, &plrName);
+		fac->CreateTextLayout(data.plrName, min(data.plrNameLen, 64), m_txtFormat, w, h, &plrName);
 		if (!plrName) {
+			D2D1_RECT_F box = D2D1::RectF(spos.x, spos.y, spos.x + 100, spos.y + 14);
+
 			rt->DrawTextW(
-				&nick->chars,
-				nick->len,
+				data.plrName,
+				min(data.plrNameLen, 64),
 				m_txtFormat,
 				box,
 				brush
@@ -224,6 +247,8 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		}
 		if (data.info && data.infoLen > 0)
 			fac->CreateTextLayout(data.info, data.infoLen, m_txtFormat, w, h, &plrInfo);
+		if (data.itemname && data.itemnameLen > 0)
+			fac->CreateTextLayout(data.itemname, data.itemnameLen, m_txtFormat, w, h, &plrItem);
 
 		plrName->GetMetrics(&m);
 		origin.x = spos.x - m.width / 2.f;
@@ -237,6 +262,14 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			rt->DrawTextLayout(origin, plrInfo, brush);
 
 			plrInfo->Release();
+		}
+		if (plrItem) {
+			plrItem->GetMetrics(&m);
+			origin.x = spos.x - m.width / 2.f;
+			origin.y += FONTSIZE + SPACE_BETWEEN_LINES;
+			rt->DrawTextLayout(origin, plrItem, brush);
+
+			plrItem->Release();
 		}
 	}
 }

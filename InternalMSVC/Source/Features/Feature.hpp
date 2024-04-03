@@ -3,6 +3,8 @@
 struct FT_UpdateData {
 public:
 	ReferenceHub* hub;
+	Inventory* inv;
+
 	bool isAlive;
 	ETeam team;
 

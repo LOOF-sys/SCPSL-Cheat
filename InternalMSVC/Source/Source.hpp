@@ -101,6 +101,9 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 #include "SDK/UnityEngine/Quaternion.hpp"
 #include "SDK/UnityEngine/Input.hpp"
 
+#include "SDK/Mirror/NetworkClient.hpp"
+#include "SDK/Mirror/NetworkBehaviour.hpp"
+
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
 #include "SDK/PlayerRoles/PlayerRoleManager.hpp"
 
@@ -110,12 +113,16 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 #include "SDK/RelPos/WaypointBase.hpp"
 #include "SDK/RelPos/RelativePosition.hpp"
 
+#include "SDK/ItemCategory.hpp"
+#include "SDK/InvSys/Inventory.hpp"
+#include "SDK/InvSys/Items/FirearmStatus.hpp"
+#include "SDK/InvSys/Items/ItemIdentifier.hpp"
+#include "SDK/InvSys/Items/ItemDescriptionType.hpp"
+#include "SDK/InvSys/Items/ItemBase.hpp"
 #include "SDK/InvSys/Msgs/ShotMessage.hpp"
 #include "SDK/PlayerRoles/Msgs/FpcSyncData.hpp"
 
-#include "SDK/Mirror/NetworkClient.hpp"
-#include "SDK/Mirror/NetworkBehaviour.hpp"
-
+#include "SDK/TranslationReader.hpp"
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
 #include "SDK/HitboxIdent.hpp"
@@ -177,7 +184,7 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 #include "Features/Audio/MicFakecrash.hpp"
 #include "Features/Audio/ShitMic.hpp"
 /// Debug
-#include "Features/fDebug/PlayerGetter.hpp"
+#include "Features/fDebug/DebugFeature.hpp"
 
 // UI
 #include "Interface/Menu.hpp"

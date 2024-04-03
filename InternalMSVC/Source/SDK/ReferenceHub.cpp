@@ -43,8 +43,8 @@ void* ReferenceHub::GetFFHandle() {
 void* ReferenceHub::GetHintDisplay() {
 	return GetFieldValue<void*>(I2CHS("hints"));
 }
-void* ReferenceHub::GetInventory() {
-	return GetFieldValue<void*>(I2CHS("inventory"));
+Inventory* ReferenceHub::GetInventory() {
+	return GetFieldValue<Inventory*>(I2CHS("inventory"));
 }
 NicknameSync* ReferenceHub::GetNicknameSync() {
 	return GetFieldValue<NicknameSync*>(I2CHS("nicknameSync"));

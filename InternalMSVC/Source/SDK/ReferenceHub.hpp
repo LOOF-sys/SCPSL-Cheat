@@ -17,7 +17,7 @@ public:
 	void* GetCCM();
 	void* GetFFHandle();
 	void* GetHintDisplay();
-	void* GetInventory();
+	Inventory* GetInventory();
 	NicknameSync* GetNicknameSync();
 	void* GetPlayerInteract();
 	void* GetPlayerStats();

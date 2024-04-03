@@ -1,0 +1,45 @@
+#include "../../../Source.hpp"
+
+static Il2CppWrapClass* m_cKlass = nullptr;
+
+Il2CppWrapClass* ItemBase::GetClass() {
+	if (m_cKlass)
+		return m_cKlass;
+
+	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
+	if (!img)
+		return nullptr;
+
+	m_cKlass = img->GetClass(I2CHS("InventorySystem.Items"), I2CHS("ItemBase"));
+	return m_cKlass;
+}
+
+ItemDescriptionType ItemBase::GetDescType() {
+	VirtualInvokeData data = (&klass->vtable)[4];
+	typedef ItemDescriptionType(__fastcall* fGetDesc)(void*, const MethodInfo*);
+	fGetDesc meth = (fGetDesc)data.methodPtr;
+
+	return meth(this, data.method);
+}
+ItemCategory ItemBase::GetCategory() {
+	return (ItemCategory)GetFieldValue<uint8_t>(I2CHS("Category"));
+}
+int ItemBase::GetItemType() {
+	return GetFieldValue<int>(I2CHS("ItemTypeId"));
+}
+bool ItemBase::GetFirearmStatus(FirearmStatus* status) {
+	if (!status)
+		return false;
+
+	// The item is not a firearm
+	ItemDescriptionType type = GetDescType();
+	if (type != ItemDescriptionType_Firearm)
+		return false;
+
+	/*VirtualInvokeData data = (&klass->vtable)[46];
+	typedef FirearmStatus(__fastcall* fGetStatus)(void*, const MethodInfo*);
+	fGetStatus meth = (fGetStatus)data.methodPtr;
+	FirearmStatus fs = meth(this, data.method);*/
+	
+	return false;
+}
