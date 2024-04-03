@@ -4,6 +4,9 @@ namespace Functions {
 	size_t strlen(char* str, size_t max_len = MAX_ADDRESS_SPACE);
 	size_t wstrlen(wchar_t* str, size_t max_len = MAX_ADDRESS_SPACE);
 
+	//TODO:
+	wchar_t* FixTMProText(Il2CppWrapString* str, uint32_t* len);
+
 	void BeepAsync(DWORD freq, DWORD dur);
 
 	// These need to be deleted/free manually

@@ -23,6 +23,15 @@ size_t Functions::wstrlen(wchar_t* str, size_t max) {
 	return max;
 }
 
+//TODO:
+wchar_t* Functions::FixTMProText(Il2CppWrapString* str, uint32_t* len) {
+	if (!len)
+		return nullptr;
+
+	*len = str->len;
+	return &str->chars;
+}
+
 struct BeepData {
 	DWORD freq;
 	DWORD dur;
