@@ -80,7 +80,7 @@ void PlayerESP::Update() {
 			continue;
 
 		// Yes there will still be a memory leak but atleast not a big one
-		// anyways all the data gets cleared when you disconnect or the game restarts
+		// anyways all the data gets cleared when you disconnect or the round restarts
 		ESPData* data = it->second;
 		if (data && data->info) {
 			data->updating = true;

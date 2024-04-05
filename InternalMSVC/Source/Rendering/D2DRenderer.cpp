@@ -140,6 +140,7 @@ bool D2DRenderer::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	PlayerESP::Render(crt, W, H);
 	PlayerList::Render(crt, W, H);
 	Aimbot::Render(crt, W, H);
+	ShowLarryExits::Render(crt, W, H);
 
 	if (m_d2dRenderTarget->EndDraw() == D2DERR_RECREATE_TARGET) {
 		m_d2dRenderTarget->Release();

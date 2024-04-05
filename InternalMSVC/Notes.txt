@@ -21,6 +21,7 @@ Second way:
 TODO
 -----------------------------------------
 Remove "Warning" text and make ImGui items yellow and add a tooltip to it
+Fix black screen when switching from Hook to Overlay when the "Hide overlay" option is enabled
 Add hakovy kriz tocici se 
 
 (There is alot of stream proof stuff rn)

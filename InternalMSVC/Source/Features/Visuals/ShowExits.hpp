@@ -9,10 +9,16 @@ public:
 	void Start() override;
 	void Update() override;
 
+	void OnConnect() override;
+	void OnDisconnect() override;
+
+	bool D2DInit() override;
 	static void Render(CustomRenderTarget* rt, UINT w, UINT h);
+	void RTDestroy() override {
+		if (exitColor)
+			exitColor->InvalidateBrushes();
+	}
 
-	void OnDisable() override;
-
-	Color32* exitColor = new Color32(255, 20, 147);
-	bool debugMode = false;
+	Color32* exitColor = new Color32(230, 230, 230);
+	bool stopUpdate = false;
 };

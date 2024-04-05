@@ -169,7 +169,7 @@ void FeatureManager::RegisterFeatures() {
 	// Visuals
 	{
 		AddFeature<Ambient>();
-		//AddFeature<ShowLarryExits>();
+		AddFeature<ShowLarryExits>();
 		AddFeature<PlayerESP>();
 		AddFeature<NoFog>();
 		AddFeature<PlayerList>();

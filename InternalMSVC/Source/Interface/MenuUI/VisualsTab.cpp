@@ -28,7 +28,12 @@ static void Draw_World(DRAW_ARGS) {
 		fog->SetToggle(fog->IsActive);
 }
 static void Draw_ESP(DRAW_ARGS) {
+	static ShowLarryExits* slexits = FeatureManager::GetFeature<ShowLarryExits>();
 	static PlayerESP* pesp = FeatureManager::GetFeature<PlayerESP>();
+
+	ImGui::Checkbox("Show PD exits", &slexits->IsActive);
+
+	MenuUI::AddSpacing();
 
 	if (ImGui::Checkbox("Player ESP", &pesp->IsActive))
 		pesp->SetToggle(pesp->IsActive);
