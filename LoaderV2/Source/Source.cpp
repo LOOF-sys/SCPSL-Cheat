@@ -39,6 +39,14 @@ void GenerateRandomChars(wchar_t* buff, size_t len) {
 	for (size_t i = 0; i < len; i++)
 		buff[i] = (wchar_t)ValidChars[GetRandomNumber(0, VALID_CHARS_LEN - 1)];
 }
+float Clamp(float val, float min, float max) {
+	if (val > max)
+		return max;
+	if (val < min)
+		return min;
+
+	return val;
+}
 
 static void ResizeWindow(UINT w, UINT h) {
 	if (!swap_chain)

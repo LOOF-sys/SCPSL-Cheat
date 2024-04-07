@@ -23,11 +23,11 @@
 #include "imguianim/AbstractAnimation.h"
 #include "imguianim/ImVec4Anim.h"
 
-int GetRandomNumber(int lb = 0, int ub = INT_MAX);
-
 #define VALID_CHARS_LEN 74
 const char ValidChars[VALID_CHARS_LEN + 1] = "!#%&0123456789:<=>ABCDEFGHIJKLMNOPQRSTUVWXYZ[]abcdefghijklmnopqrstuvwxyz{}";
+int GetRandomNumber(int lb = 0, int ub = INT_MAX);
 void GenerateRandomChars(wchar_t* buff, size_t len);
+float Clamp(float val, float min, float max);
 
 #include "Utils/LoginManager.hpp"
 

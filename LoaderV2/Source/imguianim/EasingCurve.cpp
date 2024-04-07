@@ -1,6 +1,7 @@
+#include "../Source.hpp"
+
 #include "EasingCurve.h"
 #include "Easing.h"
-#include <algorithm>
 
 imanim::EasingCurve::EasingCurve(EasingCurve::Type eType)
     : m_eType(eType)
@@ -12,7 +13,7 @@ imanim::EasingCurve::EasingCurve(EasingCurve::Type eType)
 double imanim::EasingCurve::calculateValueForProgress(double dProgress)
 {
     double dValue = dProgress;
-    dProgress = std::clamp(dProgress, 0.0, 1.0);
+    dProgress = Clamp(dProgress, 0.0, 1.0);
 
     switch (m_eType)
     {
