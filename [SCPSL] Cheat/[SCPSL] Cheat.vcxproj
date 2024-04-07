@@ -139,10 +139,17 @@
     <ClCompile Include="Source\Source.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="resource.h" />
     <ClInclude Include="Source\Functions\Functions.hpp" />
     <ClInclude Include="Source\Injector\Injector.hpp" />
     <ClInclude Include="Source\ntdll.h" />
     <ClInclude Include="Source\Source.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Injector.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="C:\Users\HonzaGamingCZTV\Downloads\ZJ_Logo_norough.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

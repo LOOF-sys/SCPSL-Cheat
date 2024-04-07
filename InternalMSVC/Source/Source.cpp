@@ -11,6 +11,7 @@ public:
     HANDLE thread = 0;
     DWORD threadID = 0;
     HMODULE module = 0;
+    InjectorData* injData = nullptr;
 };
 
 float Clamp(float val, float min, float max) {
@@ -196,13 +197,24 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 
 BOOL APIENTRY DllMain( HMODULE hModule,
                        DWORD  reason,
-                       LPVOID lpReserved /*This might be image size on future (passed by manual map)*/
+                       LPVOID lpReserved /*This is the InjectorData (aka data passed from injector)*/
                      )
 {
     if (reason == DLL_PROCESS_ATTACH) {
+        InjectorData* injData = (InjectorData*)lpReserved;
+        const char* updateLoaderMsg = "Please download the latest loader.";
+        if (!injData || injData->DataSize != sizeof(InjectorData) || injData->InjectorVersion != INJECTOR_VERSION) {
+            MessageBoxA(0, updateLoaderMsg, "ZaJedna", MB_ICONERROR | MB_OK);
+            RtlExitUserProcess(0);
+            return TRUE;
+        }
+        memset((void*)updateLoaderMsg, 0, 35);
+
         // This will get deleted when all of the data is pulled out
         ThreadData* data = new ThreadData();
         data->module = hModule;
+        data->injData = injData;
+
         data->thread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)MainThread, data, 0, &data->threadID);
     }
     return TRUE;

@@ -20,6 +20,7 @@
 #include <ctime>
 
 #include <ntdll.h>
+#include <InjectorData.hpp>
 
 #define PI 3.14159265359
 #define Deg2Rad (PI/180)
