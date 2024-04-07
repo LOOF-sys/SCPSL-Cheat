@@ -18,7 +18,7 @@ HMODULE GetModuleLoaded(HANDLE Process, LPCSTR ModuleName)
 	for (uint16_t i = 0; i < (BytesNeeded / sizeof(HMODULE)); i++)
 	{
 		if (!GetModuleBaseNameA(Process, Modules[i], FullModuleName, MAX_PATH)) return {};
-		if (!strcmpi(FullModuleName, ModuleName)) return Modules[i];
+		if (!_strcmpi(FullModuleName, ModuleName)) return Modules[i];
 	}
 
 	return {};

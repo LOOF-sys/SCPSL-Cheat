@@ -131,7 +131,11 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 	PlayerRoleBase* role = data.hub->GetRoleManager()->GetRole();
 	Il2CppWrapString* roleName = role->GetRoleName();
 
-	ItemIdentifier ii = data.inv->GetNetworkItem();
+	ItemIdentifier* ii = new ItemIdentifier();
+	if (data.inv && ii) {
+		ItemIdentifier ii2 = data.inv->GetNetworkItem();
+		memcpy(ii, &ii2, sizeof(ItemIdentifier));
+	}
 	/*ItemBase* item = data.inv->GetCurrentItem();
 	if (item) {
 		std::cout << "Player has item" << std::endl;
@@ -146,8 +150,11 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 	esp->color = TeamToColor(data.team);
 	esp->pos = data.spos;
 	esp->info = CreateInfo(roleName, data.spos.z, &esp->infoLen);
-	esp->itemname = TranslationReader::GetItemName(ii.itemType, &esp->itemnameLen, true);
+	if (ii)
+		esp->itemname = TranslationReader::GetItemName(ii->itemType, &esp->itemnameLen, true);
 	esp->updating = false;
+
+	delete ii;
 
 	if (oldInfo)
 		delete[] oldInfo;
@@ -208,7 +215,6 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		if (!ptr->plrName) 
 			continue;
 		
-
 		// Wait for the game thread to update the player
 		while (ptr->updating)
 			Sleep(1);

@@ -1,0 +1,2 @@
+These shaders need to be compiled before compiling the actual binary.
+Cmd: fxc.exe /T ps_5_0 /Fo <outfile>.fxc <infile>.hlsl

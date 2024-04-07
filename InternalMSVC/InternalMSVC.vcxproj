@@ -131,7 +131,7 @@
       <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent>
-      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header
+      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources\Internal" -o "$(ProjectDir)Source\Bundled" header
 "$(SolutionDir)Dependencies\Prebuild.exe" "$(ProjectDir)Source"</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
@@ -157,7 +157,7 @@
       <AdditionalDependencies>Il2CppWrapV2-$(Configuration)-$(Platform).lib;SDKLib-$(Configuration)-$(Platform).lib;ntdll.lib;d2d1.lib;dwrite.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent>
-      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources" -o "$(ProjectDir)Source\Bundled" header
+      <Command>"$(SolutionDir)Dependencies\FileBundler-cmplr.exe" "$(SolutionDir)Resources\Internal" -o "$(ProjectDir)Source\Bundled" header
 "$(SolutionDir)Dependencies\Prebuild.exe" "$(ProjectDir)Source"</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>

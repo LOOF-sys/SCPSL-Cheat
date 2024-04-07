@@ -1,5 +1,7 @@
 #include "../../Source.hpp"
 
+#if !PRODUCTION
+
 #pragma region Types & Definitions
 
 
@@ -42,3 +44,5 @@ void DebugFeature::OnConnect() {
 void DebugFeature::OnDisconnect() {
 	myHub = nullptr;
 }
+
+#endif // !PRODUCTION
