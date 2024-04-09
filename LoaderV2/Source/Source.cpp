@@ -4,8 +4,8 @@ FileBundler* bundler = nullptr;
 
 #pragma region Types & Denitions
 
-#define WND_SIZE_X 600
-#define WND_SIZE_Y 535
+#define WND_SIZE_X 750 // 600
+#define WND_SIZE_Y 650 // 535
 #define RGBToNormal(r, g, b) r / 255.f, g / 255.f, b / 255.f
 #define WINDOW_FLAGS ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove
 
@@ -207,6 +207,83 @@ static void DrawUI() {
 	else {
 		// Show this when the user is logged in
 		
+		ImGuiWindow* wnd = ImGui::GetCurrentWindow();
+		float maxHeight = wsize.y - 30 - 5;
+
+		ImGui::Dummy(ImVec2(0, 5));
+		ImGui::Dummy(ImVec2(5, 0));
+		ImGui::SameLine();
+		ImGui::BeginGroup();
+
+		ImVec2 start = ImGui::GetCursorPos();
+
+		// The games that are supported
+		ImVec2 gameChildSize = ImVec2(250, maxHeight);
+		{
+			ImGui::BeginChild("##games", gameChildSize, true);
+
+			{
+				ImGui::Dummy(ImVec2(0, 5));
+				ImGui::Dummy(ImVec2(5, 0));
+				ImGui::SameLine();
+				ImGui::BeginGroup();
+
+				ImVec2 btnSize = ImVec2(gameChildSize.x - (5 * 2) - style.ScrollbarSize, 36);
+
+				ImGui::Button("Game1", btnSize);
+
+				ImGui::Dummy(ImVec2(0, 5));
+
+				ImGui::Button("Game2", btnSize);
+
+				ImGui::EndGroup();
+			}
+
+			ImGui::EndChild();
+		}
+
+		ImGui::SameLine();
+		ImGui::Dummy(ImVec2(10, 0));
+		ImGui::SameLine();
+
+		// Info about that version
+		ImVec2 infoChildSize = ImVec2(wsize.x - gameChildSize.x - (10 + 10), maxHeight);
+		{
+			ImGui::BeginChild("##info", infoChildSize, true);
+
+			ImGui::Text("Some info here");
+
+			ImGui::EndChild();
+		}
+
+		ImGui::Dummy(ImVec2(0, 4));
+
+		// Buttons
+		{
+			float btnHeight = wsize.y - 5 - maxHeight - (4 * 2);
+
+			ImGui::Button("Refresh", ImVec2(gameChildSize.x, btnHeight - 1));
+			float spaceLeft = wsize.x - gameChildSize.x - 20;
+
+			ImGui::SameLine();
+			ImGui::Dummy(ImVec2(10, 0));
+			ImGui::SameLine();
+
+			// Right buttons
+			{
+				float btnSizes = (spaceLeft - 5) / 2;
+
+				ImGui::Button("Account", ImVec2(btnSizes, btnHeight - 1));
+
+				ImGui::SameLine();
+				ImGui::Dummy(ImVec2(5, 0));
+				ImGui::SameLine();
+
+				ImGui::Button("Load", ImVec2(btnSizes, btnHeight - 1));
+			}
+		}
+
+		ImGui::EndGroup();
 	}
 
 	bgDimAnim->update();
@@ -420,11 +497,12 @@ int main() {
 		//style.FrameRounding = 3.f;
 		//style.PopupRounding = 2.f;
 
-		style.ChildBorderSize = 0;
+		style.ChildBorderSize = 1;
 		style.FrameBorderSize = 1;
 		style.ScrollbarSize = 5.f;
 
 		style.ItemSpacing = ImVec2(0, 0);
+		style.FramePadding = ImVec2(2, 2);
 
 		//3, 7, 252
 		style.Colors[ImGuiCol_Border] = ImVec4(RGBToNormal(91, 24, 184), 1);

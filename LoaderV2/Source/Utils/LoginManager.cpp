@@ -27,9 +27,9 @@ bool LoginManager::RememberMe = false;
 static void VerifyLogin(LoginThreadData* data) {
 	LoginManager::VerifingLogin = true;
 
-	Sleep(5000);
+	//Sleep(5000);
 
-	//LoginManager::IsLoggedIn = true;
+	LoginManager::IsLoggedIn = true;
 	LoginManager::VerifingLogin = false;
 }
 static void LoginThreadFn(LoginThreadData* data) {
