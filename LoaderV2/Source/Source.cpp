@@ -215,13 +215,13 @@ static void DrawUI() {
 	draw->AddRectFilled(ImVec2(0, 0), wsize, ImGui::ColorConvertFloat4ToU32(backgroundDimColor));
 	{
 		ImGui::PushFont(boldHeaderFont);
-		ImVec2 verifyTextSize = ImGui::CalcTextSize("Verifing...");
+		ImVec2 verifyTextSize = ImGui::CalcTextSize("Verifying Login");
 
 		ImVec2 center = ImVec2(wsize.x / 2, wsize.y / 2);
 		center.x -= verifyTextSize.x / 2;
 		center.y -= verifyTextSize.y / 2;
 
-		draw->AddText(center, ImGui::ColorConvertFloat4ToU32(verifyLoginColor), "Verifing...");
+		draw->AddText(center, ImGui::ColorConvertFloat4ToU32(verifyLoginColor), "Verifying Login");
 		ImGui::PopFont();
 	}
 
@@ -395,7 +395,7 @@ int main() {
 		}
 	}
 
-	ImGui::CreateContext();
+	ImGuiContext* ictx = ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	ImGuiStyle& style = ImGui::GetStyle();
 	bool done = false;
@@ -408,17 +408,17 @@ int main() {
 	// ImGui IO
 	{
 		ResourceFolder* fonts = bundler->GetFolder("Fonts");
-		ResourceFile* nuber = fonts->GetFile("Nuber.otf");
-		ResourceFile* nuberheavy = fonts->GetFile("NuberHeavy.otf");
+		ResourceFile* normal = fonts->GetFile("segoeui.ttf");
+		ResourceFile* normalBold = fonts->GetFile("segoeuib.ttf");
 
 		io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
-		io.Fonts->AddFontFromMemoryTTF(nuber->Data, nuber->Size, 18);
-		boldHeaderFont = io.Fonts->AddFontFromMemoryTTF(nuberheavy->Data, nuberheavy->Size, 36);
-	}
+		io.Fonts->AddFontFromMemoryTTF(normal->Data, normal->Size, 18);
+		boldHeaderFont = io.Fonts->AddFontFromMemoryTTF(normalBold->Data, normalBold->Size, 36);
+	} 
 	// ImGui Style
 	{
-		style.FrameRounding = 3.f;
-		style.PopupRounding = 2.f;
+		//style.FrameRounding = 3.f;
+		//style.PopupRounding = 2.f;
 
 		style.ChildBorderSize = 0;
 		style.FrameBorderSize = 1;
