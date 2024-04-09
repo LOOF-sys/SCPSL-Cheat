@@ -1,8 +1,16 @@
 #include "Source.hpp"
 
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
+
 FileBundler* bundler = nullptr;
 
 #pragma region Types & Denitions
+
+struct StateData {
+	imanim::AbstractAnimation* anim;
+	bool selected;
+};
 
 #define WND_SIZE_X 750 // 600
 #define WND_SIZE_Y 650 // 535
@@ -24,10 +32,17 @@ static ID3D11DeviceContext* d3d_context = nullptr;
 static IDXGISwapChain* swap_chain = nullptr;
 static ID3D11RenderTargetView* d3d_rendertarget = nullptr;
 
+static int imgWidth = 0;
+static int imgHeight = 0;
+static ID3D11ShaderResourceView* d3d_textImage = nullptr;
+
 static char usernameBuffer[USERNAME_SIZE + 1];
 static char tokenBuffer[TOKEN_SIZE + 1];
 
+static ImFont* bottomButtonsFont = nullptr;
 static ImFont* boldHeaderFont = nullptr;
+
+static std::map<const ImGuiID, imanim::AbstractAnimation*> id2anim;
 
 #pragma endregion
 #pragma region Functions
@@ -105,6 +120,57 @@ static LRESULT WINAPI LoaderWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 	return DefWindowProc(hwnd, msg, wp, lp);
 }
 
+static bool GameButton(const char* label, void* image, const ImVec2& size_arg, bool selected) {
+	ImGuiWindow* wnd = ImGui::GetCurrentWindow();
+	if (wnd->SkipItems)
+		return false;
+
+	ImGuiContext* ctx = ImGui::GetCurrentContext();
+	const ImGuiStyle& style = ctx->Style;
+	const ImGuiID id = wnd->GetID(label);
+	const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
+
+	ImVec2 pos = wnd->DC.CursorPos;
+	ImVec2 size = ImGui::CalcItemSize(size_arg, label_size.x + style.FramePadding.x * 2.0f, label_size.y + style.FramePadding.y * 2.0f);
+
+	const ImRect bb(pos, pos + size);
+	ImGui::ItemSize(size, style.FramePadding.y);
+	if (!ImGui::ItemAdd(bb, id))
+		return false;
+
+	bool hovered, held;
+	bool pressed = ImGui::ButtonBehavior(bb, id, &hovered, &held, 0);
+
+	// Render
+	const ImU32 col = ImGui::GetColorU32((held && hovered) ? ImGuiCol_ButtonActive : hovered ? ImGuiCol_ButtonHovered : ImGuiCol_Button);
+	ImGui::RenderNavHighlight(bb, id);
+	ImGui::RenderFrame(bb.Min, bb.Max, col, true, style.FrameRounding);
+	//ImGui::RenderFrame(bb.Min + ImVec2(style.FrameBorderSize, style.FrameBorderSize), ImVec2(bb.Min.x + 20, bb.Max.y - style.FrameBorderSize), IM_COL32(255, 0, 150, 255));
+
+	ImVec2 offset = ImVec2(style.FrameBorderSize, style.FrameBorderSize);
+	
+	float middle = imgWidth / 2;
+	float half = size.x;
+	ImVec2 uv0 = ImVec2((middle - half) / imgWidth, 0);
+	ImVec2 uv1 = ImVec2((middle + half) / imgWidth, 1);
+	wnd->DrawList->AddImage(image, bb.Min + offset, ImVec2(bb.Min.x + size.y, bb.Max.y - offset.y));
+
+	/*float middle = imgHeight / 2;
+	float half = size.y;
+	ImVec2 uv0 = ImVec2(0, (middle - half) / imgHeight);
+	ImVec2 uv1 = ImVec2(1, (middle + half) / imgHeight);
+	wnd->DrawList->AddImage(image, bb.Min + ImVec2(style.FrameBorderSize, style.FrameBorderSize), bb.Max - ImVec2(style.FrameBorderSize, style.FrameBorderSize), uv0, uv1);*/
+
+	if (ctx->LogEnabled)
+		ImGui::LogSetNextTextDecoration("[", "]");
+	ImGui::RenderTextClipped(bb.Min + style.FramePadding + ImVec2(size.y, 0), bb.Max - style.FramePadding, label, NULL, &label_size, style.ButtonTextAlign, &bb);
+
+	// Automatically close popups
+	//if (pressed && !(flags & ImGuiButtonFlags_DontClosePopups) && (window->Flags & ImGuiWindowFlags_Popup))
+	//    CloseCurrentPopup();
+
+	return pressed;
+}
 static void DrawUI() {
 #define FADE_OUT_TIME 0.5f
 #define FADE_OUT_TYPE imanim::EasingCurve::Type::InOutCubic
@@ -208,7 +274,7 @@ static void DrawUI() {
 		// Show this when the user is logged in
 		
 		ImGuiWindow* wnd = ImGui::GetCurrentWindow();
-		float maxHeight = wsize.y - 30 - 5;
+		float maxHeight = wsize.y - 50 - 5;
 
 		ImGui::Dummy(ImVec2(0, 5));
 		ImGui::Dummy(ImVec2(5, 0));
@@ -228,14 +294,19 @@ static void DrawUI() {
 				ImGui::SameLine();
 				ImGui::BeginGroup();
 
+				ImGui::PushFont(bottomButtonsFont);
+				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetColorU32(ImGuiCol_Border));
+
 				ImVec2 btnSize = ImVec2(gameChildSize.x - (5 * 2) - style.ScrollbarSize, 36);
 
-				ImGui::Button("Game1", btnSize);
+				GameButton("SCP:SL", d3d_textImage, btnSize, true);
 
 				ImGui::Dummy(ImVec2(0, 5));
 
-				ImGui::Button("Game2", btnSize);
+				GameButton("SCP:SL MP2", d3d_textImage, btnSize, false);
 
+				ImGui::PopStyleColor();
+				ImGui::PopFont();
 				ImGui::EndGroup();
 			}
 
@@ -260,6 +331,8 @@ static void DrawUI() {
 
 		// Buttons
 		{
+			ImGui::PushFont(bottomButtonsFont);
+
 			float btnHeight = wsize.y - 5 - maxHeight - (4 * 2);
 
 			ImGui::Button("Refresh", ImVec2(gameChildSize.x, btnHeight - 1));
@@ -281,6 +354,8 @@ static void DrawUI() {
 
 				ImGui::Button("Load", ImVec2(btnSizes, btnHeight - 1));
 			}
+
+			ImGui::PopFont();
 		}
 
 		ImGui::EndGroup();
@@ -482,6 +557,57 @@ int main() {
 		
 	}
 
+	// Create static images
+	{
+		ResourceFolder* images = bundler->GetFolder("Images");
+		if (images) {
+			ResourceFile* testimg = images->GetFile("test.png");
+
+			int iw, ih;
+			byte* idata = stbi_load_from_memory(
+				testimg->Data,
+				testimg->Size,
+				&iw,
+				&ih,
+				nullptr,
+				4
+			);
+			imgWidth = iw;
+			imgHeight = ih;
+
+			D3D11_TEXTURE2D_DESC desc{ 0 };
+			desc.Width = iw;
+			desc.Height = ih;
+			desc.MipLevels = 1;
+			desc.ArraySize = 1;
+			desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+			desc.SampleDesc.Count = 1;
+			desc.Usage = D3D11_USAGE_DEFAULT;
+			desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+			desc.CPUAccessFlags = 0;
+
+			D3D11_SUBRESOURCE_DATA sub;
+			sub.pSysMem = idata;
+			sub.SysMemPitch = desc.Width * 4;
+			sub.SysMemSlicePitch = 0;
+
+			ID3D11Texture2D* tex = nullptr;
+			HRESULT hr = d3d_device->CreateTexture2D(&desc, &sub, &tex);
+			
+			D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc;
+			ZeroMemory(&srvDesc, sizeof(srvDesc));
+			srvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+			srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+			srvDesc.Texture2D.MipLevels = desc.MipLevels;
+			srvDesc.Texture2D.MostDetailedMip = 0;
+
+			d3d_device->CreateShaderResourceView(tex, &srvDesc, &d3d_textImage);
+			tex->Release();
+
+			stbi_image_free(idata);
+		}
+	}
+
 	// ImGui IO
 	{
 		ResourceFolder* fonts = bundler->GetFolder("Fonts");
@@ -490,6 +616,7 @@ int main() {
 
 		io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
 		io.Fonts->AddFontFromMemoryTTF(normal->Data, normal->Size, 18);
+		bottomButtonsFont = io.Fonts->AddFontFromMemoryTTF(normalBold->Data, normalBold->Size, 22);
 		boldHeaderFont = io.Fonts->AddFontFromMemoryTTF(normalBold->Data, normalBold->Size, 36);
 	} 
 	// ImGui Style

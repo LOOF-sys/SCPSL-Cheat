@@ -14,6 +14,7 @@
 #include "Bundled/FileBundlerOutput.h"
 #include "../resource.h"
 
+#define IMGUI_DEFINE_MATH_OPERATORS
 #include "imgui/imgui.h"
 #include "imgui/imgui_user.h"
 #include "imgui/imgui_internal.h"
