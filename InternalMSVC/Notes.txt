@@ -20,6 +20,7 @@ Second way:
 -----------------------------------------
 TODO
 -----------------------------------------
+Do a create process and create the overlay there (This will fix screen share/window capture to a fixed window)
 Remove "Warning" text and make ImGui items yellow and add a tooltip to it
 Fix black screen when switching from Hook to Overlay when the "Hide overlay" option is enabled
 Add hakovy kriz tocici se 

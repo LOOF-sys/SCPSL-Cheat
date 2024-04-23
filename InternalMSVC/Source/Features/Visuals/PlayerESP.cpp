@@ -117,13 +117,14 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 		esp = new ESPData();
 
 		NicknameSync* ns = data.hub->GetNicknameSync();
+		Il2CppWrapString* nick = ns->GetDisplayName();
 		if (!ns->IsNickSet()) {
 			delete esp;
 			return;
 		}
 
 		//esp->name = ns->GetDisplayName();
-		esp->plrName = Functions::FixTMProText(ns->GetDisplayName(), &esp->plrNameLen);
+		esp->plrName = Functions::FixTMProText(nick, &esp->plrNameLen);
 		created = true;
 	}
 	else oldData.erase(data.hub);

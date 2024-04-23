@@ -47,6 +47,7 @@ struct EventInfo;
 struct FieldInfo;
 struct MethodInfo;
 struct PropertyInfo;
+struct RGCTXData;
 
 #pragma endregion
 #pragma region Il2Cpp structs
@@ -207,7 +208,7 @@ struct MethodInfo {
 	void** parameters;
 
 	union {
-		void* rgctx_data;
+		RGCTXData* rgctx_data;
 		void* methodDef;
 	};
 
@@ -225,6 +226,12 @@ struct MethodInfo {
 	uint8_t is_inflated : 1;
 	uint8_t wrapper_type : 1;
 	uint8_t native_or_gsharing : 1;
+};
+struct RGCTXData {
+	void* rgctxData;
+	const MethodInfo* method;
+	const Il2CppType* type;
+	Il2CppClass* klass;
 };
 
 #pragma endregion

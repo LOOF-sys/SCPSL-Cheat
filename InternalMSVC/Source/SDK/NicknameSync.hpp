@@ -7,6 +7,6 @@ public:
 	}
 
 	Il2CppWrapString* GetDisplayName() {
-		return GetPropValue<Il2CppWrapString*>(I2CHS("DisplayName"));
+		return GetPropValue<Il2CppWrapString*>(I2CHS("MyNick"));
 	}
 };

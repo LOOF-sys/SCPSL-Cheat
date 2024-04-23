@@ -17,6 +17,11 @@ static void Draw_General(DRAW_ARGS) {
 	static MPFuckery* dist = AudioManager::GetFeature<MPFuckery>();
 	static MicFakecrash* fcrash = AudioManager::GetFeature<MicFakecrash>();
 
+	ImGui::Checkbox("Hear my self", &AudioManager::hearMySelf);
+	ImGui::SameLine();
+	ImGui::CKeybind(AudioManager::hearMySelfKeybind);
+	MenuUI::AddSpacing();
+
 	ImGui::Checkbox("Mic distortion", &dist->IsActive);
 	MenuUI::AddSubSpacing();
 	ImGui::SliderFloat("Distortion", &dist->Multiplier, 1, 1000, "%.3f", ImGuiSliderFlags_NoInput);

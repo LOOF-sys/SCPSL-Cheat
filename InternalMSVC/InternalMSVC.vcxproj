@@ -194,6 +194,7 @@
     <ClCompile Include="Source\Features\Movement\BHop.cpp" />
     <ClCompile Include="Source\Features\Movement\Noclip.cpp" />
     <ClCompile Include="Source\Features\Visuals\Ambient.cpp" />
+    <ClCompile Include="Source\Features\Visuals\ItemESP.cpp" />
     <ClCompile Include="Source\Features\Visuals\NoFog.cpp" />
     <ClCompile Include="Source\Features\Visuals\PlayerESP.cpp" />
     <ClCompile Include="Source\Features\Visuals\PlayerList.cpp" />
@@ -265,6 +266,7 @@
     <ClInclude Include="Source\build.h" />
     <ClInclude Include="Source\Bundled\FileBundlerOutput.h" />
     <ClInclude Include="Source\Features\fDebug\DebugFeature.hpp" />
+    <ClInclude Include="Source\Features\Visuals\ItemESP.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Inventory.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Items\FirearmStatus.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Items\ItemBase.hpp" />

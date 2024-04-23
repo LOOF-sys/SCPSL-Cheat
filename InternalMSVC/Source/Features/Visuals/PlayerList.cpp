@@ -68,8 +68,15 @@ void PlayerList::Update() {
 			continue;
 
 		NicknameSync* sync = hub->GetNicknameSync();
-		if (!sync->IsNickSet())
+		Il2CppWrapString* plrNick = sync->GetDisplayName();
+		if (!sync->IsNickSet()) {
+#if !PRODUCTION
+			if (FeatureManager::debugMode) {
+				std::cout << "Skipped due to nick not being set" << std::endl;
+			}
+#endif
 			continue;
+		}
 
 		Entry* ent = entries[hub];
 		if (ent)
@@ -114,7 +121,7 @@ void PlayerList::Update() {
 
 		if (!ent->text) {
 			ent->updating = true;
-			ent->text = CreateNick(sync->GetDisplayName(), role->GetRoleName(), &ent->len);
+			ent->text = CreateNick(plrNick, role->GetRoleName(), &ent->len);
 		}
 		ent->updating = false;
 

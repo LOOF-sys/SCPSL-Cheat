@@ -202,13 +202,13 @@ BOOL APIENTRY DllMain( HMODULE hModule,
 {
     if (reason == DLL_PROCESS_ATTACH) {
         InjectorData* injData = (InjectorData*)lpReserved;
-        const char* updateLoaderMsg = "Please download the latest loader.";
+        /*const char* updateLoaderMsg = "Please download the latest loader.";
         if (!injData || injData->DataSize != sizeof(InjectorData) || injData->InjectorVersion != INJECTOR_VERSION) {
             MessageBoxA(0, updateLoaderMsg, "ZaJedna", MB_ICONERROR | MB_OK);
             RtlExitUserProcess(0);
             return TRUE;
         }
-        memset((void*)updateLoaderMsg, 0, 35);
+        memset((void*)updateLoaderMsg, 0, 35);*/
 
         // This will get deleted when all of the data is pulled out
         ThreadData* data = new ThreadData();

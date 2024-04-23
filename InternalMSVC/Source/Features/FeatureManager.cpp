@@ -173,6 +173,7 @@ void FeatureManager::RegisterFeatures() {
 		AddFeature<PlayerESP>();
 		AddFeature<NoFog>();
 		AddFeature<PlayerList>();
+		AddFeature<ItemESP>();
 	}
 
 	// Debug

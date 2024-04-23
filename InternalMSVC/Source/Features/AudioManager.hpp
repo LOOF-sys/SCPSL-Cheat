@@ -3,6 +3,9 @@
 namespace AudioManager {
 	extern bool debugMode;
 
+	extern bool hearMySelf;
+	extern Keybind* hearMySelfKeybind;
+
 	void RegisterFeatures();
 	void InitManager();
 

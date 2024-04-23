@@ -12,10 +12,12 @@ struct guidcomparer
 
 typedef int(__stdcall* fOpusEncodeFloat)(OpusEncoder* ctx, const float* pcm, int frame_size, byte* data, int max_data_bytes);
 static fOpusEncodeFloat oEncode = nullptr;
-//static IXAudio2SourceVoice* playbackVoice = nullptr;
+static IXAudio2SourceVoice* playbackVoice = nullptr;
 
 static mapType features;
 bool AudioManager::debugMode = false;
+bool AudioManager::hearMySelf = false;
+Keybind* AudioManager::hearMySelfKeybind = nullptr;
 
 template<typename T>
 void AddFeature() {
@@ -28,8 +30,6 @@ int __stdcall OnOpusEncodeFloat(OpusEncoder* ctx, const float* pcm, int frame_si
 	int channels = ctx->channels;
 	bool changedVoice = false;
 
-	if (AudioManager::debugMode)
-		std::cout << "First Sample Val Before: " << pcm[0] << std::endl;
 	for (mapType::iterator it = features.begin(); it != features.end(); it++) {
 		auto ft = it->second;
 		if (!ft)
@@ -40,13 +40,35 @@ int __stdcall OnOpusEncodeFloat(OpusEncoder* ctx, const float* pcm, int frame_si
 		ft->OnVoice((float*)pcm, frame_size, channels);
 		changedVoice = true;
 	}
-	if (AudioManager::debugMode)
-		std::cout << "First Sample Val After: " << pcm[0] << std::endl;
+
+	if (changedVoice && AudioManager::hearMySelf) {
+		XAUDIO2_BUFFER buff;
+		memset(&buff, 0, sizeof(XAUDIO2_BUFFER));
+		buff.Flags = 0;
+		buff.AudioBytes = frame_size * sizeof(float);
+		buff.pAudioData = (byte*)pcm;
+		buff.PlayBegin = 0;
+		buff.PlayLength = frame_size;
+		buff.LoopBegin = 0;
+		buff.LoopLength = 0;
+		buff.LoopCount = 0;
+		buff.pContext = nullptr;
+
+		playbackVoice->SubmitSourceBuffer(&buff);
+		playbackVoice->Start();
+
+		/*XAUDIO2_VOICE_STATE state;
+		playbackVoice->GetState(&state);*/
+	}
 
 	return oEncode(ctx, pcm, frame_size, data, data_byte_size);
 }
 
 void AudioManager::RegisterFeatures() {
+	hearMySelfKeybind = Keybind::CreateKeybind("HearMySelf", Keybind::Keys::NumEight, Keybind::KS_Hold);
+	hearMySelfKeybind->LinkTo(&hearMySelf);
+	hearMySelfKeybind->DisableAlways = true;
+
 	AddFeature<MPFuckery>(); // MicrophoneFuckery
 	AddFeature<MicFakecrash>();
 }
@@ -88,7 +110,7 @@ void AudioManager::InitManager() {
 		return;
 	}
 
-	/*WAVEFORMATEX wfx = {0};
+	WAVEFORMATEX wfx = {0};
 	wfx.wFormatTag = WAVE_FORMAT_IEEE_FLOAT;
 	wfx.nChannels = 1;
 	wfx.nSamplesPerSec = 48000;
@@ -101,7 +123,7 @@ void AudioManager::InitManager() {
 		logger->Error("Failed to create playback");
 		std::cout << "Err: 0x" << std::hex << hr << std::endl;
 		playbackVoice = nullptr;
-	}*/
+	}
 
 #if !PRODUCTION
 	logger->Info("AudioManager Inited");

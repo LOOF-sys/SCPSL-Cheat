@@ -637,7 +637,7 @@ static void OverlayThread(bool createWnd) {
 				m_OverlayContext->OMSetRenderTargets(1, &m_OverlayRenderTarget, 0);
 				m_OverlayContext->ClearRenderTargetView(m_OverlayRenderTarget, clear);
 
-#define PRESENT_SYNC 0
+#define PRESENT_SYNC 1
 #define PRESENT_FLAGS 0
 
 				if (cbPresent_ptr && cbPresent_ptr->callbacks) {
