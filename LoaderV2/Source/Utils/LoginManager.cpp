@@ -29,7 +29,7 @@ static void VerifyLogin(LoginThreadData* data) {
 
 	//Sleep(5000);
 
-	LoginManager::IsLoggedIn = true;
+	LoginManager::IsLoggedIn = false;
 	LoginManager::VerifingLogin = false;
 }
 static void LoginThreadFn(LoginThreadData* data) {
@@ -56,7 +56,11 @@ void LoginManager::Init() {
 void LoginManager::Login(char* name, char* token) {
 	size_t nlen = strnlen_s(name, 32);
 	if (nlen < 3) {
-		MessageBoxA(0, "Username is too short (like your dick).", "Loader", MB_ICONERROR | MB_OK);
+		MessageBoxA(0, "Username is too short.", "Loader", MB_ICONERROR | MB_OK);
+		return;
+	}
+	if (nlen > 32) {
+		MessageBoxA(0, "Username is too long.", "Loader", MB_ICONERROR | MB_OK);
 		return;
 	}
 
