@@ -2,17 +2,17 @@
 
 ResourceFile* tempSound = nullptr;
 
-typedef void(__fastcall* fPlayHitmark)(float size);
+typedef void(__fastcall* fPlayHitmark)(float size, bool playAudio);
 HitSound* myInst = nullptr;
 fPlayHitmark ptrMethod = nullptr;
 fPlayHitmark oPH = nullptr;
 
-void __fastcall hkPlayHitmark(float size) {
+void __fastcall hkPlayHitmark(float size, bool playAudio) {
 	if (myInst && myInst->IsActive) {
 		PlaySoundA((LPCSTR)tempSound->Data, 0, SND_MEMORY | SND_ASYNC);
 	}
 
-	oPH(size);
+	oPH(size, playAudio);
 }
 
 void HitSound::Start() {
@@ -31,7 +31,7 @@ void HitSound::Start() {
 	if (!klass)
 		return;
 
-	Il2CppWrapMethod* meth = klass->GetMethod(I2CHS("PlayHitmarker"), 1);
+	Il2CppWrapMethod* meth = klass->GetMethod(I2CHS("PlayHitmarker"), 2);
 	if (!meth)
 		return;
 

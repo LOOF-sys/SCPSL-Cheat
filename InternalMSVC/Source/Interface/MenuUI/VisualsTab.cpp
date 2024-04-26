@@ -71,6 +71,13 @@ static void Draw_Misc(DRAW_ARGS) {
 	{
 		bool hideOverlay = DXManager::GetHideOverlay();
 
+		if (DXManager::GetUseOverlay()) {
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(RGBAToNormal(250, 220, 0, 255)));
+			ImGui::Text("Overlay can be seen if you screen share only the game's window!");
+			ImGui::Text("Even when using hide overlay");
+			ImGui::PopStyleColor();
+		}
+
 		ImGui::BeginGroupbox();
 
 		ImGui::Dummy(ImVec2(0, 5));
