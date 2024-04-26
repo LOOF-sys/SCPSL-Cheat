@@ -174,6 +174,7 @@ void FeatureManager::RegisterFeatures() {
 		AddFeature<NoFog>();
 		AddFeature<PlayerList>();
 		AddFeature<ItemESP>();
+		AddFeature<CrosshairManager>();
 	}
 
 	// Debug

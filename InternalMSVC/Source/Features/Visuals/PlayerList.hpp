@@ -2,6 +2,10 @@
 
 class __declspec(uuid("25e3ccb9-7988-4563-b1c5-4ab24642ccad")) PlayerList : public Feature {
 public:
+	struct DataEntry {
+
+	};
+
 	const wchar_t* Name() override {
 		return L"Player List";
 	}

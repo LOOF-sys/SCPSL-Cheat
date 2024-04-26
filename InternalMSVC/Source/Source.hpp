@@ -8,7 +8,7 @@
 
 // Major Minor
 #define VERSION_WITHOUT_BUILD "1.0"
-#define PRODUCTION 0
+#define PRODUCTION 1
 
 #include <Windows.h>
 #include <assert.h>
@@ -181,6 +181,7 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 #include "Features/Visuals/NoFog.hpp"
 #include "Features/Visuals/PlayerList.hpp"
 #include "Features/Visuals/ItemESP.hpp"
+#include "Features/Visuals/CrosshairManager.hpp"
 /// Audio
 #include "Features/Audio/MicrophoneFuckery.hpp"
 #include "Features/Audio/MicFakecrash.hpp"

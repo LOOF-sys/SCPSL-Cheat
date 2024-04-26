@@ -1,6 +1,12 @@
 #pragma once
 
+using std::chrono::high_resolution_clock;
+#define CAlC_DELTA(fps) 1.f / (float)fps
+
 namespace D2DRenderer {
+	extern high_resolution_clock::time_point lastTime;
+	extern float deltaTime;
+
 	bool InitD2D();
 	void DestroyD2D();
 

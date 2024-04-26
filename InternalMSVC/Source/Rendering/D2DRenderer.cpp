@@ -10,6 +10,9 @@ static ID2D1RenderTarget* m_d2dRenderTarget = nullptr;
 
 static std::map<uint64_t, std::map<UINT, IDWriteTextFormat**>> cached_formats;
 
+high_resolution_clock::time_point D2DRenderer::lastTime{};
+float D2DRenderer::deltaTime = 0;
+
 #pragma endregion
 #pragma region Functions
 
@@ -125,6 +128,13 @@ bool D2DRenderer::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 		if (!CreateRenderTarget() || !m_d2dRenderTarget) // The second !m_d2dRenderTarget is here just to remove the warning
 			return false;
 
+	// delta time calculation
+	high_resolution_clock::time_point curr = high_resolution_clock::now();
+	auto millis = std::chrono::duration_cast<std::chrono::milliseconds>(curr - lastTime);
+
+	deltaTime = max(abs(millis.count()) / 1000.f, 0);
+	lastTime = curr;
+
 	D2D1_SIZE_F size = m_d2dRenderTarget->GetSize();
 
 	m_d2dRenderTarget->BeginDraw();
@@ -141,6 +151,7 @@ bool D2DRenderer::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	PlayerList::Render(crt, W, H);
 	Aimbot::Render(crt, W, H);
 	ShowLarryExits::Render(crt, W, H);
+	CrosshairManager::Render(crt, W, H);
 
 	if (m_d2dRenderTarget->EndDraw() == D2DERR_RECREATE_TARGET) {
 		m_d2dRenderTarget->Release();
@@ -149,7 +160,6 @@ bool D2DRenderer::Present(IDXGISwapChain* swap, UINT sync, UINT flags) {
 
 	return false;
 }
-
 
 void D2DRenderer::DestroySwapResources() {
 	FeatureView::DestroyResources();
