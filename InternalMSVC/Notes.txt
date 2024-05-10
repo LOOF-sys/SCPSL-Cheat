@@ -1,7 +1,7 @@
 -----------------------------------------
 General Info
 -----------------------------------------
-If you change the config reg value please update it in the cleaner
+If you change the config reg value please update it in the cleaner (The cleaner is to be added)
 Current path to the reg key: HKCU\SOFTWARE\ZaJedna
 
 Simple tut on how to find VTable index with il2cppdumper
@@ -22,11 +22,9 @@ TODO
 -----------------------------------------
 Do a create process and create the overlay there (This will fix screen share/window capture to a fixed window)
 Remove "Warning" text and make ImGui items yellow and add a tooltip to it
-Fix black screen when switching from Hook to Overlay when the "Hide overlay" option is enabled
-Add hakovy kriz tocici se 
+Fix black screen when switching from Hook to Overlay when the "Hide overlay" option is enabled (The black screen is only visible on a screen share)
 
 (There is alot of stream proof stuff rn)
-Add overlay for better stream proofing cause the current one is kinda iffy
 Add chams
 Add Stream proof warning icons (to features that can't be stream proofed, Currently at least)
 Maybe add shader rendering (something like let unity calculate the material and then copy the data over to the overlay and let unity render the original aka Shader stream proofing)
@@ -35,7 +33,7 @@ Add backtracking
 -----------------------------------------
 Bugs
 -----------------------------------------
-Fix imgui fucking up aka not being able to click anything (1 in a 1M chance, prob something to do with ImGui_ImplWin32_WndProcHandler)
+Fix imgui fucking up aka not being able to click anything (1 in a 1M chance, prob something to do with ImGui_ImplWin32_WndProcHandler) (This thing didn't happen to any1 since i added it here)
 
 -----------------------------------------
 SCP classes
