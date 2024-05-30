@@ -407,6 +407,8 @@ static HRESULT WINAPI hkPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
 	return oPresent(swap, sync, flags);
 }
 static HRESULT WINAPI hkResizeBuffers(IDXGISwapChain* swap, UINT count, UINT w, UINT h, DXGI_FORMAT fmt, UINT flags) {
+	fmt = DXGI_FORMAT_R8G8B8A8_UNORM;
+	
 	if (!m_HookSwap)
 		return oResize(swap, count, w, h, fmt, flags);
 	
