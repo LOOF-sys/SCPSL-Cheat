@@ -11,6 +11,7 @@ public:
 	ID3D11RenderTargetView* renderTarget;
 
 	bool IsConnected = false;
+	Camera* MainCamera = nullptr;
 
 	HWND GetWindow() {
 		if (DXManager::GetUseHook())

@@ -26,6 +26,7 @@ public:
 	void* GetServerRoles();
 
 	FPMModule* GetFPM();
+	CharacterModel* GetModel();
 
 	ETeam GetTeam();
 	bool IsAlive();

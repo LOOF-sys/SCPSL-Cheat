@@ -215,7 +215,7 @@ void Aimbot::Start() {
 	if (!k)
 		return;
 
-	Il2CppWrapMethod* m = k->GetMethod(I2CHS("ClientCalculateHit"), 1);
+	Il2CppWrapMethod* m = k->GetMethod(I2CHS("ClientCalculateHit"), Il2CppWrapMethodSig::CreateAsI64(1));
 	if (!m)
 		return;
 

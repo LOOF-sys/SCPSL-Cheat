@@ -31,7 +31,7 @@ Il2CppWrapClass* TranslationReader::GetClass() {
 bool TranslationReader::TryGet(const char* keyName, int idx, Il2CppWrapString** str) {
 	static Il2CppWrapMethod* tg = nullptr;
 	if (!tg) {
-		auto k = GetClass()->GetMethod(I2CHS("TryGet"), 3);
+		auto k = GetClass()->GetMethod(I2CHS("TryGet"), Il2CppWrapMethodSig::CreateAsI64(3));
 		if (!k)
 			return false;
 

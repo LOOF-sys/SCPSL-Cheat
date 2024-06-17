@@ -13,3 +13,9 @@ Il2CppWrapClass* FPMModule::GetClass() {
 	m_cKlass = img->GetClass(I2CHS("PlayerRoles.FirstPersonControl"), I2CHS("FirstPersonMovementModule"));
 	return m_cKlass;
 }
+
+CharacterModel* FPMModule::GetCharModel() {
+	static Il2CppWrapProperty* cm = GetClass()->GetProperty(I2CHS("CharacterModelInstance"));
+	Il2CppWrapMethod* meth = (Il2CppWrapMethod*)cm->get;
+	return meth->GetAs<CharacterModel*(__fastcall*)(void*)>()(this);
+}

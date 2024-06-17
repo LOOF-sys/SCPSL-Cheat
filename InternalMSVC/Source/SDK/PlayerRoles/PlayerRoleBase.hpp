@@ -45,5 +45,7 @@ public:
 	ETeam GetTeam();
 	Color GetRoleColor();
 
+	// Add GetRoleAvatar (FpcStandardRoleBase::RoleAvatar)
+
 	Il2CppWrapString* GetRoleName();
 };

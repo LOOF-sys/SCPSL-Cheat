@@ -35,27 +35,80 @@ constexpr uint64_t i2cHashStr(const char* str) {
 	return hash;
 }
 
-#define getExport(ctx, type) (type)ctx->GetExport(i2cHashStr(#type))
+struct I2CHS_S {
+	const uint64_t value;
+	constexpr I2CHS_S(const char* name) : value(i2cHashStr(name)) {}
+};
+
+#define I2CHS(s) I2CHS_S(s).value
+
+#define getExport(ctx, type) (type)ctx->GetExport(I2CHS(#type))
 
 #pragma region Il2Cpp structs (templates)
 
 struct Il2CppDomain;
 struct Il2CppThread;
 struct Il2CppAssembly;
+struct Il2CppType;
 
 struct EventInfo;
 struct FieldInfo;
 struct MethodInfo;
 struct PropertyInfo;
-struct RGCTXData;
 
 #pragma endregion
 #pragma region Il2Cpp structs
+
+enum Il2CppTypes {
+	Il2CppTypes_Void = 0x01,
+	Il2CppTypes_Boolean = 0x02,
+	Il2CppTypes_Char = 0x03,
+	Il2CppTypes_I1 = 0x04, // SByte
+	Il2CppTypes_U1 = 0x05, // Byte
+	Il2CppTypes_I2 = 0x06, // Short
+	Il2CppTypes_U2 = 0x07, // UShort
+	Il2CppTypes_I4 = 0x08, // Int
+	Il2CppTypes_U4 = 0x09, // UInt
+	Il2CppTypes_I8 = 0x0a, // Long
+	Il2CppTypes_U8 = 0x0b, // ULong
+	Il2CppTypes_R4 = 0x0c, // Single (float)
+	Il2CppTypes_R8 = 0x0d, // Double
+	Il2CppTypes_String = 0x0e,
+	Il2CppTypes_Ptr = 0x0f, 
+	Il2CppTypes_ByRef = 0x10,
+	Il2CppTypes_ValueType = 0x11,
+	Il2CppTypes_Class = 0x12,
+	Il2CppTypes_Var = 0x13,
+	Il2CppTypes_Array = 0x14,
+	Il2CppTypes_GenericInst = 0x15,
+	Il2CppTypes_TypedByRef = 0x16,
+	Il2CppTypes_I = 0x18, // IntPtr
+	Il2CppTypes_U = 0x19, // UIntPtr
+	Il2CppTypes_FnPtr = 0x1b,
+	Il2CppTypes_Object = 0x1c,
+	Il2CppTypes_SZArray = 0x1d, // One dim array
+	Il2CppTypes_MVar = 0x1e,
+	Il2CppTypes_CMod_Reqd = 0x1f,
+	Il2CppTypes_CMod_Opt = 0x20,
+	Il2CppTypes_Internal = 0x21,
+
+	Il2CppTypes_Modifier = 0x40,
+	Il2CppTypes_Sentinel = 0x41,
+	Il2CppTypes_Pinned = 0x45,
+};
 
 struct Il2CppArrayBounds
 {
 	uintptr_t length;
 	int32_t lower_bound;
+};
+struct Il2CppArrayType {
+	const Il2CppType* etype;
+	uint8_t rank;
+	uint8_t numsizes;
+	uint8_t numlobounds;
+	int* sizes;
+	int* lobounds;
 };
 
 struct Il2CppImage {
@@ -71,7 +124,7 @@ struct Il2CppType {
 		void* dummy;
 		int32_t klassIndex;
 		const Il2CppType* type;
-		void* array;
+		Il2CppArrayType* array;
 		int32_t genericIndex;
 		void* generic_class;
 	} data; // 0
@@ -205,10 +258,10 @@ struct MethodInfo {
 	const char* name;
 	Il2CppClass* klass;
 	const Il2CppType* return_type;
-	void** parameters;
+	const Il2CppType** parameters;
 
 	union {
-		RGCTXData* rgctx_data;
+		void* rgctx_data;
 		void* methodDef;
 	};
 
@@ -226,12 +279,6 @@ struct MethodInfo {
 	uint8_t is_inflated : 1;
 	uint8_t wrapper_type : 1;
 	uint8_t native_or_gsharing : 1;
-};
-struct RGCTXData {
-	void* rgctxData;
-	const MethodInfo* method;
-	const Il2CppType* type;
-	Il2CppClass* klass;
 };
 
 #pragma endregion
@@ -253,7 +300,7 @@ public:
 
 	Il2CppWrapClass* GetClass(uint64_t ns, uint64_t cl);
 	__forceinline Il2CppWrapClass* GetClass(const char* ns, const char* cl) {
-		return GetClass(i2cHashStr(ns), i2cHashStr(cl));
+		return GetClass(I2CHS(ns), I2CHS(cl));
 	}
 
 	Il2CppWrapClass** GetClasses(size_t* cnt);
@@ -261,7 +308,7 @@ public:
 	// This should be used for debuging
 	Il2CppWrapClass** GetClassesFromNamesapce(uint64_t ns, size_t* cnt);
 	__forceinline Il2CppWrapClass** GetClassesFromNamesapce(const char* name, size_t* cnt) {
-		return GetClassesFromNamesapce(i2cHashStr(name), cnt);
+		return GetClassesFromNamesapce(I2CHS(name), cnt);
 	}
 
 	void Cleanup();
@@ -274,6 +321,7 @@ class Il2CppWrapEvent;
 class Il2CppWrapMethod;
 class Il2CppWrapObject;
 class Il2CppWrapArray;
+class Il2CppWrapType;
 class Il2CppWrapClass : public Il2CppClass {
 public:
 	// Dont call this unless you know what's the offset
@@ -303,32 +351,32 @@ public:
 
 	Il2CppWrapField* GetField(uint64_t id);
 	__forceinline Il2CppWrapField* GetField(const char* name) {
-		return GetField(i2cHashStr(name));
+		return GetField(I2CHS(name));
 	}
 	Il2CppWrapField** GetFields(size_t* cnt);
 
 	Il2CppWrapProperty* GetProperty(uint64_t id);
 	__forceinline Il2CppWrapProperty* GetProperty(const char* name) {
-		return GetProperty(i2cHashStr(name));
+		return GetProperty(I2CHS(name));
 	}
 	Il2CppWrapProperty** GetProperties(size_t* cnt);
 
 	Il2CppWrapEvent* GetEvent(uint64_t id);
 	__forceinline Il2CppWrapEvent* GetEvent(const char* name) {
-		return GetEvent(i2cHashStr(name));
+		return GetEvent(I2CHS(name));
 	}
 	Il2CppWrapEvent** GetEvents(size_t* cnt);
 
-	Il2CppWrapMethod* GetMethod(uint64_t id, int argCnt);
-	__forceinline Il2CppWrapMethod* GetMethod(const char* name, int argCnt) {
-		return GetMethod(i2cHashStr(name), argCnt);
+	Il2CppWrapMethod* GetMethod(uint64_t id, uint64_t sig);
+	__forceinline Il2CppWrapMethod* GetMethod(const char* name, uint64_t sig) {
+		return GetMethod(I2CHS(name), sig);
 	}
 	Il2CppWrapMethod** GetMethods(uint64_t id, size_t* cnt);
 	Il2CppWrapMethod** GetMethods(size_t* cnt);
 
 	Il2CppWrapClass* GetNested(uint64_t id);
 	__forceinline Il2CppWrapClass* GetNested(const char* name) {
-		return GetNested(i2cHashStr(name));
+		return GetNested(I2CHS(name));
 	}
 	Il2CppWrapClass** GetNested(size_t* cnt);
 
@@ -385,8 +433,10 @@ public:
 
 	const char* GetName();
 	Il2CppClass* GetClass();
-	Il2CppType* GetReturnType();
-	//TODO: GetParam, GetParams
+	Il2CppWrapType* GetReturnType();
+
+	Il2CppWrapType** GetParams(uint8_t* cnt);
+	Il2CppWrapType* GetParam(uint8_t idx);
 
 	uint32_t GetToken();
 	uint16_t GetFlags(uint16_t* iflags);
@@ -420,7 +470,7 @@ public:
 	}
 	template<typename T>
 	__forceinline void SetFieldValue(const char* name, T val) {
-		SetFieldValue<T>(i2cHashStr(name), val);
+		SetFieldValue<T>(I2CHS(name), val);
 	}
 
 	template<typename T>
@@ -431,7 +481,7 @@ public:
 	}
 	template<typename T>
 	__forceinline T GetFieldValue(const char* name) {
-		return GetFieldValue<T>(i2cHashStr(name));
+		return GetFieldValue<T>(I2CHS(name));
 	}
 
 	template<typename T>
@@ -452,7 +502,7 @@ public:
 	}
 	template<typename T>
 	__forceinline void SetPropValue(const char* name, T val) {
-		SetPropValue<T>(i2cHashStr(name), val);
+		SetPropValue<T>(I2CHS(name), val);
 	}
 
 	template<typename T>
@@ -465,7 +515,7 @@ public:
 	}
 	template<typename T>
 	__forceinline T GetPropValue(const char* name) {
-		return GetPropValue<T>(i2cHashStr(name));
+		return GetPropValue<T>(I2CHS(name));
 	}
 
 #pragma endregion
@@ -531,8 +581,133 @@ public:
 	wchar_t* GetString();
 	char* GetStringAnsi(bool trustMeWithDeletion = false);
 };
+class Il2CppWrapType : public Il2CppType {
+public:
+	uint32_t GetAttributes() {
+		return this->attrs;
+	}
+	Il2CppTypes GetType() {
+		return (Il2CppTypes)this->type;
+	}
+
+	int GetMods() {
+		return (int)(this->mods & 0b11111); // In older versions this is 6bits wide
+	}
+	bool IsByref() {
+		return (this->mods & 0b100000) == 1;
+	}
+	bool IsPinned() {
+		return (this->mods & 0b1000000) == 1;
+	}
+	bool IsValueType() {
+		return (this->mods & 0b10000000) == 1;
+	}
+
+	Il2CppWrapClass* GetClassFromType();
+	__forceinline static Il2CppWrapClass* GetClassFromType(Il2CppType* type) {
+		return ((Il2CppWrapType*)type)->GetClassFromType();
+	}
+};
 
 #pragma endregion
+
+struct Il2CppWrapMethodSig {
+	uint64_t type_info : 47;
+	uint64_t is_class : 1;
+
+	uint64_t paramData : 7; // 0 is return_type, and 1-127 is arguments
+	uint64_t is_range : 1;
+
+	uint64_t paramCnt : 7;
+	uint64_t check_only_paramCnt : 1;
+
+	uint64_t GetAsInt() {
+		return *(uint64_t*)this;
+	}
+
+	__forceinline static Il2CppWrapMethodSig& Create(Il2CppTypes type, uint8_t paramIdx, uint8_t paramCnt) {
+		Il2CppWrapMethodSig sig;
+		ZeroMemory(&sig, sizeof(Il2CppWrapMethodSig));
+
+		sig.type_info = type;
+		sig.is_class = FALSE;
+		sig.paramData = paramIdx;
+		sig.is_range = FALSE;
+		sig.paramCnt = paramCnt;
+		sig.check_only_paramCnt = FALSE;
+
+		return sig;
+	}
+	__forceinline static Il2CppWrapMethodSig& Create(Il2CppTypes type, uint8_t start_arg, uint8_t end_arg, uint8_t paramCnt) {
+		Il2CppWrapMethodSig sig;
+		ZeroMemory(&sig, sizeof(Il2CppWrapMethodSig));
+
+		sig.type_info = type;
+		sig.is_class = FALSE;
+		sig.paramData = (uint8_t)((start_arg << 4) | (end_arg & 0xF));
+		sig.is_range = TRUE;
+		sig.paramCnt = paramCnt;
+		sig.check_only_paramCnt = FALSE;
+
+		return sig;
+	}
+
+	__forceinline static Il2CppWrapMethodSig& Create(Il2CppClass* klass, uint8_t paramIdx, uint8_t paramCnt) {
+		Il2CppWrapMethodSig sig;
+		ZeroMemory(&sig, sizeof(Il2CppWrapMethodSig));
+
+		sig.type_info = (uint64_t)klass;
+		sig.is_class = TRUE;
+		sig.paramData = paramIdx;
+		sig.is_range = FALSE;
+		sig.paramCnt = paramCnt;
+		sig.check_only_paramCnt = FALSE;
+
+		return sig;
+	}
+	__forceinline static Il2CppWrapMethodSig& Create(Il2CppClass* klass, uint8_t start_arg, uint8_t end_arg, uint8_t paramCnt) {
+		Il2CppWrapMethodSig sig;
+		ZeroMemory(&sig, sizeof(Il2CppWrapMethodSig));
+
+		sig.type_info = (uint64_t)klass;
+		sig.is_class = TRUE;
+		sig.paramData = (uint8_t)((start_arg << 4) | (end_arg & 0xF));
+		sig.is_range = TRUE;
+		sig.paramCnt = paramCnt;
+		sig.check_only_paramCnt = FALSE;
+
+		return sig;
+	}
+
+	__forceinline static Il2CppWrapMethodSig& Create(uint8_t paramCnt) {
+		Il2CppWrapMethodSig sig;
+		ZeroMemory(&sig, sizeof(Il2CppWrapMethodSig));
+
+		sig.paramCnt = paramCnt;
+		sig.check_only_paramCnt = TRUE;
+
+		return sig;
+	}
+
+
+	__forceinline static uint64_t CreateAsI64(Il2CppTypes type, uint8_t paramIdx, uint8_t paramCnt) {
+		return Create(type, paramIdx, paramCnt).GetAsInt();
+	}
+	__forceinline static uint64_t CreateAsI64(Il2CppTypes type, uint8_t start_arg, uint8_t end_arg, uint8_t paramCnt) {
+		return Create(type, start_arg, end_arg, paramCnt).GetAsInt();
+	}
+
+	__forceinline static uint64_t CreateAsI64(Il2CppClass* klass, uint8_t paramIdx, uint8_t paramCnt) {
+		return Create(klass, paramIdx, paramCnt).GetAsInt();
+	}
+	__forceinline static uint64_t CreateAsI64(Il2CppClass* klass, uint8_t start_arg, uint8_t end_arg, uint8_t paramCnt) {
+		return Create(klass, start_arg, end_arg, paramCnt).GetAsInt();
+	}
+
+	__forceinline static uint64_t CreateAsI64(uint8_t paramCnt) {
+		return Create(paramCnt).GetAsInt();
+	}
+};
 
 class Il2CppContext {
 private:
@@ -552,8 +727,19 @@ public:
 	INLINE std::map<uint64_t, uint64_t> GetExports();
 	INLINE void* GetExport(uint64_t id);
 
+	// Finds the unity internal functions/calls
+	INLINE void FindInternalCalls();
+	// example: UnityEngine.Renderer::get_bounds_Injected
+	// klassId: UnityEngine.Renderer
+	// funcId: get_bounds_Injected
+	INLINE void* ResolveICall(uint64_t klassId, uint64_t funcId);
+	__forceinline void* ResolveICall(const char* klass, const char* func) {
+		return ResolveICall(I2CHS(klass), I2CHS(func));
+	}
+
 	// Call this if experiencing issues with GetDomain
 	INLINE bool I2CInit(const char* dmName);
+
 	INLINE Il2CppDomain* GetDomain();
 	INLINE bool Attach();
 
@@ -563,7 +749,7 @@ public:
 
 	Il2CppWrapImage* GetImage(uint64_t id);
 	__forceinline Il2CppWrapImage* GetImage(const char* name) {
-		return GetImage(i2cHashStr(name));
+		return GetImage(I2CHS(name));
 	}
 	Il2CppWrapImage** GetImages(size_t* cnt, bool newArray = false);
 

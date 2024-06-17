@@ -31,7 +31,7 @@ void HitSound::Start() {
 	if (!klass)
 		return;
 
-	Il2CppWrapMethod* meth = klass->GetMethod(I2CHS("PlayHitmarker"), 2);
+	Il2CppWrapMethod* meth = klass->GetMethod(I2CHS("PlayHitmarker"), Il2CppWrapMethodSig::CreateAsI64(2));
 	if (!meth)
 		return;
 

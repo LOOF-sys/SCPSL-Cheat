@@ -28,7 +28,12 @@ Fix black screen when switching from Hook to Overlay when the "Hide overlay" opt
 Add chams
 Add Stream proof warning icons (to features that can't be stream proofed, Currently at least)
 Maybe add shader rendering (something like let unity calculate the material and then copy the data over to the overlay and let unity render the original aka Shader stream proofing)
+Shader rendering with stream proof could also be achived by maybe rendering the shader to a texture and then drawing that texture
 Add backtracking
+
+Add item images to esp (ItemBase::Icon)
+Add item esp (InventorySystem.InventoryItemLoader::AvailableItems) best bet on how to get pickups is prob (ItemPickupBase::OnPickupAdded/Removed)
+Add minimap (MapGeneration.ImageGenerator)
 
 -----------------------------------------
 Bugs

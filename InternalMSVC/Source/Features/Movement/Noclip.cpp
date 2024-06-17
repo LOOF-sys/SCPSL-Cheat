@@ -32,7 +32,7 @@ void Noclip::Start() {
 	if (!k)
 		return;
 
-	Il2CppWrapMethod* meth = k->GetMethod(I2CHS("HasFlag"), 1);
+	Il2CppWrapMethod* meth = k->GetMethod(I2CHS("HasFlag"), Il2CppWrapMethodSig::CreateAsI64(1));
 	if (!meth)
 		return;
 

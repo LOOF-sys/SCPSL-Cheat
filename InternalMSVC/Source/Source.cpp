@@ -22,6 +22,10 @@ float Clamp(float val, float min, float max) {
 
     return val;
 }
+const wchar_t* decodeString(uint64_t data, uint32_t* len) {
+    *len = (data >> 47) & 0xFFFF;
+    return (wchar_t*)(data & MAX_ADDRESS_SPACE);
+}
 
 bool PanicPresent(IDXGISwapChain* swap, UINT sync, UINT flags) {
     if (panicKey->IsKeybindActive())
@@ -84,18 +88,6 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     while (!Functions::GetModuleHandleW(L"GameAssembly.dll"))
         Sleep(10);
 
-    bundler = new FileBundler(FileBundlerData::BundledFile);
-    if (!XAudioUtils::Init()) {
-#if !PRODUCTION
-        logger->Error("Failed to create audio engine");
-#else
-        logger->Error("Err: 0x4");
-#endif // !PRODUCTION
-
-        RtlExitUserProcess(0);
-        return TRUE;
-    }
-
     int sCode = 0;
     i2c_ctx = Il2CppContext::CreateContext(&sCode, Functions::GetModuleHandleA);
     // Nothing we can do about this error
@@ -108,7 +100,19 @@ DWORD WINAPI MainThread(ThreadData* thData) {
 #if !PRODUCTION
         logger->Error((std::string("[I2CWrap]: failed with: ") + ecode).c_str());
 #else
-        logger->Error((std::string("Err: 0x5 - ") + ecode).c_str());
+        logger->Error((std::string("Err: 0x4 - ") + ecode).c_str());
+#endif // !PRODUCTION
+
+        RtlExitUserProcess(0);
+        return TRUE;
+    }
+
+    bundler = new FileBundler(FileBundlerData::BundledFile);
+    if (!XAudioUtils::Init()) {
+#if !PRODUCTION
+        logger->Error("Failed to create audio engine");
+#else
+        logger->Error("Err: 0x5");
 #endif // !PRODUCTION
 
         RtlExitUserProcess(0);
@@ -116,6 +120,7 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     }
     
     i2c_ctx->ResolveTypes(); // takes about 2000ms
+    i2c_ctx->FindInternalCalls();
 
     if (!Hooks::InitUnity()) {
 #if !PRODUCTION

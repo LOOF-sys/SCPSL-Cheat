@@ -68,5 +68,6 @@ public:
 
 protected:
 	static Color* TeamToColor(ETeam t);
+	//static const wchar_t* GetTeamName(ETeam t, uint32_t* len);
 	static bool IsFriendly(ETeam myTeam, ETeam pTeam, bool dclassAsTeam = false);
 };

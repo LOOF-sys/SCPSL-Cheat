@@ -71,7 +71,7 @@ void RecoilReducer::Start() {
 	if (!k)
 		return;
 
-	Il2CppWrapMethod* meth = k->GetMethod(I2CHS(".ctor"), 3);
+	Il2CppWrapMethod* meth = k->GetMethod(I2CHS(".ctor"), Il2CppWrapMethodSig::CreateAsI64(3));
 	if (!meth)
 		return;
 

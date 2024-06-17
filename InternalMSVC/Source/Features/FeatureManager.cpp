@@ -66,10 +66,10 @@ void __fastcall OnUnityUpdate(void* npls) {
 			changedConnection = true;
 			m_bIsConnected = false;
 
+			_g->MainCamera = nullptr;
 			_g->IsConnected = false;
 		}
 
-		Functions::SetVEHLocation("Update");
 		for (mapType::iterator it = features.begin(); it != features.end(); it++) {
 			auto ft = it->second;
 			if (!ft)
@@ -85,7 +85,6 @@ void __fastcall OnUnityUpdate(void* npls) {
 			if (ft->CallUpdatePlrs)
 				plrUpdates.push_back(ft);
 		}
-		Functions::RemoveLastVEHLocation();
 
 		if (connected) {
 			HashSet* allHubs = ReferenceHub::GetAllHubs();
@@ -103,7 +102,8 @@ void __fastcall OnUnityUpdate(void* npls) {
 				goto UPDATE_EXIT;
 			}
 
-			Functions::SetVEHLocation("PlrUpdate");
+			_g->MainCamera = cam;
+
 			for (size_t i = 0; i < cnt; i++) {
 				ReferenceHub* rh = hubs[i];
 				bool isLocal = rh == localRh;
@@ -131,7 +131,6 @@ void __fastcall OnUnityUpdate(void* npls) {
 				for (Feature* ft : plrUpdates)
 					ft->UpdateWithPlr(data, isLocal);
 			}
-			Functions::RemoveLastVEHLocation();
 		}
 	}
 

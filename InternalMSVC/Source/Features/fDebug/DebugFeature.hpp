@@ -12,6 +12,7 @@ public:
 
 	void Start() override;
 	void Update() override;
+	void UpdateWithPlr(FT_UpdateData plr, bool isLocal) override;
 	void OnConnect() override;
 	void OnDisconnect() override;
 

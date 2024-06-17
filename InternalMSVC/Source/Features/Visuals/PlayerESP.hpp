@@ -17,5 +17,5 @@ public:
 	void RTDestroy() override;
 	void D2DDestroy() override;
 
-	Color* espColor = new Color(0, 255, 255);
+	Color* espColor = Color32::ToNormal(255, 255, 255);
 };

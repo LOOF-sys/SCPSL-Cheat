@@ -10,7 +10,7 @@ public:
 	Il2CppWrapString* ToString() {
 		static Il2CppWrapMethod* ts = nullptr;
 		if (!ts) {
-			auto k = GetClass()->GetMethod(i2cHashStr("ToString"), 0);
+			auto k = GetClass()->GetMethod(I2CHS("ToString"), Il2CppWrapMethodSig::CreateAsI64(0));
 			if (!k)
 				return nullptr;
 

@@ -46,7 +46,7 @@ void Electrician::Start() {
 	if (!klass)
 		return;
 
-	Il2CppWrapMethod* meth = klass->GetMethod(I2CHS("PlayerInHurtRange"), 1);
+	Il2CppWrapMethod* meth = klass->GetMethod(I2CHS("PlayerInHurtRange"), Il2CppWrapMethodSig::CreateAsI64(1));
 	if (!meth)
 		return;
 

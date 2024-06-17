@@ -223,6 +223,7 @@
     <ClCompile Include="Source\SDK\InvSys\Items\ItemBase.cpp" />
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp" />
     <ClCompile Include="Source\SDK\NewInput.cpp" />
+    <ClCompile Include="Source\SDK\PlayerRoles\CharacterModel.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\FPC\FPMM.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\PlayerRoleBase.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\Voice\StandardVoiceModule.cpp" />
@@ -231,6 +232,7 @@
     <ClCompile Include="Source\SDK\RelPos\WaypointBase.cpp" />
     <ClCompile Include="Source\SDK\RoundSummary.cpp" />
     <ClCompile Include="Source\SDK\TranslationReader.cpp" />
+    <ClCompile Include="Source\SDK\UnityEngine\Bounds.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Camera.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Input.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Quaternion.cpp" />
@@ -278,7 +280,9 @@
     <ClInclude Include="Source\SDK\InvSys\Items\ItemDescriptionType.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Items\ItemIdentifier.hpp" />
     <ClInclude Include="Source\SDK\ItemCategory.hpp" />
+    <ClInclude Include="Source\SDK\PlayerRoles\CharacterModel.hpp" />
     <ClInclude Include="Source\SDK\TranslationReader.hpp" />
+    <ClInclude Include="Source\SDK\UnityEngine\Shader.hpp" />
     <ClInclude Include="Source\Utils\Config.hpp" />
     <ClInclude Include="Source\Features\AudioFeature.hpp" />
     <ClInclude Include="Source\Features\AudioManager.hpp" />

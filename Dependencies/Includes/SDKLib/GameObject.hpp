@@ -12,7 +12,7 @@ public:
 	void DontDestroyOnLoad() {
 		static Il2CppWrapMethod* ddol = nullptr;
 		if (!ddol) {
-			auto k = GetClass()->GetMethod(i2cHashStr("DontDestroyOnLoad"), 0);
+			auto k = GetClass()->GetMethod(I2CHS("DontDestroyOnLoad"), Il2CppWrapMethodSig::CreateAsI64(0));
 			if (!k)
 				return;
 
@@ -22,23 +22,10 @@ public:
 		ddol->GetAs<void(__fastcall*)(GameObject*)>()(this);
 	}
 
-	Component* GetComponent(Il2CppClass* klass) {
-		static Il2CppWrapMethod* gc = nullptr;
-		if (!gc) {
-			auto k = GetClass()->GetMethod(i2cHashStr("GetComponent"), 1);
-			if (!k)
-				return nullptr;
-
-			gc = k;
-		}
-
-		auto k2 = (Il2CppWrapClass*)klass;
-		return gc->GetAs<Component* (__fastcall*)(GameObject*, Il2CppObject*)>()(this, k2->GetTypeObject());
-	}
 	Il2CppWrapArray* GetComponents(Il2CppClass* klass, bool inactive = false) {
 		static Il2CppWrapMethod* gc = nullptr;
 		if (!gc) {
-			auto k = GetClass()->GetMethod("GetComponentsInternal", 6);
+			auto k = GetClass()->GetMethod("GetComponentsInternal", Il2CppWrapMethodSig::CreateAsI64(6));
 			if (!k)
 				return nullptr;
 
@@ -56,7 +43,7 @@ public:
 			if (!i)
 				return nullptr;
 
-			auto k = i->GetClass(i2cHashStr("UnityEngine"), i2cHashStr("Component"));
+			auto k = i->GetClass(I2CHS("UnityEngine"), I2CHS("Component"));
 			if (!k)
 				return nullptr;
 
@@ -65,18 +52,31 @@ public:
 
 		return GetComponents(k_comp, inactive);
 	}
+	template<typename T>
+	T* GetComponent(Il2CppClass* klass, size_t index = 0) {
+		Il2CppWrapArray* arr = GetComponents(klass, true);
+		if (!arr || arr->max_len <= 0)
+			return nullptr;
+		if (arr->max_len <= index)
+			return nullptr;
+
+		if (arr->max_len == 1)
+			index = 0;
+
+		return (T*)arr->GetValue<Component*>(index, nullptr);
+	}
 
 	Transform* GetTransform() {
-		return GetPropValue<Transform*>(i2cHashStr("transform"));
+		return GetPropValue<Transform*>(I2CHS("transform"));
 	}
 
 	bool GetActive() {
-		return GetPropValue<bool>(i2cHashStr("activeSelf"));
+		return GetPropValue<bool>(I2CHS("activeSelf"));
 	}
 	void SetActive(bool v) {
 		static Il2CppWrapMethod* sa = nullptr;
 		if (!sa) {
-			auto k = GetClass()->GetMethod(i2cHashStr("SetActive"), 1);
+			auto k = GetClass()->GetMethod(I2CHS("SetActive"), Il2CppWrapMethodSig::CreateAsI64(1));
 			if (!k)
 				return;
 
@@ -89,7 +89,7 @@ public:
 	Il2CppWrapString* ToString() {
 		static Il2CppWrapMethod* ts = nullptr;
 		if (!ts) {
-			auto k = GetClass()->GetMethod(i2cHashStr("ToString"), 0);
+			auto k = GetClass()->GetMethod(I2CHS("ToString"), Il2CppWrapMethodSig::CreateAsI64(0));
 			if (!k)
 				return nullptr;
 

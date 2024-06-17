@@ -35,11 +35,11 @@ void Camera::SetFOV(float fov) {
 }
 
 Vector3 Camera::W2VP(Vector3 wrldPos) {
-	static Il2CppWrapMethod* w2vp = GetClass()->GetMethod(I2CHS("WorldToViewportPoint"), 1);
+	static Il2CppWrapMethod* w2vp = GetClass()->GetMethod(I2CHS("WorldToViewportPoint"), Il2CppWrapMethodSig::CreateAsI64(1));
 	return w2vp->GetAs<Vector3(__fastcall*)(Camera*, Vector3)>()(this, wrldPos);
 }
 Vector3 Camera::W2S(Vector3 wrldPos) {
-	static Il2CppWrapMethod* w2s = GetClass()->GetMethod(I2CHS("WorldToScreenPoint"), 1);
+	static Il2CppWrapMethod* w2s = GetClass()->GetMethod(I2CHS("WorldToScreenPoint"), Il2CppWrapMethodSig::CreateAsI64(1));
 	return w2s->GetAs<Vector3(__fastcall*)(Camera*, Vector3)>()(this, wrldPos);
 }
 

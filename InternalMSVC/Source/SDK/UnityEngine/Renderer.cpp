@@ -14,17 +14,21 @@ Il2CppWrapClass* Renderer::GetClass() {
 	return m_cKlass;
 }
 
-Bounds Renderer::GetBounds() {
-	static Il2CppWrapMethod* get = nullptr;
-	if (!get) {
-		auto k = GetClass()->GetProperty(I2CHS("bounds"));
-		if (!k)
-			return {};
+void Renderer::GetBounds(Bounds* b) {
+	typedef Bounds* (__fastcall* fGetWorldBounds)(Renderer*, Bounds*);
+	static fGetWorldBounds gwb = nullptr;
+	if (!gwb) {
+		void* gbi = i2c_ctx->ResolveICall(I2CHS("UnityEngine.Renderer"), I2CHS("get_bounds_Injected"));
+		if (!gbi)
+			return;
 
-		get = (Il2CppWrapMethod*)k->get;
+		gwb = reinterpret_cast<fGetWorldBounds>(gbi);
 	}
 
-	return get->GetAs<Bounds(__fastcall*)(Renderer*)>()(this);
+	gwb(this, b);
+}
+bool Renderer::IsEnabled() {
+	return GetPropValue<bool>(I2CHS("enabled"));
 }
 bool Renderer::IsVisible() {
 	return GetPropValue<bool>(I2CHS("isVisible"));

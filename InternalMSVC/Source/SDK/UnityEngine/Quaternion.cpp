@@ -17,7 +17,7 @@ Il2CppWrapClass* Quaternion::GetClass() {
 Quaternion Quaternion::LookRotation(Quaternion ret, Vector3 vec) {
 	static Il2CppWrapMethod* lr = nullptr;
 	if (!lr) {
-		Il2CppWrapMethod* m = GetClass()->GetMethod(I2CHS("LookRotation"), 1);
+		Il2CppWrapMethod* m = GetClass()->GetMethod(I2CHS("LookRotation"), Il2CppWrapMethodSig::CreateAsI64(1));
 		if (!m) {
 #if !PRODUCTION
 			logger->Warn("Failed to find 'LookRotation'");

@@ -18,7 +18,7 @@ namespace UnityEngine {
 	Il2CppWrapMethod* Input::GetKeyIntMethod() {
 		static Il2CppWrapMethod* m = nullptr;
 		if (!m) {
-			auto k = GetClass()->GetMethod(I2CHS("GetKeyInt"), 1);
+			auto k = GetClass()->GetMethod(I2CHS("GetKeyInt"), Il2CppWrapMethodSig::CreateAsI64(1));
 			if (!k)
 				return nullptr;
 
@@ -39,7 +39,7 @@ namespace UnityEngine {
 	Il2CppWrapMethod* Input::GetKeyDownIntMethod() {
 		static Il2CppWrapMethod* m = nullptr;
 		if (!m) {
-			auto k = GetClass()->GetMethod(I2CHS("GetKeyDownInt"), 1);
+			auto k = GetClass()->GetMethod(I2CHS("GetKeyDownInt"), Il2CppWrapMethodSig::CreateAsI64(1));
 			if (!k)
 				return nullptr;
 
@@ -60,7 +60,7 @@ namespace UnityEngine {
 	Il2CppWrapMethod* Input::GetkeyUpIntMethod() {
 		static Il2CppWrapMethod* m = nullptr;
 		if (!m) {
-			auto k = GetClass()->GetMethod(I2CHS("GetKeyUpInt"), 1);
+			auto k = GetClass()->GetMethod(I2CHS("GetKeyUpInt"), Il2CppWrapMethodSig::CreateAsI64(1));
 			if (!k)
 				return nullptr;
 

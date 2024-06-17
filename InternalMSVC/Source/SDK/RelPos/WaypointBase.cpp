@@ -19,7 +19,7 @@ void WaypointBase::GetRelativePosition(Vector3* vec, uint8_t* closest, Vector3* 
 
 	static Il2CppWrapMethod* grp = nullptr;
 	if (!grp) {
-		auto k = GetClass()->GetMethod(I2CHS("GetRelativePosition"), 3);
+		auto k = GetClass()->GetMethod(I2CHS("GetRelativePosition"), Il2CppWrapMethodSig::CreateAsI64(3));
 		if (!k)
 			return;
 

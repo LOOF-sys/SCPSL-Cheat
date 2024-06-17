@@ -71,7 +71,14 @@ FPMModule* ReferenceHub::GetFPM() {
 	if (!fpmm)
 		fpmm = FPMModule::GetClass();
 
-	return (FPMModule*)GetGameObject()->GetComponent(fpmm);
+	return GetGameObject()->GetComponent<FPMModule>(fpmm);
+}
+CharacterModel* ReferenceHub::GetModel() {
+	static Il2CppWrapClass* cmc = nullptr;
+	if (!cmc)
+		cmc = CharacterModel::GetClass();
+
+	return GetGameObject()->GetComponent<CharacterModel>(cmc);
 }
 
 ETeam ReferenceHub::GetTeam() {
@@ -86,6 +93,6 @@ Transform* ReferenceHub::GetCamRef() {
 }
 
 Il2CppWrapString* ReferenceHub::ToString() {
-	static Il2CppWrapMethod* ts = GetClass()->GetMethod(I2CHS("ToString"), 0);
+	static Il2CppWrapMethod* ts = GetClass()->GetMethod(I2CHS("ToString"), Il2CppWrapMethodSig::CreateAsI64(0));
 	return ts->GetAs<Il2CppWrapString* (__fastcall*)(ReferenceHub*)>()(this);
 }

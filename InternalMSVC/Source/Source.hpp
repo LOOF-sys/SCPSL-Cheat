@@ -8,9 +8,10 @@
 
 // Major Minor
 #define VERSION_WITHOUT_BUILD "1.0"
-#define PRODUCTION 1
+#define PRODUCTION 0
 
 #include <Windows.h>
+#include <intrin.h>
 #include <assert.h>
 #include <iostream>
 #include <Psapi.h>
@@ -42,6 +43,17 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 
     return hash;
 }
+constexpr uint64_t encodeString(const wchar_t* str) {
+    uint16_t len = 0;
+    while (*(str + len))
+        len++;
+
+    uint64_t res = (uint64_t)str;
+    res |= (uint64_t)len << 47;
+
+    return res;
+}
+const wchar_t* decodeString(uint64_t data, uint32_t* len);
 
 #pragma region Direct X
 
@@ -82,11 +94,10 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 
 #include <Il2Cpp/Il2CppWrapV2.h>
 
-#define I2CHS(s) i2cHashStr(s)
 #define IMG_ASMCS "Assembly-CSharp.dll"
 #define IMG_UECore "UnityEngine.CoreModule.dll"
-#define NS_EMPTY i2cHashStr("")
-#define NS_UEngine i2cHashStr("UnityEngine")
+#define NS_EMPTY I2CHS("")
+#define NS_UEngine I2CHS("UnityEngine")
 
 #include <SDKLib/Vector3.hpp>
 #include <SDKLib/HashSet.hpp>
@@ -98,6 +109,7 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 #include "SDK/UnityEngine/Vector2.hpp"
 #include "SDK/UnityEngine/Bounds.hpp"
 #include "SDK/UnityEngine/Camera.hpp"
+#include "SDK/UnityEngine/Shader.hpp"
 #include "SDK/UnityEngine/Renderer.hpp"
 #include "SDK/UnityEngine/Quaternion.hpp"
 #include "SDK/UnityEngine/Input.hpp"
@@ -108,6 +120,7 @@ constexpr uint64_t hashWideString(const wchar_t* str) {
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
 #include "SDK/PlayerRoles/PlayerRoleManager.hpp"
 
+#include "SDK/PlayerRoles/CharacterModel.hpp"
 #include "SDK/PlayerRoles/FPC/FPMM.hpp"
 #include "SDK/PlayerRoles/Voice/StandardVoiceModule.hpp"
 

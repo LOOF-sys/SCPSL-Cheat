@@ -21,8 +21,8 @@ public:
 			return (T*)cached_arr;
 
 		Il2CppWrapArray* _arr = nullptr;
-		_arr = GetFieldValue<Il2CppWrapArray*>(i2cHashStr("_slots"));
-		int lastIdx = GetFieldValue<int>(i2cHashStr("_lastIndex"));
+		_arr = GetFieldValue<Il2CppWrapArray*>(I2CHS("_slots"));
+		int lastIdx = GetFieldValue<int>(I2CHS("_lastIndex"));
 
 		std::vector<Slot<T>> slots;
 		for (int i = 0; i < lastIdx; i++) {

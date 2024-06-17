@@ -17,7 +17,7 @@ Il2CppWrapClass* StandardVoiceModule::GetClass() {
 Il2CppWrapMethod* StandardVoiceModule::GetProcessKeyMethod() {
 	static Il2CppWrapMethod* m = nullptr;
 	if (!m) {
-		auto k = GetClass()->GetMethod(I2CHS("ProcessKey"), 3);
+		auto k = GetClass()->GetMethod(I2CHS("ProcessKey"), Il2CppWrapMethodSig::CreateAsI64(3));
 		if (!k)
 			return nullptr;
 

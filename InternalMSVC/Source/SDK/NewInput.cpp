@@ -17,7 +17,7 @@ Il2CppWrapClass* NewInput::GetClass() {
 uint32_t NewInput::GetKey(ActionName action, uint32_t f) {
 	static Il2CppWrapMethod* k = nullptr;
 	if (!k) {
-		auto m = GetClass()->GetMethod(I2CHS("GetKey"), 2);
+		auto m = GetClass()->GetMethod(I2CHS("GetKey"), Il2CppWrapMethodSig::CreateAsI64(2));
 		if (!m)
 			return 0;
 
