@@ -29,7 +29,7 @@ static void VerifyLogin(LoginThreadData* data) {
 
 	//Sleep(5000);
 
-	LoginManager::IsLoggedIn = false;
+	LoginManager::IsLoggedIn = true; // false
 	LoginManager::VerifingLogin = false;
 }
 static void LoginThreadFn(LoginThreadData* data) {
