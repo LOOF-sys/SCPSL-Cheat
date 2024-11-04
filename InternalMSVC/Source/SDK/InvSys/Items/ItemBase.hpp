@@ -9,4 +9,6 @@ public:
 	int GetItemType();
 	// returns false if the item is not a firearm
 	bool GetFirearmStatus(FirearmStatus* status); // VTbl func
+
+	void* GetIcon();
 };

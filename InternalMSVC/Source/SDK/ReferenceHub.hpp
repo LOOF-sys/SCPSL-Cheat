@@ -13,7 +13,7 @@ public:
 
 	int GetPlayerID();
 
-	void* GetAuthManager(); // Might be something interesting
+	AuthManager* GetAuthManager(); // Might be something interesting
 	void* GetCCM();
 	void* GetFFHandle();
 	void* GetHintDisplay();

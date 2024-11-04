@@ -11,6 +11,13 @@ public:
 
 	static void ClearCache();
 
+	// This won't really work if GetValues is used multiple times from different locations
+	bool HasChanged() {
+		void* tmp = nullptr;
+		size_t tmp_s = 0;
+		return !IsCached(&tmp, &tmp_s); // If the value is cached we know it has changed
+	}
+
 	template<typename T>
 	T* GetValues(size_t* cnt) {
 		if (!cnt)
@@ -45,6 +52,6 @@ public:
 	}
 
 private:
-	void AddCache(void* arr, size_t cnt);
 	bool IsCached(void** out_arr, size_t* cnt);
+	void AddCache(void* arr, size_t cnt);
 };

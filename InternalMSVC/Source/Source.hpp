@@ -96,6 +96,8 @@ const wchar_t* decodeString(uint64_t data, uint32_t* len);
 
 #define IMG_ASMCS "Assembly-CSharp.dll"
 #define IMG_UECore "UnityEngine.CoreModule.dll"
+#define IMG_UEPhysics "UnityEngine.PhysicsModule.dll"
+
 #define NS_EMPTY I2CHS("")
 #define NS_UEngine I2CHS("UnityEngine")
 
@@ -104,18 +106,26 @@ const wchar_t* decodeString(uint64_t data, uint32_t* len);
 #include <SDKLib/Component.hpp>
 #include <SDKLib/Transform.hpp>
 #include <SDKLib/GameObject.hpp>
+//#include "SDK/UnityEngine/UEObject.hpp"
+//#include "SDK/UnityEngine/GameObject.hpp"
+#include "SDK/UnityEngine/Collider.hpp"
+#include "SDK/Dictionary.hpp"
 
 // SDK extensions
 #include "SDK/UnityEngine/Vector2.hpp"
 #include "SDK/UnityEngine/Bounds.hpp"
 #include "SDK/UnityEngine/Camera.hpp"
+#include "SDK/UnityEngine/Material.hpp"
 #include "SDK/UnityEngine/Shader.hpp"
 #include "SDK/UnityEngine/Renderer.hpp"
 #include "SDK/UnityEngine/Quaternion.hpp"
 #include "SDK/UnityEngine/Input.hpp"
+#include "SDK/UnityEngine/CharacterController.hpp"
 
 #include "SDK/Mirror/NetworkClient.hpp"
 #include "SDK/Mirror/NetworkBehaviour.hpp"
+
+#include "SDK/CentralAuth/AuthManager.hpp"
 
 #include "SDK/PlayerRoles/PlayerRoleBase.hpp"
 #include "SDK/PlayerRoles/PlayerRoleManager.hpp"
@@ -135,7 +145,10 @@ const wchar_t* decodeString(uint64_t data, uint32_t* len);
 #include "SDK/InvSys/Items/ItemBase.hpp"
 #include "SDK/InvSys/Msgs/ShotMessage.hpp"
 #include "SDK/PlayerRoles/Msgs/FpcSyncData.hpp"
+#include "SDK/InvSys/ItemLoader.hpp"
+#include "SDK/Interactables/DoorVariant.hpp"
 
+#include "SDK/StatusEffectBase.hpp"
 #include "SDK/TranslationReader.hpp"
 #include "SDK/NicknameSync.hpp"
 #include "SDK/ReferenceHub.hpp"
@@ -181,12 +194,15 @@ const wchar_t* decodeString(uint64_t data, uint32_t* len);
 #include "Features/Client/Electrician.hpp"
 #include "Features/Client/HitSound.hpp"
 #include "Features/Client/VoiceToggle.hpp"
+#include "Features/Client/NegativeBypass.hpp"
 /// Movement
 #include "Features/Movement/Noclip.hpp"
 #include "Features/Movement/BHop.hpp"
+#include "Features/Movement/BigStep.hpp"
 /// Combat
 #include "Features/Combat/RecoilReducer.hpp"
 #include "Features/Combat/Aimbot.hpp"
+#include "Features/Combat/Backtrack.hpp"
 /// Visuals
 #include "Features/Visuals/Ambient.hpp"
 #include "Features/Visuals/ShowExits.hpp"

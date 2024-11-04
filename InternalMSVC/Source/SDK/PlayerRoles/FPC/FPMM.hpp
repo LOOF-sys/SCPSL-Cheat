@@ -5,4 +5,5 @@ public:
 	static Il2CppWrapClass* GetClass();
 
 	CharacterModel* GetCharModel();
+	CharacterController* GetCharController();
 };

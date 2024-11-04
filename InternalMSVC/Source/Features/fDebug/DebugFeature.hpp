@@ -17,5 +17,6 @@ public:
 	void OnDisconnect() override;
 
 	bool Spam = false;
+	float StepOffset = 0.22f;
 };
 #endif

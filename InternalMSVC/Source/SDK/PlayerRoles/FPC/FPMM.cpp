@@ -19,3 +19,8 @@ CharacterModel* FPMModule::GetCharModel() {
 	Il2CppWrapMethod* meth = (Il2CppWrapMethod*)cm->get;
 	return meth->GetAs<CharacterModel*(__fastcall*)(void*)>()(this);
 }
+CharacterController* FPMModule::GetCharController() {
+	static Il2CppWrapProperty* cc = GetClass()->GetProperty(I2CHS("CharController"));
+	Il2CppWrapMethod* meth = (Il2CppWrapMethod*)cc->get;
+	return meth->GetAs<CharacterController*(__fastcall*)(void*)>()(this);
+}

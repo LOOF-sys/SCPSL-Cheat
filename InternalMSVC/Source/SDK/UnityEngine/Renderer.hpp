@@ -8,5 +8,7 @@ public:
 	bool IsEnabled();
 	bool IsVisible();
 
+	Il2CppWrapArray* GetMaterials();
+
 	//TODO: Extend this class with more functions
 };

@@ -63,7 +63,11 @@ DWORD WINAPI MainThread(ThreadData* thData) {
     }
 
     logger = &Logger::GetInstance();
+    
+#if !PRODUCTION
     logger->CreateConsole("chlapik-cheetos.pop");
+#endif
+
     //Functions::RegisterVEH();
 #if !PRODUCTION
     std::cout << "HM: 0x" << std::hex << _g->myModule << std::endl;
@@ -195,7 +199,7 @@ DWORD WINAPI MainThread(ThreadData* thData) {
         std::cout << "Hook failed: " << hookCode << std::endl;
 
     //Spoofer::Test();
-    Functions::RegisterVEH();
+    //Functions::RegisterVEH();
 
     return TRUE;
 }

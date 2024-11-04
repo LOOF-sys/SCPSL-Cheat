@@ -150,7 +150,8 @@ void Aimbot::Start() {
 	aimbotKey->LinkTo(&IsActive);
 
 	myInst = this;
-	lastCenter = new Vector2();
+	if (!lastCenter)
+		lastCenter = new Vector2();
 	closest = new ClosestData();
 
 	CallUpdatePlrs = true;
@@ -304,6 +305,9 @@ bool Aimbot::D2DInit() {
 	return true;
 }
 void Aimbot::RTInit(CustomRenderTarget* rt) {
+	if (!lastCenter)
+		lastCenter = new Vector2();
+
 	D2D1_SIZE_F size = rt->GetSize();
 
 	lastCenter->x = size.width / 2.f;

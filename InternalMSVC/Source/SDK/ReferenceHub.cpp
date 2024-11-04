@@ -31,8 +31,8 @@ int ReferenceHub::GetPlayerID() {
 	return GetPropValue<int>(I2CHS("PlayerId"));
 }
 
-void* ReferenceHub::GetAuthManager() {
-	return GetFieldValue<void*>(I2CHS("authManager"));
+AuthManager* ReferenceHub::GetAuthManager() {
+	return GetFieldValue<AuthManager*>(I2CHS("authManager"));
 }
 void* ReferenceHub::GetCCM() {
 	return GetFieldValue<void*>(I2CHS("characterClassManager"));

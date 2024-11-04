@@ -40,7 +40,8 @@ void DebugTab::Draw(DRAW_ARGS) {
 
 	MenuUI::AddSpacing();
 
-	ImGui::Checkbox("Character model test", &df->Spam);
+	ImGui::SliderFloat("Offset", &df->StepOffset, 0, 1000.f);
+	ImGui::Checkbox("Set offset", &df->Spam);
 }
 
 #endif

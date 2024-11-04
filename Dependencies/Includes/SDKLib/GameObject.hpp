@@ -19,7 +19,7 @@ public:
 			ddol = k;
 		}
 
-		ddol->GetAs<void(__fastcall*)(GameObject*)>()(this);
+		//ddol->GetAs<void(__fastcall*)(GameObject*)>()(this);
 	}
 
 	Il2CppWrapArray* GetComponents(Il2CppClass* klass, bool inactive = false) {

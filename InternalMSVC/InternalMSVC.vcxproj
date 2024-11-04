@@ -122,7 +122,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -146,7 +146,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -184,14 +184,17 @@
     <ClCompile Include="Source\Features\Audio\ShitMic.cpp" />
     <ClCompile Include="Source\Features\Client\Electrician.cpp" />
     <ClCompile Include="Source\Features\Client\HitSound.cpp" />
+    <ClCompile Include="Source\Features\Client\NegativeBypass.cpp" />
     <ClCompile Include="Source\Features\Client\VoiceToggle.cpp" />
     <ClCompile Include="Source\Features\Combat\Aimbot.cpp" />
+    <ClCompile Include="Source\Features\Combat\Backtrack.cpp" />
     <ClCompile Include="Source\Features\Combat\RecoilReducer.cpp" />
     <ClCompile Include="Source\Features\fDebug\DebugFeature.cpp" />
     <ClCompile Include="Source\Features\Feature.cpp" />
     <ClCompile Include="Source\Features\FeatureManager.cpp" />
     <ClCompile Include="Source\Features\Internal\PlayerSettings.cpp" />
     <ClCompile Include="Source\Features\Movement\BHop.cpp" />
+    <ClCompile Include="Source\Features\Movement\BigStep.cpp" />
     <ClCompile Include="Source\Features\Movement\Noclip.cpp" />
     <ClCompile Include="Source\Features\Visuals\Ambient.cpp" />
     <ClCompile Include="Source\Features\Visuals\CrosshairManager.cpp" />
@@ -218,11 +221,15 @@
     <ClCompile Include="Source\Interface\MenuUI\MovementTab.cpp" />
     <ClCompile Include="Source\Interface\MenuUI\PlayerTab.cpp" />
     <ClCompile Include="Source\Interface\MenuUI\VisualsTab.cpp" />
+    <ClCompile Include="Source\SDK\CentralAuth\AuthManager.cpp" />
     <ClCompile Include="Source\SDK\HitboxIdent.cpp" />
+    <ClCompile Include="Source\SDK\Interactables\DoorVariant.cpp" />
     <ClCompile Include="Source\SDK\InvSys\Inventory.cpp" />
+    <ClCompile Include="Source\SDK\InvSys\ItemLoader.cpp" />
     <ClCompile Include="Source\SDK\InvSys\Items\ItemBase.cpp" />
     <ClCompile Include="Source\SDK\Mirror\NetworkClient.cpp" />
     <ClCompile Include="Source\SDK\NewInput.cpp" />
+    <ClCompile Include="Source\SDK\StatusEffectBase.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\CharacterModel.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\FPC\FPMM.cpp" />
     <ClCompile Include="Source\SDK\PlayerRoles\PlayerRoleBase.cpp" />
@@ -234,7 +241,10 @@
     <ClCompile Include="Source\SDK\TranslationReader.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Bounds.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Camera.cpp" />
+    <ClCompile Include="Source\SDK\UnityEngine\CharacterController.cpp" />
+    <ClCompile Include="Source\SDK\UnityEngine\Collider.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Input.cpp" />
+    <ClCompile Include="Source\SDK\UnityEngine\Material.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Quaternion.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Renderer.cpp" />
     <ClCompile Include="Source\Source.cpp" />
@@ -269,19 +279,30 @@
     <ClInclude Include="Libraries\minhook\trampoline.h" />
     <ClInclude Include="Source\build.h" />
     <ClInclude Include="Source\Bundled\FileBundlerOutput.h" />
+    <ClInclude Include="Source\Features\Client\NegativeBypass.hpp" />
+    <ClInclude Include="Source\Features\Combat\Backtrack.hpp" />
     <ClInclude Include="Source\Features\fDebug\DebugFeature.hpp" />
+    <ClInclude Include="Source\Features\Movement\BigStep.hpp" />
     <ClInclude Include="Source\Features\Visuals\CrosshairManager.hpp" />
     <ClInclude Include="Source\Features\Visuals\Crosshairs\CrosshairBase.hpp" />
     <ClInclude Include="Source\Features\Visuals\Crosshairs\Hakac.hpp" />
     <ClInclude Include="Source\Features\Visuals\ItemESP.hpp" />
+    <ClInclude Include="Source\SDK\CentralAuth\AuthManager.hpp" />
+    <ClInclude Include="Source\SDK\Dictionary.hpp" />
+    <ClInclude Include="Source\SDK\Interactables\DoorVariant.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Inventory.hpp" />
+    <ClInclude Include="Source\SDK\InvSys\ItemLoader.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Items\FirearmStatus.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Items\ItemBase.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Items\ItemDescriptionType.hpp" />
     <ClInclude Include="Source\SDK\InvSys\Items\ItemIdentifier.hpp" />
     <ClInclude Include="Source\SDK\ItemCategory.hpp" />
+    <ClInclude Include="Source\SDK\StatusEffectBase.hpp" />
     <ClInclude Include="Source\SDK\PlayerRoles\CharacterModel.hpp" />
     <ClInclude Include="Source\SDK\TranslationReader.hpp" />
+    <ClInclude Include="Source\SDK\UnityEngine\CharacterController.hpp" />
+    <ClInclude Include="Source\SDK\UnityEngine\Collider.hpp" />
+    <ClInclude Include="Source\SDK\UnityEngine\Material.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Shader.hpp" />
     <ClInclude Include="Source\Utils\Config.hpp" />
     <ClInclude Include="Source\Features\AudioFeature.hpp" />

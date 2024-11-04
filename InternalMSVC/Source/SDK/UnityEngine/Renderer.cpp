@@ -33,3 +33,17 @@ bool Renderer::IsEnabled() {
 bool Renderer::IsVisible() {
 	return GetPropValue<bool>(I2CHS("isVisible"));
 }
+
+Il2CppWrapArray* Renderer::GetMaterials() {
+	typedef Il2CppWrapArray*(__fastcall* fGetMats)(Renderer*);
+	static fGetMats gma = nullptr;
+	if (!gma) {
+		void* gmi = i2c_ctx->ResolveICall(I2CHS("UnityEngine.Renderer"), I2CHS("GetMaterialArray"));
+		if (!gmi)
+			return nullptr;
+
+		gma = reinterpret_cast<fGetMats>(gmi);
+	}
+
+	return gma(this);
+}

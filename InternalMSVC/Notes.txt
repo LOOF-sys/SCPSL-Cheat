@@ -34,6 +34,7 @@ Add backtracking
 Add item images to esp (ItemBase::Icon)
 Add item esp (InventorySystem.InventoryItemLoader::AvailableItems) best bet on how to get pickups is prob (ItemPickupBase::OnPickupAdded/Removed)
 Add minimap (MapGeneration.ImageGenerator)
+Fix keybinds being able to be pressed while using a textbox (game console/ra console) -> EventSystem.currentSelectedGameObject
 
 -----------------------------------------
 Bugs

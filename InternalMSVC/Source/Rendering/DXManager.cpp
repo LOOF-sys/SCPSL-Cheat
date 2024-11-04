@@ -1,9 +1,12 @@
-#include <Windows.h>
+/*#include <Windows.h>
 #include <dwmapi.h>
 #include <map>
 #include <iostream>
 
-#include "DXManager.hpp"
+#include "DXManager.hpp"*/
+
+#include "../Source.hpp"
+#include <dwmapi.h>
 
 // Needed due to DwmExtendFrameIntoClientArea
 #pragma comment(lib, "dwmapi.lib")
@@ -22,6 +25,7 @@ typedef LRESULT(WINAPI* fWndProc)(HWND, UINT, WPARAM, LPARAM);
 
 #define OVERLAY_TITLE L"Render Test"
 #define OVERLAY_CLASS L"DXM_PICO"
+#define OVERLAY_HINSTANCE _g->myModule // Replace this to 0 if you want
 
 struct Callback {
 	void* func;
@@ -41,6 +45,7 @@ struct CallbacksHolder {
 #pragma endregion
 #pragma region MinHook
 
+#ifndef MH_ALL_HOOKS
 #define MH_ALL_HOOKS NULL
 
 // MinHook Error Codes.
@@ -148,6 +153,7 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+#endif
 
 #pragma endregion
 
@@ -208,7 +214,7 @@ static WNDCLASSEX OvCreateWndClass() {
 	wc.lpfnWndProc = OverlayProcessMessage;
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
-	wc.hInstance = 0;
+	wc.hInstance = OVERLAY_HINSTANCE;
 	wc.hIcon = 0;
 	wc.hCursor = 0;
 	wc.hbrBackground = 0;
@@ -255,7 +261,7 @@ static HWND OvCreateWindow(HWND target) {
 		m.cyTopHeight,
 		m.cxRightWidth,
 		m.cyBottomHeight,
-		0, 0, 0, 0
+		0, 0, OVERLAY_HINSTANCE, 0
 	);
 	if (!wnd) {
 		//*code = 3;

@@ -110,7 +110,6 @@ public:
 		if (consoleCreated) {
 			SetConsoleTextAttribute(consoleHandle, ConsoleUtils::MakeConsoleColor(ConsoleUtils::WHITE, ConsoleUtils::RED));
 			printf("[ERROR]:");
-
 			SetConsoleTextAttribute(consoleHandle, ConsoleUtils::MakeConsoleColor(ConsoleUtils::YELLOW, ConsoleUtils::RED));
 
 			printf(" ");

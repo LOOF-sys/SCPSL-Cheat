@@ -43,3 +43,28 @@ bool ItemBase::GetFirearmStatus(FirearmStatus* status) {
 	
 	return false;
 }
+
+void* ItemBase::GetIcon() {
+	typedef ID3D11Texture2D* (__fastcall* fGetTexture)(Il2CppObject* tex);
+	static fGetTexture getTex = nullptr;
+
+	if (!getTex) {
+		// .rdata:00000001816AD638	00000029	C	UnityEngine.Texture::GetNativeTexturePtr
+		auto icall = i2c_ctx->ResolveICall(I2CHS("UnityEngine.Texture"), I2CHS("GetNativeTexturePtr"));
+		if (!icall)
+			return nullptr;
+
+		getTex = (fGetTexture)icall;
+	}
+
+	return (void*)GetFieldValue<Il2CppObject*>(I2CHS("Icon"));
+
+	/*
+	// Doing this due to C4703
+	Il2CppObject* icon = nullptr;
+	icon = GetFieldValue<Il2CppObject*>(I2CHS("Icon"));
+	if (!icon)
+		return nullptr;
+
+	return getTex(icon);*/
+}

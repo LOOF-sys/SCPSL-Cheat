@@ -23,6 +23,9 @@ struct ESPData {
 	uint32_t plrItemLen;
 	wchar_t* plrItem;
 
+	/*uint32_t plrIdLen;
+	wchar_t* plrId;*/
+
 	Color* color;
 };
 
@@ -41,6 +44,8 @@ static std::map<ReferenceHub*, ESPData*> renderData;
 static char* sizeBuffer = nullptr;
 
 static IDWriteTextFormat* m_txtFormat = nullptr;
+
+static Color* m_cTest = nullptr;
 
 #pragma endregion
 #pragma region Functions
@@ -80,6 +85,9 @@ static void DeleteData(ESPData* data) {
 
 void PlayerESP::Start() {
 	myInst = this;
+
+	m_cTest = Color32::ToNormal(220, 100, 10, 180);
+
 	sizeBuffer = (char*)malloc(SIZEBUFFER_SIZE);
 
 	CallUpdatePlrs = true;
@@ -107,31 +115,53 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 		return;
 	if (isLocal)
 		return;
+	if (!data.isAlive)
+		return;
 	if (!data.isVisible || !_g->MainCamera)
 		return;
-	if (!data.isAlive) 
+
+	PlayerRoleBase* role = data.hub->GetRoleManager()->GetRole();
+	if (role->GetRoleType() == ERoleType_SCP079)
 		return;
+
+	CharacterModel* model = data.hub->GetModel();
+	Il2CppWrapArray* renders = model->GetRenderers();
 
 	bool created = false;
 	ESPData* esp = renderData[data.hub];
 	if (!esp) {
+		if (!renders)
+			return;
+
 		esp = new ESPData();
 
+		AuthManager* am = data.hub->GetAuthManager();
 		NicknameSync* ns = data.hub->GetNicknameSync();
-		Il2CppWrapString* nick = ns->GetDisplayName();
-		if (!ns->IsNickSet()) {
+		if (!am || !ns->IsNickSet()) {
 			delete esp;
 			return;
 		}
 
+		Il2CppWrapString* nick = ns->GetDisplayName();
+		//Il2CppWrapString* usrid = am->GetSteamID();
+
 		esp->plrName = Functions::FixTMProText(nick, &esp->plrNameLen);
+		/*if (!usrid || usrid->len <= 0) {
+			esp->plrId = (wchar_t*)L"Unknown id";
+			esp->plrIdLen = 11;
+		}
+		else if (am->HasDNT()) {
+			esp->plrId = (wchar_t*)L"DNT";
+			esp->plrIdLen = 4;
+		}
+		else {
+			esp->plrId = &usrid->chars;
+			esp->plrIdLen = usrid->len;
+		}*/
+
 		created = true;
 	}
 	else oldData.erase(data.hub);
-
-	CharacterModel* model = data.hub->GetModel();
-	PlayerRoleBase* role = data.hub->GetRoleManager()->GetRole();
-	Il2CppWrapArray* renders = model->GetRenderers();
 
 	esp->isDataValid = renders != nullptr;
 	if (renders) { 
@@ -167,13 +197,13 @@ void PlayerESP::UpdateWithPlr(FT_UpdateData data, bool isLocal) {
 		head.y += val;
 		feet.y -= val;
 
-		if (data.team == ETeam_FoundationForces || data.team == ETeam_OtherAlive)
-			head.y -= val / 2.f;
+		/*if (data.team == ETeam_FoundationForces || data.team == ETeam_OtherAlive)
+			head.y -= val / 2.f;*/
 
 		Vector3 tmp = _g->MainCamera->W2S(center);
 		Vector3 sHeadPos = _g->MainCamera->W2S(head);
 		Vector3 sFeetPos = _g->MainCamera->W2S(feet);
-
+ 
 		float height = (sHeadPos.y - sFeetPos.y);
 		float width = height / 2; // width is also used for just half of height
 
@@ -302,6 +332,7 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		IDWriteTextLayout* plrName = nullptr;
 		IDWriteTextLayout* plrInfo = nullptr;
 		IDWriteTextLayout* plrWpn = nullptr;
+		//IDWriteTextLayout* plrID = nullptr;
 
 		float centerOffset = (v2_p2.x - v2_p1.x) / 2.f;
 
@@ -309,6 +340,7 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 		fac->CreateTextLayout(data.plrName, data.plrNameLen, m_txtFormat, w, h, &plrName);
 		fac->CreateTextLayout(data.plrInfo, data.plrInfoLen, m_txtFormat, w, h, &plrInfo);
 		fac->CreateTextLayout(data.plrItem, data.plrItemLen, m_txtFormat, w, h, &plrWpn);
+		//fac->CreateTextLayout(data.plrId, data.plrIdLen, m_txtFormat, w, h, &plrID);
 
 		// Render the information
 		if (data.canSeeTop && data.canSeeBottom)
@@ -355,6 +387,7 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 
 		if (!isOriginDown)
 			origin.y = box.bottom + SPACE_BETWEEN_LINES;
+
 		if (!plrWpn) {
 			D2D1_RECT_F pbox = D2D1::RectF(box.left, origin.y, box.left + 100, origin.y + (FONTSIZE + SPACE_BETWEEN_LINES));
 		
@@ -373,6 +406,25 @@ void PlayerESP::Render(CustomRenderTarget* rt, UINT w, UINT h) {
 			plrWpn->Release();
 		}
 		origin.y += LineSize;
+
+		/*if (!plrID) {
+			D2D1_RECT_F pbox = D2D1::RectF(box.left, origin.y, box.left + 100, origin.y + (FONTSIZE + SPACE_BETWEEN_LINES));
+
+			rt->DrawTextW(
+				data.plrId,
+				data.plrIdLen,
+				m_txtFormat,
+				pbox,
+				col
+			);
+		}
+		else {
+			plrID->GetMetrics(&m);
+			origin.x = (box.left + centerOffset) - m.width / 2.f;
+			rt->DrawTextLayout(origin, plrID, col);
+			plrID->Release();
+		}
+		origin.y += LineSize;*/
 	}
 }
 

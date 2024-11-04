@@ -13,7 +13,5 @@ public:
 	}
 	void Update() override;
 
-	void OnConnect() override;
-
 	bool OnKeyDown(uint32_t keycode) override;
 };

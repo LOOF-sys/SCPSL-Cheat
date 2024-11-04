@@ -1,17 +1,35 @@
 #include "../../Source.hpp"
 
-ResourceFile* tempSound = nullptr;
+#pragma region Types & Definitions
 
 typedef void(__fastcall* fPlayHitmark)(float size, bool playAudio);
-HitSound* myInst = nullptr;
-fPlayHitmark ptrMethod = nullptr;
-fPlayHitmark oPH = nullptr;
+
+#pragma endregion
+#pragma region Variables
+
+static HitSound* myInst = nullptr;
+
+static fPlayHitmark ptrMethod = nullptr;
+static fPlayHitmark oPH = nullptr;
+
+static size_t m_iFiles = 0;
+static ResourceFile** m_Hitsounds = nullptr;
+static const char** m_SoundsArray = nullptr;
+
+#pragma endregion
 
 void __fastcall hkPlayHitmark(float size, bool playAudio) {
+	if (!m_Hitsounds || m_iFiles <= 0)
+		goto EXIT;
+
 	if (myInst && myInst->IsActive) {
-		PlaySoundA((LPCSTR)tempSound->Data, 0, SND_MEMORY | SND_ASYNC);
+		if (myInst->CurrSoundIdx >= m_iFiles)
+			goto EXIT;
+
+		PlaySoundA((LPCSTR)m_Hitsounds[myInst->CurrSoundIdx]->Data, 0, SND_MEMORY | SND_ASYNC);
 	}
 
+	EXIT:
 	oPH(size, playAudio);
 }
 
@@ -19,9 +37,10 @@ void HitSound::Start() {
 	myInst = this;
 
 	Config::AddEntry(hashWideString(L"HitSound"), &IsActive);
+	Config::AddEntry(hashWideString(L"HitSound_Idx"), &CurrSoundIdx);
 
 	ResourceFolder* sounds = bundler->GetFolder("Sounds");
-	tempSound = sounds->GetFile("hitsound.wav");
+	m_Hitsounds = sounds->GetFiles(&m_iFiles);
 
 	Il2CppWrapImage* img = i2c_ctx->GetImage(I2CHS(IMG_ASMCS));
 	if (!img)
@@ -53,4 +72,19 @@ void HitSound::Start() {
 		logger->Error((std::string("[0x2_1]: 0x1 - ") + MH_StatusToString(status)).c_str());
 #endif // !PRODUCTION
 
+}
+
+const char** HitSound::GetSounds(int* num) {
+	if (!m_Hitsounds || !num)
+		return nullptr;
+
+	if (!m_SoundsArray) {
+		m_SoundsArray = new const char*[m_iFiles];
+
+		for (size_t i = 0; i < m_iFiles; i++)
+			m_SoundsArray[i] = m_Hitsounds[i]->Name;
+	}
+
+	*num = (int)m_iFiles;
+	return m_SoundsArray;
 }

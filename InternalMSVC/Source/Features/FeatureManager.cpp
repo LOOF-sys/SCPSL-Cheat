@@ -68,6 +68,8 @@ void __fastcall OnUnityUpdate(void* npls) {
 
 			_g->MainCamera = nullptr;
 			_g->IsConnected = false;
+
+			HashSet::ClearCache(); // Just to free some memory
 		}
 
 		for (mapType::iterator it = features.begin(); it != features.end(); it++) {
@@ -151,18 +153,22 @@ void FeatureManager::RegisterFeatures() {
 		AddFeature<Electrician>();
 		AddFeature<HitSound>();
 		AddFeature<VoiceToggle>();
+		AddFeature<NegativeBypass>();
 	}
 
 	// Movement
 	{
 		AddFeature<Noclip>();
 		AddFeature<BHop>();
+		//AddFeature<DoorNoclip>();
+		AddFeature<BigStep>();
 	}
 
 	// Combat
 	{
 		AddFeature<RecoilReducer>();
 		AddFeature<Aimbot>();
+		AddFeature<Backtrack>();
 	}
 
 	// Visuals

@@ -7,4 +7,8 @@ public:
 	}
 
 	void Start() override;
+
+	const char** GetSounds(int* numSounds);
+
+	int CurrSoundIdx = 0;
 };
