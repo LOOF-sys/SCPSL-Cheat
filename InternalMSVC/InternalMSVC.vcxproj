@@ -243,7 +243,6 @@
     <ClCompile Include="Source\SDK\UnityEngine\Camera.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\CharacterController.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Collider.cpp" />
-    <ClCompile Include="Source\SDK\UnityEngine\Input.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Material.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Quaternion.cpp" />
     <ClCompile Include="Source\SDK\UnityEngine\Renderer.cpp" />
@@ -362,7 +361,6 @@
     <ClInclude Include="Source\SDK\RoundSummary.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Bounds.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Camera.hpp" />
-    <ClInclude Include="Source\SDK\UnityEngine\Input.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Quaternion.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Renderer.hpp" />
     <ClInclude Include="Source\SDK\UnityEngine\Vector2.hpp" />

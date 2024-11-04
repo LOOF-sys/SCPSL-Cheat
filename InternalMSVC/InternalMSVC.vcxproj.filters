@@ -210,9 +210,6 @@
     <ClCompile Include="Source\SDK\PlayerRoles\Voice\StandardVoiceModule.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
-    <ClCompile Include="Source\SDK\UnityEngine\Input.cpp">
-      <Filter>Zdrojové soubory</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Hooks\Unity.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
@@ -546,9 +543,6 @@
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
     <ClInclude Include="Source\SDK\PlayerRoles\Voice\StandardVoiceModule.hpp">
-      <Filter>Hlavičkové soubory</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\SDK\UnityEngine\Input.hpp">
       <Filter>Hlavičkové soubory</Filter>
     </ClInclude>
     <ClInclude Include="Source\Hooks\Unity.hpp">

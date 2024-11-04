@@ -42,6 +42,10 @@ void DebugTab::Draw(DRAW_ARGS) {
 
 	ImGui::SliderFloat("Offset", &df->StepOffset, 0, 1000.f);
 	ImGui::Checkbox("Set offset", &df->Spam);
+
+	MenuUI::AddSpacing();
+
+	ImGui::Text("Connected: %s", _g->IsConnected ? "Yes" : "No");
 }
 
 #endif

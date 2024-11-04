@@ -32,15 +32,15 @@ bool __fastcall Hooks::hkGetKeyUp(uint32_t keycode, void* method) {
 }
 
 bool Hooks::InitUnity() {
-	init_gki = UnityEngine::Input::GetKeyIntMethod()->GetAs<fGetKeyX>();
+	init_gki = (fGetKeyX)i2c_ctx->ResolveICall(I2CHS("UnityEngine.Input"), I2CHS("GetKeyDownInt"));
 	if (!init_gki)
 		return false;
 
-	init_gkdi = UnityEngine::Input::GetKeyDownIntMethod()->GetAs<fGetKeyX>();
+	init_gkdi = (fGetKeyX)i2c_ctx->ResolveICall(I2CHS("UnityEngine.Input"), I2CHS("GetKeyInt"));
 	if (!init_gkdi)
 		return false;
 
-	init_gkui = UnityEngine::Input::GetkeyUpIntMethod()->GetAs<fGetKeyX>();
+	init_gkui = (fGetKeyX)i2c_ctx->ResolveICall(I2CHS("UnityEngine.Input"), I2CHS("GetKeyUpInt"));
 	if (!init_gkui)
 		return false;
 

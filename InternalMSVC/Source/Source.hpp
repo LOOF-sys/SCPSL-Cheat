@@ -119,7 +119,6 @@ const wchar_t* decodeString(uint64_t data, uint32_t* len);
 #include "SDK/UnityEngine/Shader.hpp"
 #include "SDK/UnityEngine/Renderer.hpp"
 #include "SDK/UnityEngine/Quaternion.hpp"
-#include "SDK/UnityEngine/Input.hpp"
 #include "SDK/UnityEngine/CharacterController.hpp"
 
 #include "SDK/Mirror/NetworkClient.hpp"
