@@ -4,7 +4,7 @@
 
 #define CAMERA_FOV 70.f
 typedef bool(__stdcall* fClientCalcHit)(Il2CppObject* self, ShotMessage* message, void* vmeth);
-typedef Quaternion* (__stdcall* fGetRot)(Quaternion*, Transform*);
+typedef void(__stdcall* fGetRot)(Transform*, Quaternion*);
 
 struct ClosestData {
 public:
@@ -109,9 +109,11 @@ Vector3 GetHitboxOf(ReferenceHub* hub) {
 
 	return hub->GetTransform()->GetPosition();
 }
-Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
-	if (!myInst || !myInst->IsActive)
-		return oRot(ret, t);
+void __stdcall hkGetRot(Transform* t, Quaternion* ret) {
+	if (!myInst || !myInst->IsActive) {
+		oRot(t, ret);
+		return;
+	}
 
 	if (t == targetTransform && modifyRot) {
 		if (!closest || !closest->hub) {
@@ -121,7 +123,8 @@ Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
 #endif // !PRODUCTION
 
 
-			return oRot(ret, t);
+			oRot(t, ret);
+			return;
 		}
 
 		Quaternion rot = Quaternion::LookRotation(Quaternion(), GetHitboxOf(closest->hub) - targetTransform->GetPosition());
@@ -130,11 +133,10 @@ Quaternion* __stdcall hkGetRot(Quaternion* ret, Transform* t) {
 		ret->y = rot.y;
 		ret->z = rot.z;
 		ret->w = rot.w;
-		
-		return ret;
+		return;
 	}
 
-	return oRot(ret, t);
+	oRot(t, ret);
 }
 
 float CalculateDistance(float x1, float x2, float y1, float y2) {
@@ -172,7 +174,8 @@ void Aimbot::Start() {
 
 #pragma region Hooking Transform::forward
 
-	Il2CppWrapImage* eu = i2c_ctx->GetImage(I2CHS(IMG_UECore));
+	//UnityEngine.Transform::get_rotation_Injected(UnityEngine.Quaternion&)
+	/*Il2CppWrapImage* eu = i2c_ctx->GetImage(I2CHS(IMG_UECore));
 	if (!eu)
 		return;
 
@@ -185,7 +188,8 @@ void Aimbot::Start() {
 		return;
 
 	Il2CppWrapMethod* getRot = (Il2CppWrapMethod*)rot->get;
-	fptrMethod = getRot->GetAs<fGetRot>();
+	fptrMethod = getRot->GetAs<fGetRot>();*/
+	fptrMethod = (fGetRot)i2c_ctx->ResolveICall(I2CHS("UnityEngine.Transform"), I2CHS("get_rotation_Injected"));
 	if (MH_CreateHook(fptrMethod, hkGetRot, (void**)&oRot) != MH_OK) {
 #if !PRODUCTION
 		logger->Error("[CCHR]: Failed");
